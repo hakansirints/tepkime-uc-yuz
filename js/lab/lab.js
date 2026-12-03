@@ -19,6 +19,13 @@
     close: { target: new THREE.Vector3(-0.08, 1.005, 0.18), radius: 0.75, phi: 1.19, theta: 0.04 },
     room: { target: new THREE.Vector3(0.0, 0.98, 0.12), radius: 1.6, phi: 1.0, theta: 0.3 } // bütün masa
   };
+  // oda açıkken tepkime seçilmeden önceki görünüm: daha alçak ve geniş, oda görünsün
+  const BENCH_ROOM = { target: new THREE.Vector3(0, 1.12, 0.12), radius: 1.75, phi: 1.42, theta: 0.12 };
+  // yalnızca masa: önden ±40° dönme, 15–55° arası eğik bakış, masanın içinde kaydırma
+  const LIMITS_DESK = { thetaMin: -0.7, thetaMax: 0.7, phiMin: 0.61, phiMax: 1.31, rMin: 0.3, rMax: 1.7,
+    xMin: -0.55, xMax: 0.55, zMin: -0.12, zMax: 0.42 };
+  // oda: yatay bakışa ve biraz daha uzağa izin var
+  const LIMITS_ROOM = Object.assign({}, LIMITS_DESK, { thetaMin: -0.95, thetaMax: 0.95, phiMax: 1.48, rMax: 2.2 });
 
   Lab.init = async function (canvas, progress) {
     const say = (p) => progress && progress(p);
@@ -88,6 +95,8 @@
 
     // Oda
     Lab.room = T.Room.buildRoom(scene);
+    say(55);
+    if (Lab.roomWanted()) await loadSurround();
     say(70);
     await tick();
 
@@ -132,11 +141,9 @@
 
     // Kamera
     Lab.controls = new T.OrbitLite(camera, canvas);
-    // yalnızca masa: önden ±40° dönme, 15–55° arası eğik bakış, masanın içinde kaydırma
-    Lab.controls.limits = { thetaMin: -0.7, thetaMax: 0.7, phiMin: 0.61, phiMax: 1.31, rMin: 0.3, rMax: 1.7,
-      xMin: -0.55, xMax: 0.55, zMin: -0.12, zMax: 0.42 };
-    Lab.DEFAULT_LIMITS = Object.assign({}, Lab.controls.limits);
-    Lab.controls.setView(VIEWS.bench, true);
+    Lab.DEFAULT_LIMITS = Lab.roomOn ? LIMITS_ROOM : LIMITS_DESK;
+    Lab.controls.limits = Object.assign({}, Lab.DEFAULT_LIMITS);
+    Lab.controls.setView(Lab.roomOn ? BENCH_ROOM : VIEWS.bench, true);
     Lab.viewName = 'bench';
     Lab.controls.blockers.push((e) => Lab._pointerDown(e));
     // aşama değişince kamera kaplara yeniden odaklanır; aradaki sürede kullanıcının kamerasına dokunulmaz
@@ -165,6 +172,61 @@
     return Lab;
   };
   function tick() { return new Promise((r) => setTimeout(r, 16)); }
+
+  /* ---------------- Laboratuvar ortamı: oda / yalnızca masa ----------------
+     Oda yalnızca masaüstünde (fare ya da dokunmatik yüzey) sunulur. Karar cihaza göredir, pencere genişliğine
+     göre değil: pencere daralınca ya da telefon dönünce sahne değişmez. Telefon ve tablette dosya hiç inmez. */
+  const ROOM_KEY = 'tuy-ortam'; // 'oda' | 'masa'
+  Lab.roomOn = false;
+  Lab.surround = null;
+  Lab.canRoom = !document.documentElement.classList.contains('ios') &&
+    !/Android|Mobi|iPhone|iPad|iPod/i.test(navigator.userAgent) &&
+    !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  Lab.roomWanted = function () {
+    if (!Lab.canRoom) return false;
+    try { return localStorage.getItem(ROOM_KEY) !== 'masa'; } catch (e) { return true; }
+  };
+  /** Oda dosyasını bir kez yükle ve sahneye ekle; yüklenemezse yalnızca masayla devam edilir. */
+  async function loadSurround() {
+    if (!Lab.surround) {
+      try {
+        if (!T.Surround) await new Promise((ok, no) => {
+          const s = document.createElement('script');
+          s.src = 'js/lab/surround.js'; s.onload = ok; s.onerror = () => no(new Error('surround.js yüklenemedi'));
+          document.head.appendChild(s);
+        });
+        if (!Lab.surround) { Lab.surround = T.Surround.build(); Lab.scene.add(Lab.surround); }
+      } catch (e) { console.warn(e); return false; }
+    }
+    showRoom(true);
+    return true;
+  }
+  function showRoom(on) {
+    Lab.roomOn = on;
+    if (Lab.surround) Lab.surround.visible = on;
+    Lab.room.userData.clock = on ? Lab.surround.userData.clock : null;
+    Lab.DEFAULT_LIMITS = on ? LIMITS_ROOM : LIMITS_DESK;
+    lightRoom();
+  }
+  /** Oda ve masanın gövdesi temaya uyar; masa tablası ve kaplar aynı ışıkta kalır. */
+  function lightRoom() {
+    if (!Lab.room) return;
+    const dark = Lab._bgMode === 'dark';
+    if (Lab.surround) Lab.surround.userData.setDark(dark);
+    (Lab.room.userData.body || []).forEach((m) => {
+      if (!m.userData.color) m.userData.color = m.color.clone();
+      m.color.copy(m.userData.color).multiplyScalar(Lab.roomOn && dark ? 0.4 : 1);
+    });
+  }
+  /** Ayarlardan oda / yalnızca masa. Seçim kaydedilir. Odanın açık olup olmadığını döndürür. */
+  Lab.setRoom = async function (on) {
+    if (!Lab.canRoom) return false;
+    if (on) { if (!(await loadSurround())) return false; } else showRoom(false);
+    try { localStorage.setItem(ROOM_KEY, on ? 'oda' : 'masa'); } catch (e) { /* özel pencere */ }
+    if (Lab.reaction) Lab.autoView(); else Lab.setView('bench');
+    Lab.wake(1.5);
+    return Lab.roomOn;
+  };
 
   /* Stüdyo arka planı: yumuşak kenar karartması; ışık masada toplanır, dikkat kaplarda kalır.
      Koyu temada koyu gri stüdyo, açık temada makroskobik panellerdeki gibi beyazdan açık griye-maviye.
@@ -196,6 +258,7 @@
     if (scene.background && scene.background.dispose) scene.background.dispose();
     scene.background = makeBackdrop(mode);
     if (scene.fog) scene.fog.color.setHex(BACKDROP[mode].fog);
+    lightRoom();
     if (Lab.invalidate) Lab.invalidate();
   }
 
@@ -217,7 +280,7 @@
     if (name === 'close' && Lab.reaction) { Lab.autoView(); Lab.viewName = 'close'; return; }
     if (VIEWS[name]) {
       Lab.controls.focus = null;
-      Lab.controls.setView(Object.assign({ limits: Lab.DEFAULT_LIMITS }, VIEWS[name]));
+      Lab.controls.setView(Object.assign({ limits: Lab.DEFAULT_LIMITS }, name === 'bench' && Lab.roomOn ? BENCH_ROOM : VIEWS[name]));
       Lab.viewName = name;
     }
   };
@@ -302,7 +365,9 @@
     c.focus = target.clone();
     // kaydırma kapların çevresinde kalır: kaplar boş alanın dışına itilemez
     const limits = Object.assign({}, L, { xMin: target.x - 0.28, xMax: target.x + 0.28, zMin: target.z - 0.22, zMax: target.z + 0.22 });
-    c.setView({ target, radius, phi: state === 'reacting' ? 1.08 : 1.12, theta: 0.04, limits }, instant);
+    // oda açıkken bakış alçalır: kapların arkasında oda görünür (tepkimede sıvı yüzeyi de görünsün diye biraz daha yukarıdan)
+    const phi = Lab.roomOn ? (state === 'reacting' ? 1.36 : 1.4) : (state === 'reacting' ? 1.08 : 1.12);
+    c.setView({ target, radius, phi, theta: 0.04, limits }, instant);
     c.userMoved = false;
     Lab.viewName = 'close';
     Lab.wake(1.5);
@@ -674,10 +739,25 @@
   };
   Lab._bindPointer = function (dom) {
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(BY() + 0.05));
+    // alçak bakışta yatay düzlem aşırı hassas: beher, ekrana dönük dik düzlemde sağa sola ve yukarı taşınır
+    const front = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     const hit = new THREE.Vector3();
     dom.addEventListener('pointermove', (e) => {
       if (Lab.dragging && Lab.dragging.id === e.pointerId) {
         setNdc(e);
+        if (Lab.roomOn && Lab.controls.phi > 1.25) {
+          front.constant = -Lab.addedHome.z;
+          if (ray.ray.intersectPlane(front, hit)) {
+            const F = Lab.fixedHome, z = Lab.addedHome.z;
+            const y = U.clamp(hit.y - Lab.added.H / 2, BY() + 0.02, BY() + 0.16);
+            let x = U.clamp(hit.x, -0.6, 0.65);
+            Lab.dragging.near = Math.abs(x - F.x) < 0.15;
+            // sabit beherin içine girmesin
+            if (Math.abs(x - F.x) < 0.09) x = F.x + (x < F.x ? -0.09 : 0.09);
+            Lab.added.group.position.set(x, y, z);
+          }
+          return;
+        }
         if (ray.ray.intersectPlane(plane, hit)) {
           const x = U.clamp(hit.x, -0.6, 0.65), z = U.clamp(hit.z, -0.1, 0.5);
           // sabit beherin içine girmesin

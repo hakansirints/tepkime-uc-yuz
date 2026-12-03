@@ -1,5 +1,5 @@
-/* Deney masası: laboratuvar yalnızca masadan oluşur (oda, dolap, raf ve posterler yüklenmez).
-   Daha az nesne ve doku: hızlı açılış, az bellek, telefonda akıcı görüntü ve daha az ısınma. */
+/* Deney masası: her cihazda yüklenen tek parça. Telefon ve tablette laboratuvar yalnızca masadan oluşur
+   (hızlı açılış, az bellek, daha az ısınma); masaüstünde çevresine surround.js odası eklenir. */
 (function (T) {
   'use strict';
   const P = T.Props, Tex = T.Tex;
@@ -11,7 +11,9 @@
   function buildRoom(scene) {
     const g = new THREE.Group();
     g.name = 'room';
-    g.add(buildDesk());
+    const desk = buildDesk();
+    g.add(desk);
+    g.userData.body = desk.userData.body; // oda açıkken akşam ışığında kısılan malzemeler
 
     // zeminde masanın yumuşak gölgesi (boşlukta asılı durmasın)
     const c = document.createElement('canvas');
@@ -49,6 +51,7 @@
     // gövde: tek parça dolap, önünde kapak çizgileri ve kulplar
     const lam = new THREE.MeshStandardMaterial({ map: Tex.laminate('#dfe3e2'), roughness: 0.55 });
     const lamDark = new THREE.MeshStandardMaterial({ color: 0x3d4a52, roughness: 0.6 });
+    g.userData.body = [lam, lamDark];
     const bodyH = BENCH_Y - topT - 0.1;
     g.add(P.box(L - 0.08, bodyH, D - 0.12, lam, [cx, 0.1 + bodyH / 2, cz]));
     g.add(P.box(L - 0.12, 0.1, D - 0.18, lamDark, [cx, 0.05, cz]));

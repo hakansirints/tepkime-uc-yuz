@@ -78,6 +78,24 @@
         U.$('#btn-sound .sm-ic').textContent = on ? '🔊' : '🔇';
         U.$('#btn-sound .sm-val').textContent = on ? 'Açık' : 'Kapalı';
       });
+      // laboratuvar ortamı: oda / yalnızca masa (yalnızca masaüstünde görünür)
+      const roomBtn = U.$('#btn-room');
+      if (roomBtn && T.Lab.canRoom) {
+        const paintRoom = () => {
+          roomBtn.querySelector('.sm-val').textContent = T.Lab.roomOn ? 'Oda' : 'Yalnızca masa';
+          roomBtn.title = T.Lab.roomOn ? 'Yalnızca masayı göster (yavaş bilgisayarlar için)' : 'Laboratuvar odasını göster';
+        };
+        roomBtn.hidden = false;
+        roomBtn.addEventListener('click', async () => {
+          const want = !T.Lab.roomOn;
+          roomBtn.disabled = true;
+          const on = await T.Lab.setRoom(want);
+          roomBtn.disabled = false;
+          if (want && !on) U.toast('Oda yüklenemedi. İnternet bağlantını kontrol et.');
+          paintRoom();
+        });
+        paintRoom();
+      }
       // ⚙ ayarlar menüsü: tema / ses yerinde değişir, menü açık kalır; diğerleri menüyü kapatır
       const setBtn = U.$('#btn-settings'), menu = U.$('#settings-menu');
       const openMenu = (open) => {

@@ -222,6 +222,7 @@ body.lab-focus #focus-veil { opacity: 1; visibility: visible; transition: opacit
 @keyframes smIn { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: none; } }
 .sm-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 11px;
   background: transparent; text-align: left; font-size: 13.5px; font-weight: 550; cursor: pointer; transition: background .15s; }
+.sm-item[hidden] { display: none; }
 .sm-item:hover, .sm-item:focus-visible { background: var(--fill-2); outline: none; }
 .sm-ic { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--fill); font-size: 14px; font-weight: 700; }
 .sm-lbl { flex: 1; min-width: 0; }

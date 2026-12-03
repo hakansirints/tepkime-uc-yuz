@@ -16,6 +16,8 @@ Ardından tarayıcıda `http://localhost:8765` adresini açın. `index.html` dos
 
 Arayüz Apple'ın "Liquid Glass" tasarım dilinden esinlenir: yarı saydam, bulanık cam yüzeyler ve hap biçimli denetimler. Açık ve koyu tema vardır. İlk açılışta sistem tercihi uygulanır, sağ üstteki ☀️ / 🌙 düğmesiyle değiştirilebilir.
 
+Masaüstünde deney masasının çevresinde bir laboratuvar odası görünür. Telefon ve tablette yalnızca masa yüklenir. Masaüstünde ⚙️ menüsündeki **Ortam** seçeneğiyle "Oda" ve "Yalnızca masa" arasında geçilir.
+
 ## Güvenlik ekipmanının Blender kaynak dosyası
 
 Sıçrama gözlüğü ve iki nitril eldiven [safety-gear.blend](assets/blender/safety-gear.blend) dosyasında ayrı parçalar olarak düzenlenebilir. Modelleri değiştirdikten sonra web sürümünü proje kökünden yeniden dışa aktarın.
@@ -83,7 +85,7 @@ index.html            Arayüz iskeleti
 css/style.css         Tema ve yerleşim
 js/core/              Yardımcılar, ilerleme durumu, değerlendirici, ses
 js/data/              Tanecik (tür) verisi ve 12 tepkime
-js/lab/               3B laboratuvar: oda, cam malzemeler, sıvı ve efektler (kabarcık, köpük, çökelti, duman, akış)
+js/lab/               3B laboratuvar: deney masası, oda (surround.js, yalnızca masaüstü), cam malzemeler, sıvı ve efektler (kabarcık, köpük, çökelti, duman, akış)
 js/models/            Tanecik modelleri, çok panelli görüntüleyici, yeniden düzenlenme animasyonu, model kurucu, makro mini sahne
 js/stages/stage1-7.js Her aşamanın akışı
 js/app.js             Aşama geçişleri, üst menü
