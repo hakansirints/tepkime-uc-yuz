@@ -118,10 +118,12 @@
         if (rec && rec.ok) continue;
         if (st.idx !== i || st.step !== 2) { st.openWork(i); await wait(450); }
         if (keys[i] === 'micro') {
-          const b = st.builder;
-          setMS(b.model.after, st.r.after); b.refresh(); b.o.onChange(b.model);
-          await wait(400);
-          byText('button', /Modelimi kontrol et/, b.rightSlot).click();
+          if (st.solve1) { await wait(300); st.solve1(); } else {
+            const b = st.builder;
+            setMS(b.model.after, st.r.after); b.refresh(); b.o.onChange(b.model);
+            await wait(400);
+            byText('button', /Modelimi kontrol et/, b.rightSlot).click();
+          }
         } else if (keys[i] === 'macro') {
           const ta = st.area.querySelector('.s6-ta');
           if (ta) { ta.value = T.macroSentence(st.r); fire(ta, 'input'); await wait(300); byText('button', /Tahminimi kontrol et/, st.area).click(); }

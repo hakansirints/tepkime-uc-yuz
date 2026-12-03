@@ -14,6 +14,7 @@
   // öğretmenin kartındaki üç kutu: "verilen · verilen · ?"
   const REPS = [{ k: 'mac', n: 'Makroskobik', d: 'deneyde görülen' }, { k: 'mic', n: 'Tanecik', d: 'model' }, { k: 'sym', n: 'Sembolik', d: 'denklem' }];
   const NM = { mac: 'Makroskobik gözlem', mic: 'Tanecik modeli', sym: 'Sembolik gösterim' };
+  const SH = { mac: 'Makroskobik', mic: 'Tanecik', sym: 'Sembolik' };
   const ORD = ['mac', 'mic', 'sym'];
   // kutuların sırası: önce verilen iki temsil, üretilecek olan en altta
   const order = (t) => ORD.filter((k) => k !== t.miss).concat(t.miss);
@@ -25,6 +26,14 @@
   const COLOR_WORDS = ['sarı', 'beyaz', 'mavi', 'turkuaz', 'yeşil', 'krem', 'kahve', 'turuncu', 'siyah', 'kırmızı', 'gri', 'mor', 'pembe'];
   const PRECIP_COLOR = { pbno32_ki: 'parlak sarı', agno3_hcl: 'beyaz', cuno32_naoh: 'mavi', cacl2_na2co3: 'beyaz', agno3_ki: 'açık sarı', cuno32_na2co3: 'mavi-yeşil' };
 
+  // merdiven simgeleri: göz (makroskobik) · atom (tanecik) · formül (sembolik) · kilit
+  const SV = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const LICON = {
+    mac: SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+    mic: SV('<circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>'),
+    sym: SV('<path d="M4 7h6M7 4v6M4 17h6M14 12h6M17 9l3 3-3 3"/>'),
+    lock: SV('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
+  };
   const precipName = (r) => r.precipName || PRECIP_COLOR[r.id];
   function macroSentence(r) {
     const o = r.obs;
@@ -54,7 +63,12 @@
       this.area = h('div', { style: { flex: '1', minHeight: '0', display: 'flex', flexDirection: 'column', gap: '10px' } });
       body.appendChild(this.area);
       // görev düğmeleri masaüstünde aşama başlığının sağında, telefonda gövdenin başında
-      this._place = () => { this.placeTabs(); setTimeout(() => this.placeTabs(), 150); };
+      this._place = () => {
+        this.placeTabs(); setTimeout(() => this.placeTabs(), 150);
+        // ikili/tekli eşiği geçilince verilen görünüm yeniden kurulur
+        clearTimeout(this._pt);
+        this._pt = setTimeout(() => { if (this.area && this.area.isConnected && this.step === 1 && this.isPair() !== this._pairNow) this.render(); }, 250);
+      };
       window.addEventListener('resize', this._place);
       this.placeTabs();
       const first = TASKS.findIndex((t) => !(S.data.tasks6[t.key] && S.data.tasks6[t.key].ok));
@@ -87,7 +101,7 @@
     /* C tasarımı: öğretmenin üç kutusu solda sıralı. Verilen iki temsil üstte, üretilecek "?" en altta.
        Öğrenci kutuları sırayla inceler; ikisini incelemeden "?" kutusu açılmaz. Her görev bir görev kartıyla başlar. */
     show(i) {
-      this.idx = i;
+      this.idx = i; this.solo = null;
       const t = TASKS[i], r = this.rx[i];
       this.r = r;
       // başlıktaki etiket açık görevin tepkimesini gösterir (seçilen tepkimeyi değil)
@@ -131,6 +145,7 @@
       A.appendChild(this.askEl);
       A.appendChild(h('div.s6-k', null, this.ladEl, this.mainEl));
       this.renderLadder();
+      this._pairNow = this.isPair();
       if (this.open !== t.miss) this.viewGiven(t, r, this.open);
       else if (done) this.viewMade(t, r);
       else if (t.key === 'micro') this.taskMicro(r);
@@ -164,18 +179,39 @@
       if (!this.ladEl) return;
       const t = TASKS[this.idx], done = this.isDone(), g = order(t), both = this.seen[g[0]] && this.seen[g[1]];
       const E = (cls, long, short) => h('em' + cls, null, h('span.dl', { text: long }), h('span.ml', { text: short }));
+      // Model E: büyük simge karoları — simge + ad (gerekirse iki satır) + durum; köşede rozet
       this.ladEl.innerHTML = '';
+      const ok = (k) => (k === t.miss ? done : !!this.seen[k]);
+      const pair = this.isPair();
       g.forEach((k, i) => {
         const q = k === t.miss, dis = q && !both && !done;
+        const on = this.open === k || (pair && !q && this.open !== t.miss);
         let em;
-        if (q) em = done ? E('.ok', '✓ Sen ürettin', '✓ Üretildi') : dis ? E('', '🔒 Önce üstteki iki kutuyu incele', '🔒 Kilitli') : E('', 'Şimdi sen üret', 'Şimdi üret');
-        else em = this.seen[k] ? E('.ok', '✓ İncelendi', '✓ İncelendi') : E('', 'İncele', 'İncele');
-        if (i) this.ladEl.appendChild(h('b', { text: '↓', 'aria-hidden': 'true' }));
-        const b = h('button.s6-box.' + k + (q ? '.q' : '') + (q && done ? '.made' : '') + (this.open === k ? '.on' : ''), { type: 'button', disabled: dis, 'aria-current': this.open === k ? 'true' : null },
-          q ? h('strong', { text: done ? '✓' : '?' }) : h('span.no', { text: (i + 1) + '. VERİLEN' }), h('b', { text: NM[k] }), em);
-        b.addEventListener('click', () => { if (this.open !== k) this.nav(k); });
+        if (q) em = done ? E('.ok', '✓ Sen ürettin', '✓ Üretildi') : dis ? E('', 'İkisini inceleyince açılır', 'Kilitli') : E('.go', 'Şimdi sen üret', 'Şimdi üret');
+        else em = this.seen[k] ? E('.ok', '✓ İncelendi', '✓ İncelendi') : on ? E('.go', 'İnceleniyor', 'İnceleniyor') : E('', 'Verilen · incele', 'İncele');
+        const b = h('button.s6-box.' + k + (q ? '.q' : '') + (ok(k) ? '.made' : '') + (dis ? '.lock' : '') + (q && !dis && !done ? '.cur' : '') + (on ? '.on' : ''),
+          { type: 'button', disabled: dis, 'aria-current': on ? 'true' : null, title: q ? 'Bu görevde senin üreteceğin gösterim' : 'Verilen gösterim' },
+          h('span.bg', { text: ok(k) ? '✓' : q ? '?' : String(i + 1), 'aria-hidden': 'true' }),
+          h('span.bd', { html: dis ? LICON.lock : LICON[k] }),
+          h('b', null, h('span.dl', { text: NM[k] }), h('span.ml', { text: SH[k] })), em);
+        b.addEventListener('click', () => {
+          // ikili görünümde verilen karoya dokununca o gösterim tek başına büyür; yeniden dokununca ikiliye döner
+          if (!q && this.isPair(true)) { this.solo = this.solo === k ? null : k; this.open = k; this.saveNav(); this.render(); return; }
+          if (this.open !== k) { this.solo = null; this.nav(k); }
+        });
         this.ladEl.appendChild(b);
       });
+    },
+    /** Geniş ekranda verilen iki gösterim yan yana (alan yetiyorsa). ignoreSolo: yalnızca alan ölçüsüne bak */
+    isPair(ignoreSolo) {
+      if (T.Mobile && T.Mobile.on) return false;
+      if (!ignoreSolo && this.solo) return false;
+      const t = TASKS[this.idx];
+      if (!this.started || this.open === t.miss) return false;
+      const m = this.mainEl;
+      const w = m && m.isConnected ? m.clientWidth : 0, hh = m && m.isConnected ? m.clientHeight : 0;
+      const need = t.miss === 'mac' ? 900 : 740; // tanecik + sembolik daha geniş ister
+      return w >= need && hh >= 340;
     },
     /** Verilen bir temsilin sütunu */
     givenCol(k, r) {
@@ -186,6 +222,7 @@
     },
     /** Verilen bir kutu açık: temsil büyük, üstte odak sorusu, altta "İnceledim" */
     viewGiven(t, r, k) {
+      if (this.isPair()) return this.viewPair(t, r);
       const M = this.mainEl, g = order(t), i = g.indexOf(k), done = this.isDone();
       const c = this.givenCol(k, r);
       M.appendChild(h('div.s6-giv.one', null, c.col));
@@ -195,8 +232,24 @@
         k === 'mac' ? '<b>Önce / Sonra</b> düğmeleriyle kabın iki hâline bak. Bitince alttaki düğmeye bas.' : 'İnceleyince alttaki düğmeye bas.');
       const oth = g.find((x) => x !== k && x !== t.miss && !this.seen[x]);
       const btn = h('button.btn.primary.pulse', { type: 'button', text: oth ? `İnceledim · sıradaki: ${NM[oth]} →` : done ? 'Ürettiğine dön →' : 'İnceledim · “?” kutusuna geç →' });
-      btn.addEventListener('click', () => this.markSeen(k));
-      M.appendChild(h('div.s6-foot', null, h('div.s6-msg'), btn));
+      btn.addEventListener('click', () => { this.solo = null; this.markSeen(k); });
+      // alan yetiyorsa ikili görünüme dönüş
+      const back = this.solo && this.isPair(true) ? h('button.btn.ghost', { type: 'button', text: '⇆ İkisini yan yana göster' }) : null;
+      if (back) back.addEventListener('click', () => { this.solo = null; this.render(); });
+      M.appendChild(h('div.s6-foot', null, h('div.s6-msg'), back, btn));
+    },
+    /** Verilen iki gösterim yan yana; her birinin sorusu üstte, altta tek düğme */
+    viewPair(t, r) {
+      const M = this.mainEl, g = order(t).filter((k) => k !== t.miss), done = this.isDone();
+      const cols = g.map((k) => this.givenCol(k, r));
+      M.appendChild(h('div.s6-giv.s6-pair.' + g.join('-'), null, ...cols.map((c) => c.col)));
+      cols.forEach((c) => c.mount());
+      this.taskBar(null, 'Verilen iki gösterimi birlikte incele',
+        g.map((k) => `<b>${SH[k]}:</b> ${focus(t, k)}`).join('<br>'));
+      const all = g.every((k) => this.seen[k]);
+      const btn = h('button.btn.primary.pulse', { type: 'button', text: done ? 'Ürettiğine dön →' : all ? '“?” kutusuna geç →' : 'İkisini inceledim · “?” kutusuna geç →' });
+      btn.addEventListener('click', () => { g.forEach((k) => { this.seen[k] = true; }); this.solo = null; this.nav(t.miss); });
+      M.appendChild(h('div.s6-foot', null, h('div.s6-msg', { html: g.includes('mac') ? '<b>Önce / Sonra</b> düğmeleriyle kabın iki hâline bak.' : '' }), btn));
     },
     /** Görev bitmişse "?" kutusunda öğrencinin ürettiği temsil */
     viewMade(t, r) {
@@ -318,8 +371,177 @@
       return { col, box };
     },
 
-    /* ---------- Görev 1: tanecik modeli eksik ---------- */
+    /* ---------- Görev 1: tanecik modeli eksik (sade düzen) ----------
+       İki kart: Karıştırmadan önce (çözeltilere göre) → Tepkimeden sonra (yeni oluşan katının yeri + çözeltide kalan iyonlar).
+       Altta "Ekle" şeridi ve Kristal yap, onun altında tek satır atom sayımı. Canlandırma iki kartın arasındaki oktan açılır. */
     taskMicro(r) {
+      const crys = Object.keys(r.after).find((sid) => T.SPECIES[sid].kind === 'crystal');
+      if (!crys) return this.taskMicroBuilder(r);
+      const M = this.mainEl;
+      const need = {};
+      T.SPECIES[crys].comps.forEach(([sid]) => { need[sid] = (need[sid] || 0) + 1; });
+      const spect = Object.assign({}, r.after); delete spect[crys];
+      const rep = (o) => Object.keys(o).flatMap((sid) => Array(o[sid]).fill(sid));
+      // kayıtlı ilerleme: eklenen iyonlar ve oluşturulan kristal sayısı
+      const sv = S.data.tasks6.micro && S.data.tasks6.micro.w1;
+      const st = sv && sv.id === r.id ? { add: sv.add.slice(), made: sv.made || 0 } : { add: [], made: 0 };
+      if (this.isDone() && st.made !== r.after[crys]) { st.add = []; st.made = r.after[crys]; }
+      const save = () => { S.data.tasks6.micro = Object.assign(S.data.tasks6.micro || {}, { w1: { id: r.id, add: st.add.slice(), made: st.made } }); S.save(); };
+      const afterModel = () => { const o = Object.assign({}, spect); st.add.forEach((sid) => { o[sid] = (o[sid] || 0) + 1; }); if (st.made) o[crys] = (o[crys] || 0) + st.made; return o; };
+      const lbl = T.speciesLabel(crys).replace(/\(k\)$/, '');
+      const ionNames = Object.keys(need).map((s) => T.speciesLabel(s));
+      const ion = (sid, o) => {
+        o = o || {};
+        const el = h((o.onClick ? 'button' : 'span') + '.s6i' + (T.SPECIES[sid].kind === 'crystal' ? '.cr' : ''), o.onClick ? { type: 'button', title: o.title || 'Çıkarmak için dokun' } : null,
+          h('img', { alt: '', src: V().thumb(sid) }), h('span.tg', { text: T.speciesLabel(sid) }));
+        if (o.onClick) el.addEventListener('click', o.onClick);
+        return el;
+      };
+      // Karıştırmadan önce: denklemdeki her girenin iyonları kendi çözeltisinde
+      const groups = r.eq && r.eq.r ? r.eq.r.map((it) => ({ name: (r[it.m] && r[it.m].name) || it.f, list: it.sp.flatMap((sid) => Array(r.before[sid] || 0).fill(sid)) }))
+        : [{ name: '', list: rep(r.before) }];
+      const bf = h('div.s6w-card.bf', null, h('h4', { text: 'Karıştırmadan önce' }),
+        ...groups.map((g) => h('div.s6w-g', null, g.name ? h('span', { text: g.name }) : null, h('div.s6w-ions', null, ...g.list.map((sid) => ion(sid))))));
+      const nwIons = h('div.s6w-ions'), nwLbl = h('span'), nw = h('div.s6w-g.nw', null, nwLbl, nwIons);
+      const okTag = h('small');
+      const af = h('div.s6w-card.af', null, h('h4', null, 'Tepkimeden sonra', okTag), nw,
+        h('div.s6w-g.sp', null, h('span', { text: 'Çözeltide kalan iyonlar · değişmedi, hazır verildi' }), h('div.s6w-ions', null, ...rep(spect).map((sid) => ion(sid)))));
+      const play = h('button.s6w-play', { type: 'button', 'aria-label': 'Canlandır', title: 'Model doğru olunca açılır', disabled: true, text: '▶' });
+      const playLbl = h('small', { text: 'Etkileşim' });
+      const mid = h('div.s6w-mid', null, h('span.arr', { text: '→', 'aria-hidden': 'true' }), play, playLbl);
+      // Ekle şeridi: katıyı oluşturan iyonlar + çözeltide kalan iyonlar (karışık sırada)
+      const poolIds = Array.from(new Set(Object.keys(need).concat(Object.keys(spect)).filter((sid) => T.SPECIES[sid].kind !== 'crystal')));
+      const chips = T.shuffleSeed(poolIds, r.no + 7).map((sid) => {
+        const b = h('button.s6w-pc', { type: 'button', title: T.SPECIES[sid].name + ' — yeni oluşan katıya ekle' },
+          h('img', { alt: '', src: V().thumb(sid) }), h('span', null, h('b', { text: T.speciesLabel(sid) }), h('small', { text: T.SPECIES[sid].name })));
+        b.addEventListener('click', () => { if (st.add.length >= 8) { U.toast('En fazla 8 iyon ekleyebilirsin.'); return; } st.add.push(sid); changed(); });
+        return b;
+      });
+      const cryBtn = h('button.btn.s6w-cry', { type: 'button', text: '⬚ Kristal yap' });
+      const pool = h('div.s6w-pool', null, h('b', { text: 'Ekle' }), ...chips, cryBtn);
+      const cnt = h('div.s6w-cnt');
+      const chk = h('button.btn.primary', { type: 'button', text: 'Kontrol et' });
+      const tip = h('button.btn.ghost.s6w-tip', { type: 'button', text: '💡 İpucu' });
+      const msg = h('div.s6-msg');
+      const foot = h('div.s6-foot', null, msg, tip, chk);
+      M.append(h('div.s6w', null, bf, mid, af, pool, cnt), foot);
+      this.taskBar(null, 'Kaptaki ' + (precipName(r) ? precipName(r) + ' ' : '') + 'katıyı iyonlarından kur', '');
+      const todoEl = h('ol.s6w-todo', { 'aria-label': 'Yapılacaklar' });
+      const askT = this.askEl && this.askEl.querySelector('.s6-askt');
+      if (askT) { const p = askT.querySelector('p'); if (p) p.remove(); askT.appendChild(todoEl); }
+      const setMsg = (kind, html) => { msg.className = 's6-msg' + (kind ? ' ' + kind : ''); msg.innerHTML = html || ''; };
+      const units = () => Math.min(...Object.keys(need).map((s) => Math.floor(st.add.filter((x) => x === s).length / need[s])));
+      let done = this.isDone();
+      let paint = () => {
+        // yeni oluşan katı bölümü
+        nwIons.innerHTML = '';
+        for (let i = 0; i < st.made; i++) nwIons.appendChild(ion(crys, done ? null : { title: 'Kristali iyonlarına ayırmak için dokun', onClick: () => { st.made--; Object.keys(need).forEach((s) => { for (let k = 0; k < need[s]; k++) st.add.push(s); }); changed(); } }));
+        st.add.forEach((sid, i) => nwIons.appendChild(ion(sid, done ? null : { onClick: () => { st.add.splice(i, 1); changed(); } })));
+        if (!st.made && !st.add.length) nwIons.appendChild(h('span.s6w-slot', { text: 'Henüz iyon eklemedin' }));
+        nwLbl.innerHTML = '<b>Yeni oluşan katı</b>' + (st.made ? '' : ' · iyonlarını alttan ekle');
+        nw.classList.toggle('cr', st.made > 0);
+        af.classList.toggle('made', done);
+        okTag.textContent = done ? '✓ Model doğru' : '';
+        chips.forEach((b) => { b.disabled = done; });
+        cryBtn.disabled = done || (!st.add.length);
+        cryBtn.classList.toggle('primary', !done && units() >= 1);
+        play.disabled = !done; play.classList.toggle('pulse', done && !this._played1);
+        play.title = done ? 'Tanecikler etkileşirken: canlandır' : 'Model doğru olunca açılır';
+        playLbl.textContent = done ? 'Canlandır' : 'Etkileşim';
+        // atom sayımı
+        const cb = T.countAtoms(r.before), ca = T.countAtoms(afterModel()), act = st.add.length > 0 || st.made > 0;
+        const els = T.EL_ORDER.filter((e) => cb[e] || ca[e]);
+        const allEq = els.every((e) => (cb[e] || 0) === (ca[e] || 0));
+        cnt.innerHTML = '<b>Atom sayımı</b>' + els.map((e) => { const b = cb[e] || 0, a = ca[e] || 0;
+          return `<span class="${!act ? '' : a === b ? 'good' : 'bad'}" title="${T.ELEMENTS[e].name}"><i style="background:${U.hex(T.ELEMENTS[e].color)}"></i>${e} <em>${b} → ${a}</em></span>`; }).join('')
+          + `<span class="hint">${act && allEq ? 'Atom türleri değişmez · sayılar korunur' : 'Denklemde <b>(k)</b> ile yazılan maddeye bak'}</span>`;
+        // yapılacaklar
+        const L = [['Katıyı oluşturan iyonları ekle', st.add.length > 0 || st.made > 0], ['Kristal yap', st.made > 0], ['Kontrol et', done]];
+        const cur = L.findIndex((x) => !x[1]);
+        todoEl.innerHTML = L.map((x, i) => `<li class="${x[1] ? 'ok' : i === cur ? 'now' : ''}"${i === cur ? ' aria-current="step"' : ''}><i>${x[1] ? '✓' : i + 1}</i><span>${x[0]}</span></li>`).join('');
+        chk.style.display = tip.style.display = done ? 'none' : '';
+      };
+      const changed = () => { setMsg('', ''); save(); paint(); };
+      cryBtn.addEventListener('click', () => {
+        const u = units();
+        if (u < 1) { T.Audio.error(); setMsg('warn', `Kristal yüksüzdür: artı ve eksi yükler eşitlenmeli. ${ionNames.join(' ve ')} iyonlarından kaçar tane gerekir?`); return; }
+        Object.keys(need).forEach((s) => { for (let k = 0; k < need[s] * u; k++) st.add.splice(st.add.indexOf(s), 1); });
+        st.made += u;
+        T.Audio.success(); save(); paint();
+        setMsg('ok', `İyonlar ${u > 1 ? u + ' × ' : ''}${lbl} kristaline dönüştü. Şimdi <b>Kontrol et</b>.`);
+      });
+      const success = () => {
+        setMsg('ok', `<b>✓ Tanecik modeli doğru.</b> ${this.note(TASKS[this.idx], r)} <b>▶</b> ile canlandırabilirsin.`);
+        this.afterSuccess(foot);
+        const nb = foot.lastElementChild; if (nb) nb.classList.remove('block');
+      };
+      let tipN = 0;
+      tip.addEventListener('click', () => {
+        const pairs = Object.keys(need).map((s) => `${need[s] > 1 ? need[s] + ' × ' : ''}${T.speciesLabel(s)}`).join(' ve ');
+        const coef = (r.eq && r.eq.p || []).find((p) => p.sp && p.sp[0] === crys);
+        const T3 = [r.afterHint || `Denklemde (k) ile yazılan madde ${lbl}. Formülü hangi iyonları gösteriyor?`,
+          `${lbl} kristalinin bir birimi: ${pairs}. Kristal yüksüzdür, artı ve eksi yükler eşitlenir.`,
+          `Denklemde ${coef && coef.c > 1 ? coef.c + ' ' : ''}${lbl}(k) var: ${coef && coef.c > 1 ? 'bu kadar kristal birimi gerekir.' : 'bir kristal birimi yeter.'}`];
+        setMsg('tip', '💡 ' + T3[tipN % T3.length]); tipN++;
+        T.State.data.hintsUsed.after = Math.max(T.State.data.hintsUsed.after || 0, Math.min(tipN, 3)); S.save();
+      });
+      chk.addEventListener('click', () => {
+        const model = { before: Object.assign({}, r.before), after: afterModel() };
+        const res = T.Eval.checkModel(model, { before: r.before, after: r.after });
+        const rec = this.record(res.pass);
+        if (res.pass) {
+          T.Audio.success(); done = true; paint();
+          success();
+        } else if (st.add.length && !st.made && units() >= 1) {
+          T.Audio.error(); setMsg('warn', 'İyonları ekledin. Katıya dönüşmeleri için <b>⬚ Kristal yap</b> düğmesine bas.');
+        } else {
+          T.Audio.error();
+          setMsg('warn', '<b>' + res.fb.title + '</b> ' + res.fb.text + (rec.tries >= 3 ? ' <span class="small">İpucu: Denklemde <b>(k)</b> ile gösterilen madde kristal olarak, <b>(suda)</b> ile gösterilenler ayrı iyonlar olarak yer alır.</span>' : ''));
+        }
+      });
+      // Canlandırma: iki kartın üstünde açılan 3B pencere
+      play.addEventListener('click', () => {
+        if (!done) return;
+        this._played1 = true; play.classList.remove('pulse');
+        const wrap = M.querySelector('.s6w');
+        const old = wrap.querySelector('.s6w-anim'); if (old) old.remove();
+        const el = h('div.mpanel.aq.s6w-ap', null, h('div.pempty', { text: '' }));
+        const cap = h('div.s6w-cap', { text: 'Bağlar kopuyor, atomlar yeni düzenine geçiyor…' });
+        const close = h('button.btn.sm', { type: 'button', text: 'Kapat' });
+        const ov = h('div.s6w-anim', null, h('div.s6w-ah', null, h('b', { text: 'Tanecikler etkileşirken' }), close), el, cap);
+        wrap.appendChild(ov);
+        const p = V().addPanel(el, { fitPad: 1.1 });
+        this.panels.push(p);
+        const R = new T.Rearranger(p, r.before, r.after, { duration: 5.5 });
+        p.onUpdate((dt) => R.update(dt));
+        p.fit(true, R.fitBoth());
+        R.play(() => { cap.innerHTML = '✓ Atomlar yeniden düzenlendi. Sonuç, <b>Tepkimeden sonra</b> modelinle aynı.'; });
+        close.addEventListener('click', () => {
+          R.dispose(); V().removePanel(p);
+          this.panels = this.panels.filter((x) => x !== p);
+          ov.remove();
+        });
+      });
+      // test ve öğretici için: doğru modeli kur ve kontrol et
+      this.solve1 = () => { st.add.length = 0; st.made = r.after[crys]; save(); paint(); chk.click(); };
+      // yer darsa tanecikleri kademeli küçült (sm → xs)
+      const wrapEl = M.querySelector('.s6w');
+      const over = () => [...wrapEl.querySelectorAll('.s6w-g')].some((g) => g.scrollHeight > g.clientHeight + 1 || g.scrollWidth > g.clientWidth + 1);
+      const fitSize = () => {
+        if (!wrapEl.isConnected) { ro.disconnect(); return; }
+        wrapEl.classList.remove('sm', 'xs');
+        if (over()) { wrapEl.classList.add('sm'); if (over()) { wrapEl.classList.remove('sm'); wrapEl.classList.add('xs'); } }
+      };
+      const ro = new ResizeObserver(() => fitSize());
+      ro.observe(wrapEl);
+      const paint0 = paint; paint = () => { paint0(); fitSize(); };
+      paint();
+      if (done) success();
+    },
+
+    /* ---------- Görev 1 (kristal içermeyen tepkimeler için eski kurucu) ---------- */
+    taskMicroBuilder(r) {
+      this.solve1 = null;
       const A = this.mainEl;
       const m = this.colMacro(r, 'after', false, true), s = this.colSym(r);
       s.col.querySelector('.sym-panel').appendChild(h('div.small', { style: { textAlign: 'center', color: 'var(--macro-ink)' }, text: '👁 ' + macroSentence(r) }));

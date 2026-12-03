@@ -169,13 +169,14 @@
 
     /* ===== AŞAMA 6 — TEMSİL DEĞİŞTİR ===== */
     { stage: 6, title: 'Aşama 6 · Eksik gösterimi üret', target: () => S6().tabsEl,
-      text: 'Burada <b>üç görev</b> var. Her görevde iki gösterim verilir, <b>eksik olan üçüncüsünü</b> sen üretirsin. Görevler farklı tepkimelerle gelir.<br><br>Her görev bir <b>görev kartıyla</b> başlar. Soldaki üç kutu sırayı gösterir: verilen iki gösterim üstte, üreteceğin <b>?</b> en altta. Üstteki iki kutuyu sırayla inceleyip <b>İnceledim</b> düğmesine basınca <b>?</b> kutusu açılır.<br><span class="muted">Öğreticideki görevler gerçek etkinliktekilerden farklıdır.</span>' },
+      text: 'Burada <b>üç görev</b> var. Her görevde iki gösterim verilir, <b>eksik olan üçüncüsünü</b> sen üretirsin. Görevler farklı tepkimelerle gelir.<br><br>Her görev bir <b>görev kartıyla</b> başlar. Soldaki üç karo sırayı gösterir: verilen iki gösterim üstte, üreteceğin <b>?</b> en altta. Verilen iki gösterimi inceleyip <b>İnceledim</b> düğmesine basınca <b>?</b> karosu açılır. Geniş ekranda iki gösterim yan yana gelir; bir karoya dokunursan o gösterim tek başına büyür.<br><span class="muted">Öğreticideki görevler gerçek etkinliktekilerden farklıdır.</span>' },
     { stage: 6, title: 'Görev 1 · Tanecik modelini kur', target: () => S6().area,
       text: `Kalsiyum klorür + gümüş nitrat: deneyin sonucu ve denklem verildi. Soldaki <b>?</b> kutusu, bu görevde senin üreteceğin: <b>tanecik modeli</b>. <b>Göreve başla</b>, üstteki iki kutuyu sırayla incele, sonra <b>?</b> kutusuna geç.
-        <br><br>Orada <b>öncesi</b> ve çözeltide kalan <b>Ca²⁺, NO₃⁻</b> iyonları hazır. Denklemde <b>2 AgCl(k)</b> var: <b><span class="sn r-after">3</span>Tepkime sonrası</b> bölümüne <b>2 × Ag⁺</b> ve <b>2 × Cl⁻</b> ekle, <b>⬚ Kristal yap</b> ile kristale dönüştür, sonra <b>✓ Modelimi kontrol et</b>’e bas.`,
+        <br><br>Orada <b>Karıştırmadan önce</b> kartı ve çözeltide kalan <b>Ca²⁺, NO₃⁻</b> iyonları hazır. Denklemde <b>2 AgCl(k)</b> var: alttaki <b>Ekle</b> şeridinden <b>2 × Ag⁺</b> ve <b>2 × Cl⁻</b> ekle, <b>⬚ Kristal yap</b> ile kristale dönüştür, sonra <b>Kontrol et</b>’e bas. Model doğru olunca <b>▶</b> ile canlandırabilirsin.`,
       check: () => S.data.tasks6.micro && S.data.tasks6.micro.ok,
       auto: async () => {
         if (S6().idx !== 0 || S6().step !== 2) { S6().openWork(0); await wait(300); }
+        if (S6().solve1) { await wait(300); S6().solve1(); return; }
         const b = S6().builder; setMS(b.model.after, S6().r.after); b.refresh(); b.o.onChange(b.model); await wait(500);
         byText('button', /Modelimi kontrol et/, b.rightSlot).click();
       } },
