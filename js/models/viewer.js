@@ -71,6 +71,7 @@
     if (i >= 0) Viewer.panels.splice(i, 1);
     if (p._unbind) p._unbind();
     if (p._ro) { p._ro.disconnect(); p._ro = null; }
+    if (p._mask) { p._mask.mesh.geometry.dispose(); p._mask = null; }
   };
   Viewer.clear = function () {
     Viewer.panels.slice().forEach((p) => Viewer.removePanel(p));
@@ -256,6 +257,62 @@
     p.zoomMul = 1; p.gYaw = p.opts.yaw || 0; p.gPitch = p.opts.pitch != null ? p.opts.pitch : 0.12;
   };
 
+  /* ---------------- Yuvarlak köşeler ----------------
+     Sahneler kartın içinde değil, üstteki tek tuvalde dikdörtgen olarak çizilir; kartın border-radius'u onları kırpmaz.
+     Bu yüzden her panel çizildikten sonra kartın köşe yarıçapı dışında kalan dört köşe parçası şeffaf boyanır
+     (renk 0, alfa 0, harmanlama yok). Ölçüler CSS pikseli; tuvalde kartın kenar çizgisi (border) de açıkta kalır. */
+  const maskMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, blending: THREE.NoBlending, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  const maskCam = new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1);
+  const maskScene = new THREE.Scene();
+  const cornerGeo = (w, h, b, rad) => {
+    // rad: [üst-sol, üst-sağ, alt-sağ, alt-sol] iç yarıçaplar; b: [sol, üst, sağ, alt] kenar kalınlıkları
+    const pos = [], N = 10;
+    const fan = (cx, cy, ox, oy, rr, a0) => {
+      if (rr <= 0.5) return;
+      for (let i = 0; i < N; i++) {
+        const t0 = a0 + (i / N) * Math.PI / 2, t1 = a0 + ((i + 1) / N) * Math.PI / 2;
+        pos.push(cx, cy, 0, ox + rr * Math.cos(t0), oy + rr * Math.sin(t0), 0, ox + rr * Math.cos(t1), oy + rr * Math.sin(t1), 0);
+      }
+    };
+    const L = b[0], Tp = b[1], R = w - b[2], B = b[3], Y = h - Tp;
+    // kenar çizgisi şeridi: sahne kartın çerçevesinin üstüne taşmasın
+    const strip = (x0, y0, x1, y1) => { if (x1 - x0 > 0 && y1 - y0 > 0) pos.push(x0, y0, 0, x1, y0, 0, x1, y1, 0, x0, y0, 0, x1, y1, 0, x0, y1, 0); };
+    strip(0, 0, w, B); strip(0, Y, w, h); strip(0, B, L, Y); strip(R, B, w, Y);
+    fan(L, Y, L + rad[0], Y - rad[0], rad[0], Math.PI / 2);         // üst-sol: köşe (L,Y), yay 90°→180°
+    fan(R, Y, R - rad[1], Y - rad[1], rad[1], 0);                   // üst-sağ: yay 0°→90°
+    fan(R, B, R - rad[2], B + rad[2], rad[2], -Math.PI / 2);        // alt-sağ: yay 270°→360°
+    fan(L, B, L + rad[3], B + rad[3], rad[3], Math.PI);             // alt-sol: yay 180°→270°
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    return g;
+  };
+  Viewer._maskPanel = function (p, rect, y) {
+    const r = Viewer.renderer;
+    // köşe yarıçapı ve kenar kalınlığı arada bir okunur (sınıf değişince güncellenir)
+    if (!p._mcs || (p._mcsN = (p._mcsN || 0) + 1) > 30) {
+      const cs = getComputedStyle(p.el), f = (v) => parseFloat(v) || 0;
+      const b = [f(cs.borderLeftWidth), f(cs.borderTopWidth), f(cs.borderRightWidth), f(cs.borderBottomWidth)];
+      const o = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map(f);
+      const rad = [Math.max(0, o[0] - Math.max(b[0], b[1])), Math.max(0, o[1] - Math.max(b[2], b[1])), Math.max(0, o[2] - Math.max(b[2], b[3])), Math.max(0, o[3] - Math.max(b[0], b[3]))];
+      p._mcs = { b, rad, key: b.join() + '|' + rad.join() }; p._mcsN = 0;
+    }
+    const w = Math.round(rect.width), hh = Math.round(rect.height);
+    const key = w + 'x' + hh + '|' + p._mcs.key;
+    if (!p._mask || p._mask.key !== key) {
+      if (p._mask) p._mask.mesh.geometry.dispose();
+      p._mask = { key, mesh: new THREE.Mesh(cornerGeo(rect.width, rect.height, p._mcs.b, p._mcs.rad), maskMat) };
+      p._mask.mesh.frustumCulled = false;
+    }
+    if (!p._mask.mesh.geometry.attributes.position.count) return;
+    maskCam.left = 0; maskCam.right = rect.width; maskCam.bottom = 0; maskCam.top = rect.height;
+    maskCam.updateProjectionMatrix();
+    maskScene.add(p._mask.mesh);
+    const ac = r.autoClear; r.autoClear = false;
+    r.render(maskScene, maskCam);
+    r.autoClear = ac;
+    maskScene.remove(p._mask.mesh);
+  };
+
   Viewer._loop = function () {
     const clock = new THREE.Clock();
     const r = Viewer.renderer;
@@ -307,6 +364,7 @@
         r.setViewport(rect.left, y, rect.width, rect.height);
         r.setScissor(rect.left, y, rect.width, rect.height);
         r.render(p.scene, p.camera);
+        Viewer._maskPanel(p, rect, y);
       }
     };
     loop();
