@@ -366,14 +366,15 @@
   };
 
   /* Beher derece çizgileri (beyaz emaye baskı) — alfa dokusu */
-  /* maxMl: en üst çizgi, minMl: en alt çizgi, capMl: etiketteki tam hacim (başlık bunun üstüne yazılır) */
-  Tex.graduations = function (maxMl, stepMl, labelEvery, heightPerMl, totalH, title, minMl, capMl) {
+  /* maxMl: en üst çizgi, minMl: en alt çizgi, capMl: etiketteki tam hacim (başlık bunun üstüne yazılır),
+     y0: kabın iç taban yüksekliği — çizgiler sıvıyla aynı yerden ölçülür */
+  Tex.graduations = function (maxMl, stepMl, labelEvery, heightPerMl, totalH, title, minMl, capMl, y0) {
     // 2 kat çözünürlük: uzaktan bakınca ince çizgi ve yazılar daha net kalır (çizim mantığı 512 × 1024 birimde)
     const W = 512, H = 1024, c = canvas(W * 2, H * 2), x = c.getContext('2d');
     x.scale(2, 2);
     x.clearRect(0, 0, W, H);
     x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.lineCap = 'round';
-    const px = (y) => H - (y / totalH) * H;
+    const px = (y) => H - ((y + (y0 || 0)) / totalH) * H;
     const cx = W * 0.5;
     const titleMl = Math.min(capMl || maxMl, maxMl + labelEvery);
     for (let ml = minMl || stepMl; ml <= maxMl; ml += stepMl) {

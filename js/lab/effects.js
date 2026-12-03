@@ -124,6 +124,11 @@
   }
 
   /* ---------------- Çökelti (bulut + dibe çökme + tortu) ---------------- */
+  /** Rengin doygunluğu: beyaz ve soluk çökeltilerde 0, parlak sarıda 1 */
+  function vivid(color) {
+    const s = color.clone().convertLinearToSRGB(), max = Math.max(s.r, s.g, s.b);
+    return max > 0 ? U.smooth(((max - Math.min(s.r, s.g, s.b)) / max - 0.4) / 0.45) : 0;
+  }
   class Precipitate {
     constructor(beaker, max) {
       this.b = beaker;
@@ -164,8 +169,11 @@
     }
     setup(color, amount, style) {
       this.color = new THREE.Color(color);
-      this.mat.color.copy(this.color);
-      this.sedMat.color.copy(this.color).multiplyScalar(0.92);
+      this.vivid = vivid(this.color);
+      // ton eşleme (ACES) güçlü ışıkta doygun renkleri beyaza çeker (parlak sarı → krem): tortu biraz koyulaştırılır
+      const k = 1 - 0.5 * this.vivid;
+      this.mat.color.copy(this.color).multiplyScalar(k);
+      this.sedMat.color.copy(this.color).multiplyScalar(0.92 * k);
       this.amount = amount; this.style = style || 'fine';
       this.mat.opacity = style === 'gel' ? 0.7 : 0.95;
       this.mat.roughness = style === 'gel' ? 0.3 : 0.8;

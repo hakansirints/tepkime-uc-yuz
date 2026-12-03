@@ -26,7 +26,8 @@
 
   class Beaker {
     /**
-     * o: {capacity, R, H, spoutAngle, label, scene}
+     * o: {capacity, R, H, spoutAngle, label, scene, marks}
+     * marks: {capacity, k} — camın üstünde yazan ölçek 3B hacimden farklıysa: 1 yazılı mL = k adet 3B mL
      */
     constructor(o) {
       this.o = o;
@@ -75,13 +76,14 @@
       this.group.add(sh);
       // dereceler
       this.hPerMl = 1e-6 / (Math.PI * this.Ri * this.Ri); // gerçek: m / mL
-      const cap = this.capacity;
+      const mk = this.o.marks || { capacity: this.capacity, k: 1 };
+      const cap = mk.capacity;
       const step = cap >= 500 ? 50 : cap >= 250 ? 25 : 10, label = cap >= 500 ? 100 : cap >= 250 ? 50 : 20;
       // Gerçek Griffin beherlerinde çizgiler ağza kadar çıkmaz: tabanın hemen üstünden başlar,
-      // tam hacmin altında biter (600 mL → 100–500 mL, 250 mL → 50–200 mL). Tam hacim yalnızca etikette yazar.
+      // tam hacmin altında biter (250 mL → 50–200 mL, 100 mL → 20–80 mL). Tam hacim yalnızca etikette yazar.
       const first = cap >= 500 ? 100 : cap >= 250 ? 50 : 20;
       const top = Math.floor((cap * 0.85) / label) * label;
-      const gt = Tex.graduations(top, step, label, this.hPerMl, this.H, this.capacity + ' mL', first, cap);
+      const gt = Tex.graduations(top, step, label, this.hPerMl * mk.k, this.H, cap + ' mL', first, cap, this.y0);
       const grad = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.0003, R + 0.0003, H, 40, 1, true, -0.55, 1.1),
         new THREE.MeshStandardMaterial({ color: 0xffffff, alphaMap: gt, transparent: true, depthWrite: false, roughness: 0.55 }));
       grad.position.y = H / 2; grad.renderOrder = 12;
@@ -128,10 +130,19 @@
       this.liqOpacity = opacity;
       this._applyLiquid();
     }
+    /** Bulanıklık: asılı renkli tanecikler ışığı dağıtır, yüzey ayna gibi parlamaz. k: 0 (berrak) – 1 */
+    setTurbid(color, k) {
+      [[this.liqMat, 1.2], [this.capMat, 1.8]].forEach(([m, env]) => {
+        if (k > 0) m.emissive.copy(color).multiplyScalar(0.3 * k); else m.emissive.setRGB(0, 0, 0);
+        m.envMapIntensity = env + (0.4 - env) * k;
+      });
+      this.turbid = k;
+      this._applyLiquid();
+    }
     _applyLiquid() {
       this.liqMat.color.copy(this.liqColor);
       this.liqMat.opacity = this.liqOpacity;
-      this.capMat.color.copy(this.liqColor).lerp(new THREE.Color(0xffffff), 0.15);
+      this.capMat.color.copy(this.liqColor).lerp(new THREE.Color(0xffffff), 0.15 * (1 - (this.turbid || 0)));
       this.capMat.opacity = Math.min(0.95, this.liqOpacity + 0.08);
     }
     /** Eksen boyunca sıvı yüksekliği (m) */

@@ -16,7 +16,7 @@ Ardından tarayıcıda `http://localhost:8765` adresini açın. `index.html` dos
 
 Arayüz Apple'ın "Liquid Glass" tasarım dilinden esinlenir: yarı saydam, bulanık cam yüzeyler ve hap biçimli denetimler. Açık ve koyu tema vardır. İlk açılışta sistem tercihi uygulanır, sağ üstteki ☀️ / 🌙 düğmesiyle değiştirilebilir.
 
-Masaüstünde deney masasının çevresinde bir laboratuvar odası görünür. Telefon ve tablette yalnızca masa yüklenir. Masaüstünde ⚙️ menüsündeki **Ortam** seçeneğiyle "Oda" ve "Yalnızca masa" arasında geçilir.
+Masaüstünde deney masasının çevresinde bir laboratuvar odası görünür. Telefon ve tablette yalnızca masa yüklenir. Masaüstünde ⚙️ menüsündeki **Ortam** seçeneğiyle "Oda" ve "Yalnızca masa" arasında geçilir. Windows ya da Pardus/Linux yüklü etkileşimli tahtalarda da bu seçenek vardır; orada varsayılan "Yalnızca masa"dır.
 
 ## Güvenlik ekipmanının Blender kaynak dosyası
 

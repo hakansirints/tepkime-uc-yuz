@@ -78,7 +78,7 @@
         U.$('#btn-sound .sm-ic').textContent = on ? '🔊' : '🔇';
         U.$('#btn-sound .sm-val').textContent = on ? 'Açık' : 'Kapalı';
       });
-      // laboratuvar ortamı: oda / yalnızca masa (yalnızca masaüstünde görünür)
+      // laboratuvar ortamı: oda / yalnızca masa (bilgisayarda ve etkileşimli tahtada görünür)
       const roomBtn = U.$('#btn-room');
       if (roomBtn && T.Lab.canRoom) {
         const paintRoom = () => {

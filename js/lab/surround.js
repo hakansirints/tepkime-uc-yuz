@@ -1,5 +1,5 @@
 /* Deney masasının çevresindeki oda: duvarlar, pencereler, arka tezgâh, dolaplar, çeker ocak ve posterler.
-   Yalnızca masaüstünde lab.js tarafından sonradan yüklenir (Lab.setRoom); telefon ve tablette bu dosya hiç inmez.
+   Bilgisayarda (etkileşimli tahtada yalnızca seçilirse) lab.js tarafından sonradan yüklenir; telefon ve tablette bu dosya hiç inmez.
    Kapların arkası bilerek sakin ve orta tonda: beyaz duman ve cam kenarları seçilsin. */
 (function (T) {
   'use strict';

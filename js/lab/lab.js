@@ -3,7 +3,9 @@
   'use strict';
   const U = T.U, FX = T.FX;
   const BY = () => T.Room.BENCH_Y;
-  const VOL_K = 2;   // tepkime verisindeki hacimler (mL) bu katsayıyla dökülür: büyük beherlerde dolum oranı korunur
+  // Tepkime verisindeki hacimler (mL) 3B sahnede bu katsayıyla büyütülür: kaplar masada kolay görünsün.
+  // Beherlerin ölçek çizgileri de aynı katsayıyla yerleştirilir, okunan hacim veriyle birebir aynıdır.
+  const VOL_K = 2;
 
   const Lab = {
     ready: false,
@@ -115,12 +117,12 @@
     const by = BY();
     Lab.fixedHome = new THREE.Vector3(-0.11, by, 0.16);
     Lab.addedHome = new THREE.Vector3(0.03, by, 0.19);
-    // Griffin beherleri gerçek ölçülerde: 600 mL (Ø90 × 125 mm) sabit kap, 250 mL (Ø70 × 95 mm) eklenen kap.
-    // Ada tezgâhı 2,8 m olduğundan küçük beherler masada kayboluyordu; hacimler de VOL_K ile orantılı büyütülür.
-    Lab.fixed = new T.Beaker({ capacity: 600, R: 0.045, H: 0.125, spoutAngle: Math.PI * 0.75, scene, name: 'fixed' });
+    // Ölçek yazıları makroskobik paneldeki gibi 250 ve 100 mL; 3B gövdeler görünürlük için daha büyük
+    // (Ø90 × 125 mm ve Ø70 × 95 mm, gerçekte 600 ve 250 mL'lik kaplar). capacity: 3B hacim, marks: camda yazan.
+    Lab.fixed = new T.Beaker({ capacity: 600, marks: { capacity: 250, k: VOL_K }, R: 0.045, H: 0.125, spoutAngle: Math.PI * 0.75, scene, name: 'fixed' });
     Lab.fixed.group.position.copy(Lab.fixedHome);
     scene.add(Lab.fixed.group);
-    Lab.added = new T.Beaker({ capacity: 250, R: 0.035, H: 0.095, spoutAngle: Math.PI, scene, name: 'added' });
+    Lab.added = new T.Beaker({ capacity: 250, marks: { capacity: 100, k: VOL_K }, R: 0.035, H: 0.095, spoutAngle: Math.PI, scene, name: 'added' });
     Lab.added.group.position.copy(Lab.addedHome);
     Lab.added.group.rotation.y = 0;
     scene.add(Lab.added.group);
@@ -174,17 +176,22 @@
   function tick() { return new Promise((r) => setTimeout(r, 16)); }
 
   /* ---------------- Laboratuvar ortamı: oda / yalnızca masa ----------------
-     Oda yalnızca masaüstünde (fare ya da dokunmatik yüzey) sunulur. Karar cihaza göredir, pencere genişliğine
-     göre değil: pencere daralınca ya da telefon dönünce sahne değişmez. Telefon ve tablette dosya hiç inmez. */
+     Karar cihaza göredir, pencere genişliğine göre değil: pencere daralınca ya da telefon dönünce sahne değişmez.
+     - Fareli bilgisayar: oda varsayılan olarak açık.
+     - Etkileşimli tahta (Windows, Pardus/Linux; ana giriş dokunmatik): ayarlarda seçenek var, varsayılan yalnızca masa
+       (tahtaların donanımı çok farklı; oda ancak öğretmen seçerse yüklenir).
+     - Telefon, tablet ve Android tahta: yalnızca masa; seçenek görünmez, dosya hiç inmez. */
   const ROOM_KEY = 'tuy-ortam'; // 'oda' | 'masa'
   Lab.roomOn = false;
   Lab.surround = null;
   Lab.canRoom = !document.documentElement.classList.contains('ios') &&
-    !/Android|Mobi|iPhone|iPad|iPod/i.test(navigator.userAgent) &&
-    !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    !/Android|Mobi|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const ROOM_DEFAULT = !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   Lab.roomWanted = function () {
     if (!Lab.canRoom) return false;
-    try { return localStorage.getItem(ROOM_KEY) !== 'masa'; } catch (e) { return true; }
+    let saved = null;
+    try { saved = localStorage.getItem(ROOM_KEY); } catch (e) { /* özel pencere */ }
+    return saved === 'oda' || (saved !== 'masa' && ROOM_DEFAULT);
   };
   /** Oda dosyasını bir kez yükle ve sahneye ekle; yüklenemezse yalnızca masayla devam edilir. */
   async function loadSurround() {
@@ -420,6 +427,7 @@
     Lab.added.group.position.copy(Lab.addedHome);
     Lab.added.group.rotation.set(0, 0, 0);
     Lab.thermo.set(22.0);
+    Lab.fixed.setTurbid(null, 0);
     Lab.sim = null;
     if (!r) {
       Lab.fixed.volume = 0; Lab.added.volume = 0;
@@ -671,8 +679,10 @@
       // ses ipucu: çökelti belirdiği anda yumuşak bir ton (görme dışında ikinci kanal)
       if (t > 0.35 && !s.precipCue && Lab.state === 'reacting') { s.precipCue = true; T.Audio.precipCue(); }
       const tb = Lab.precip.turbidity;
-      const pc = new THREE.Color(o.precip.color);
-      liqC.lerp(pc, U.clamp(tb * 0.9, 0, 0.9));
+      const pc = Lab.precip.color;
+      // asılı tanecikler hep çökeltinin rengindedir: durulurken renk solmaz, yalnızca saydamlık artar
+      liqC.lerp(pc, U.clamp(tb * 4, 0, 0.9));
+      Lab.fixed.setTurbid(pc, Lab.precip.vivid * U.clamp(tb * 1.1, 0, 1));
       liqO = U.lerp(liqO, o.precip.style === 'gel' ? 0.78 : 0.9, U.clamp(tb * 1.1, 0, 1));
       if (t > 13 && !s.doneEmitted && Lab.state === 'reacting') { s.doneEmitted = true; Lab._done(); }
     }
