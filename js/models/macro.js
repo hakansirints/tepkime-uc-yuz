@@ -121,7 +121,19 @@
         mkHit('heat', new THREE.SphereGeometry(0.022, 8, 6), new THREE.Vector3(0.075, 0.075, 0));
       }
       this.highlight(this.hlKey);
+      this.panel.zoomFocus = this.focusPoint();
       this.panel.fit(true, new THREE.Box3(new THREE.Vector3(-0.1, -0.005, -0.06), new THREE.Vector3(0.1, 0.13, 0.06)));
+    }
+    /** Yakınlaşmanın odağı: gözlenecek yer (çökelti → dip, gaz → kabarcıklar/köpük, duman → ağız, ısı → termometre) */
+    focusPoint() {
+      if (this.state !== 'after' || !this.beakers.length) return null;
+      const f = this.beakers[0], o = this.r.obs;
+      const top = f.y0 + f.axisHeight(f.volume);
+      if (o.type === 'precipitate') return new THREE.Vector3(0, f.y0 + 0.012, 0);
+      if (o.type === 'gas') return o.gas && o.gas.fromSolid ? new THREE.Vector3(0, f.y0 + 0.02, 0) : new THREE.Vector3(0, top * 0.8, 0);
+      if (o.type === 'smoke') return new THREE.Vector3(0, f.H + 0.025, 0);
+      if (o.type === 'heat') return new THREE.Vector3(0.06, 0.07, 0);
+      return null;
     }
     /** key: makro anahtar ya da null */
     highlight(key) {

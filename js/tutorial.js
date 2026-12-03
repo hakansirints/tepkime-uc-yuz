@@ -169,32 +169,32 @@
 
     /* ===== AŞAMA 6 — TEMSİL DEĞİŞTİR ===== */
     { stage: 6, title: 'Aşama 6 · Eksik gösterimi üret', target: () => S6().tabsEl,
-      text: 'Burada <b>üç görev</b> var. Her görevde iki gösterim verilir, <b>eksik olan üçüncüsünü</b> sen üretirsin. Görevler farklı tepkimelerle gelir.<br><span class="muted">Öğreticideki görevler gerçek etkinliktekilerden farklıdır.</span>' },
+      text: 'Burada <b>üç görev</b> var. Her görevde iki gösterim verilir, <b>eksik olan üçüncüsünü</b> sen üretirsin. Görevler farklı tepkimelerle gelir.<br><br>Her görev bir <b>görev kartıyla</b> başlar. Soldaki üç kutu sırayı gösterir: verilen iki gösterim üstte, üreteceğin <b>?</b> en altta. Üstteki iki kutuyu sırayla inceleyip <b>İnceledim</b> düğmesine basınca <b>?</b> kutusu açılır.<br><span class="muted">Öğreticideki görevler gerçek etkinliktekilerden farklıdır.</span>' },
     { stage: 6, title: 'Görev 1 · Tanecik modelini kur', target: () => S6().area,
-      text: `Kalsiyum klorür + gümüş nitrat: deneyin sonucu ve denklem verildi. Üstteki şeritte <b>? sen üret</b> yazan gösterim, bu görevde senin üreteceğin: <b>tanecik modeli</b>.
-        <br><br><b>Öncesi</b> ve çözeltide kalan <b>Ca²⁺, NO₃⁻</b> iyonları hazır. Denklemde <b>2 AgCl(k)</b> var: <b><span class="sn r-after">3</span>Tepkime sonrası</b> bölümüne <b>2 × Ag⁺</b> ve <b>2 × Cl⁻</b> ekle, <b>⬚ Kristal yap</b> ile kristale dönüştür, sonra <b>✓ Modelimi kontrol et</b>’e bas.`,
+      text: `Kalsiyum klorür + gümüş nitrat: deneyin sonucu ve denklem verildi. Soldaki <b>?</b> kutusu, bu görevde senin üreteceğin: <b>tanecik modeli</b>. <b>Göreve başla</b>, üstteki iki kutuyu sırayla incele, sonra <b>?</b> kutusuna geç.
+        <br><br>Orada <b>öncesi</b> ve çözeltide kalan <b>Ca²⁺, NO₃⁻</b> iyonları hazır. Denklemde <b>2 AgCl(k)</b> var: <b><span class="sn r-after">3</span>Tepkime sonrası</b> bölümüne <b>2 × Ag⁺</b> ve <b>2 × Cl⁻</b> ekle, <b>⬚ Kristal yap</b> ile kristale dönüştür, sonra <b>✓ Modelimi kontrol et</b>’e bas.`,
       check: () => S.data.tasks6.micro && S.data.tasks6.micro.ok,
       auto: async () => {
-        if (S6().idx !== 0) { S6().show(0); await wait(300); }
+        if (S6().idx !== 0 || S6().step !== 2) { S6().openWork(0); await wait(300); }
         const b = S6().builder; setMS(b.model.after, S6().r.after); b.refresh(); b.o.onChange(b.model); await wait(500);
         byText('button', /Modelimi kontrol et/, b.rightSlot).click();
       } },
     { stage: 6, title: 'Görev 2 · Gözlemi tahmin et', target: () => (S6().idx === 1 ? S6().area : byText('#ws-body button', /Sıradaki göreve geç/) || S6().tabsEl),
-      text: `<b>Sıradaki göreve geç →</b> düğmesine bas.<br><br>Kalsiyum nitrat + potasyum karbonat: bu kez <b>tanecik modeli ve denklem</b> verildi. Kapta ne gözlenir?
+      text: `<b>Sıradaki göreve geç →</b> düğmesine bas, sonra <b>Göreve başla</b>.<br><br>Kalsiyum nitrat + potasyum karbonat: bu kez <b>tanecik modeli ve denklem</b> verildi. İki kutuyu incele, sonra <b>?</b> kutusunda yaz: kapta ne gözlenir?
         <br><br>İpucu: Modelde ve denklemde <b>(k)</b> ile gösterilen bir ürün var → kapta <b>katı</b> görürsün. Tahminini <b>kendi cümlenle yaz</b>, katının rengini de belirt ve <b>Tahminimi kontrol et</b>’e bas.`,
       check: () => S.data.tasks6.macro && S.data.tasks6.macro.ok,
       auto: async () => {
-        if (S6().idx !== 1) { S6().show(1); await wait(400); }
+        if (S6().idx !== 1 || S6().step !== 2) { S6().openWork(1); await wait(400); }
         const ta = S6().area.querySelector('.s6-ta');
         if (ta) { ta.value = T.macroSentence(S6().r); fire(ta, 'input'); await wait(300); byText('button', /Tahminimi kontrol et/, S6().area).click(); }
       } },
     { stage: 6, title: 'Görev 3 · Denklemi tamamla', target: () => (S6().idx === 2 ? S6().area : byText('#ws-body button', /Sıradaki göreve geç/) || S6().tabsEl),
-      text: `<b>Sıradaki göreve geç →</b> düğmesine bas.<br><br>Potasyum karbonat + hidroklorik asit: deney ve model verildi. Her terimin <b>katsayısını</b> ve <b>hâlini</b> seç:
+      text: `<b>Sıradaki göreve geç →</b> düğmesine bas, sonra <b>Göreve başla</b>.<br><br>Potasyum karbonat + hidroklorik asit: deney ve model verildi. İki kutuyu incele, sonra <b>?</b> kutusunda her terimin <b>katsayısını</b> ve <b>hâlini</b> seç:
         <br>• Katsayı = modeldeki tanecik sayısı (ör. 2 HCl),<br>• Kabarcık olarak çıkan gaz <b>(g)</b>, su <b>(s)</b>, suda çözünmüş madde <b>(suda)</b>.
         <br>Sonra <b>✓ Denklemi kontrol et</b>.`,
       check: () => S.data.tasks6.sym && S.data.tasks6.sym.ok,
       auto: async () => {
-        if (S6().idx !== 2) { S6().show(2); await wait(400); }
+        if (S6().idx !== 2 || S6().step !== 2) { S6().openWork(2); await wait(400); }
         const terms = T.eqTerms(S6().r).filter((t) => !t.cat);
         const els = S6().area.querySelectorAll('.eq-fill .term');
         terms.forEach((t, i) => {

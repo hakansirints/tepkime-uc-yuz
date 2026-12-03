@@ -287,7 +287,13 @@
         p.yaw += (p.gYaw - p.yaw) * k;
         p.pitch += (p.gPitch - p.pitch) * k;
         p.dist += (p.gDist * (p.zoomMul || 1) - p.dist) * k;
-        p.center.lerp(p.gCenter, k);
+        // odak noktası varsa (ör. çökelti için beherin dibi) yakınlaştıkça merkez oraya kayar
+        let tc = p.gCenter;
+        if (p.zoomFocus && (p.zoomMul || 1) < 1) {
+          const zt = U.clamp((1 - p.zoomMul) / (1 - Viewer.ZMIN), 0, 1);
+          tc = (p._fc || (p._fc = new THREE.Vector3())).copy(p.gCenter).lerp(p.zoomFocus, Math.sqrt(zt));
+        }
+        p.center.lerp(tc, k);
         p.updaters.forEach((fn) => fn(dt, time));
         const cp = Math.cos(p.pitch);
         p.camera.position.set(

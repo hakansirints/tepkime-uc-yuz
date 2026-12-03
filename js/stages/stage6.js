@@ -13,6 +13,15 @@
   ];
   // öğretmenin kartındaki üç kutu: "verilen · verilen · ?"
   const REPS = [{ k: 'mac', n: 'Makroskobik', d: 'deneyde görülen' }, { k: 'mic', n: 'Tanecik', d: 'model' }, { k: 'sym', n: 'Sembolik', d: 'denklem' }];
+  const NM = { mac: 'Makroskobik gözlem', mic: 'Tanecik modeli', sym: 'Sembolik gösterim' };
+  const ORD = ['mac', 'mic', 'sym'];
+  // kutuların sırası: önce verilen iki temsil, üretilecek olan en altta
+  const order = (t) => ORD.filter((k) => k !== t.miss).concat(t.miss);
+  const GOAL = {
+    mic: (r) => `Kaptaki gözlem ve denklem sana verildi. Kapta oluşan ${precipName(r) ? precipName(r) + ' ' : ''}katının <b>tanecik modelini</b> sen kuracaksın.`,
+    mac: () => 'Tanecik modeli ve denklem sana verildi. Kapta ne gözleneceğini, yani <b>makroskobik gözlemi</b> sen yazacaksın.',
+    sym: () => 'Kaptaki gözlem ve tanecik modeli sana verildi. <b>Sembolik gösterimi</b>, yani denklemin katsayılarını ve hâllerini sen tamamlayacaksın.'
+  };
   const COLOR_WORDS = ['sarı', 'beyaz', 'mavi', 'turkuaz', 'yeşil', 'krem', 'kahve', 'turuncu', 'siyah', 'kırmızı', 'gri', 'mor', 'pembe'];
   const PRECIP_COLOR = { pbno32_ki: 'parlak sarı', agno3_hcl: 'beyaz', cuno32_naoh: 'mavi', cacl2_na2co3: 'beyaz', agno3_ki: 'açık sarı', cuno32_na2co3: 'mavi-yeşil' };
 
@@ -25,6 +34,13 @@
     return 'Karışım berrak kalır; termometre sıcaklığın arttığını gösterir.';
   }
 
+  // verilen bir temsili incelerken öğrenciye neye bakacağını söyleyen soru
+  function focus(t, k) {
+    if (k === 'mac') return t.miss === 'mic' ? 'Kapta ne oluştu? Rengi ne, kabın neresinde toplandı?' : 'Kapta ne oluştu? Oluşan madde katı mı, gaz mı?';
+    if (k === 'sym') return 'Denklemde hangi madde (k), yani katı olarak yazılmış?';
+    return t.miss === 'mac' ? 'Karıştırmadan önce olmayan hangi yapı, tepkimeden sonra oluştu?' : 'Tepkimeden sonra hangi yeni tanecikler var? Her tanecikten kaç tane var?';
+  }
+
   const Stage6 = {
     enter(body) {
       this.body = body;
@@ -34,51 +50,188 @@
       this.rx = T.Tutorial && T.Tutorial.active
         ? T.TUTORIAL.tasks6.map((id) => T.REACTIONS[id])
         : TASKS.map((t) => T.pickOther(t.ids, main));
-      this.tabsEl = h('div.task-tabs');
+      this.tabsEl = h('div.task-tabs.s6-tabs', { role: 'group', 'aria-label': 'Görevler' });
       this.area = h('div', { style: { flex: '1', minHeight: '0', display: 'flex', flexDirection: 'column', gap: '10px' } });
-      body.appendChild(this.tabsEl);
       body.appendChild(this.area);
+      // görev düğmeleri masaüstünde aşama başlığının sağında, telefonda gövdenin başında
+      this._place = () => { this.placeTabs(); setTimeout(() => this.placeTabs(), 150); };
+      window.addEventListener('resize', this._place);
+      this.placeTabs();
       const first = TASKS.findIndex((t) => !(S.data.tasks6[t.key] && S.data.tasks6[t.key].ok));
       this.show(first < 0 ? 0 : first);
     },
+    placeTabs() {
+      if (!this.tabsEl) return;
+      const head = U.$('#ws-head > div'), phone = !!(T.Mobile && T.Mobile.on);
+      if (!phone && head) {
+        head.classList.add('s6-head');
+        if (this.tabsEl.parentNode !== head) head.appendChild(this.tabsEl);
+      } else {
+        if (head) head.classList.remove('s6-head');
+        if (this.tabsEl.parentNode !== this.body) this.body.insertBefore(this.tabsEl, this.body.firstChild);
+      }
+    },
     renderTabs() {
+      // Model A: segment denetimi — tek ray, açık görev beyaz "başparmak", biten görevde küçük ✓; yanında açık görevin işi
       this.tabsEl.innerHTML = '';
+      const seg = h('div.s6-seg');
       TASKS.forEach((t, i) => {
         const done = S.data.tasks6[t.key] && S.data.tasks6[t.key].ok;
-        // küçük üçlü simge: makro · tanecik · sembolik; eksik olan "?" (üretilince ✓)
-        const tri = h('span.s6-tri', { 'aria-hidden': 'true' }, ...REPS.map((rp) => h('i.' + (rp.k === t.miss ? (done ? 'd' : 'q') : 'g'), { text: rp.k === t.miss ? (done ? '✓' : '?') : '' })));
-        const b = h('button.task-tab' + (i === this.idx ? '.on' : '') + (done ? '.done' : ''), null, tri,
-          h('span.s6-tt', null, h('b', { text: t.title + ' · ' + t.sub }), h('span.muted', { text: this.rx[i].name })));
+        const b = h('button.s6-sg' + (i === this.idx ? '.on' : ''), { type: 'button', title: t.sub + ' · ' + this.rx[i].name, 'aria-pressed': i === this.idx ? 'true' : 'false' },
+          t.title, done ? h('span.ck', { text: '✓', 'aria-label': 'tamamlandı' }) : null);
         b.addEventListener('click', () => this.show(i));
-        this.tabsEl.appendChild(b);
+        seg.appendChild(b);
       });
+      this.tabsEl.append(seg, h('span.s6-sub', { text: TASKS[this.idx].sub }));
     },
+    /* C tasarımı: öğretmenin üç kutusu solda sıralı. Verilen iki temsil üstte, üretilecek "?" en altta.
+       Öğrenci kutuları sırayla inceler; ikisini incelemeden "?" kutusu açılmaz. Her görev bir görev kartıyla başlar. */
     show(i) {
-      this.cleanup();
       this.idx = i;
-      this.renderTabs();
-      this.area.innerHTML = '';
       const t = TASKS[i], r = this.rx[i];
       this.r = r;
-      this.stripEl = h('div.s6-strip');
-      this.area.appendChild(this.stripEl);
-      this.renderStrip();
-      if (t.key === 'micro') this.taskMicro(r);
+      // başlıktaki etiket açık görevin tepkimesini gösterir (seçilen tepkimeyi değil)
+      T.App.reactionChip(r, 'Bu görevin tepkimesi');
+      const rec = S.data.tasks6[t.key];
+      const mine = rec && rec.id === r.id, done = !!(mine && rec.ok);
+      this.started = !!(mine && (rec.started || rec.ok));
+      this.seen = Object.assign({}, mine && rec.seen);
+      if (done) order(t).forEach((k) => { this.seen[k] = true; });
+      this.open = done ? t.miss : (mine && rec.open) || this.nextOpen();
+      this.renderTabs();
+      this.render();
+    },
+    /** 0 görev kartı · 1 verilen inceleniyor · 2 "?" kutusu açık (testler ve öğretici için) */
+    get step() { return !this.started ? 0 : this.open === TASKS[this.idx].miss ? 2 : 1; },
+    nextOpen() { const t = TASKS[this.idx]; return order(t).find((k) => k !== t.miss && !this.seen[k]) || t.miss; },
+    saveNav() {
+      const t = TASKS[this.idx];
+      const rec = S.data.tasks6[t.key] && S.data.tasks6[t.key].id === this.r.id ? S.data.tasks6[t.key] : { id: this.r.id, tries: 0, ok: false };
+      rec.started = this.started; rec.seen = Object.assign({}, this.seen); rec.open = this.open;
+      S.data.tasks6[t.key] = rec; S.save();
+    },
+    nav(open) { this.open = open; this.saveNav(); this.render(); },
+    start() { this.started = true; this.nav(this.nextOpen()); },
+    markSeen(k) { this.seen[k] = true; this.nav(this.nextOpen()); },
+    /** Testte ve öğreticide doğrudan "?" kutusunu açar */
+    openWork(i) { this.show(i); this.started = true; order(TASKS[i]).forEach((k) => { this.seen[k] = true; }); this.nav(TASKS[i].miss); },
+    render() {
+      this.cleanup();
+      const A = this.area, t = TASKS[this.idx], r = this.r, done = this.isDone();
+      A.innerHTML = '';
+      A.className = 's6-area s6-st' + this.step + (this.step === 2 && !done ? ' s6-work' : '');
+      // bu aşamada üstteki mavi görev şeridi yok: soru içeriğin hemen üstünde durur
+      T.App.task(null);
+      if (this._wh) { this._wh.classList.remove('work-here'); this._wh = null; }
+      this.askEl = null; this.ladEl = null;
+      if (!this.started) { A.appendChild(this.intro(t, r)); return; }
+      this.askEl = h('div.s6-ask', { role: 'status' });
+      this.ladEl = h('div.s6-lad');
+      this.mainEl = h('div.s6-main');
+      A.appendChild(this.askEl);
+      A.appendChild(h('div.s6-k', null, this.ladEl, this.mainEl));
+      this.renderLadder();
+      if (this.open !== t.miss) this.viewGiven(t, r, this.open);
+      else if (done) this.viewMade(t, r);
+      else if (t.key === 'micro') this.taskMicro(r);
       else if (t.key === 'macro') this.taskMacro(r);
       else this.taskSym(r);
+      window.dispatchEvent(new Event('resize'));
     },
-    /** "verilen · verilen · ? sen üret" şeridi (üretilince ✓ üretildi) */
-    renderStrip() {
-      if (!this.stripEl) return;
-      const t = TASKS[this.idx], done = S.data.tasks6[t.key] && S.data.tasks6[t.key].ok;
-      this.stripEl.innerHTML = '';
-      REPS.forEach((rp) => {
-        const q = rp.k === t.miss;
-        this.stripEl.appendChild(h('div.s6-chip.' + rp.k + (q ? '.q' : '') + (q && done ? '.done' : ''), null,
-          h('span.dot'), h('b', { text: rp.n }), h('span.d', { text: ' · ' + rp.d }),
-          h('span.st', { text: q ? (done ? '✓ üretildi' : '? sen üret') : 'verilen' })));
+    /** Görev kartı: görevin amacı, sıralı üç adım ve öğretmenin üç kutusu */
+    intro(t, r) {
+      const g = order(t);
+      const go = h('button.btn.primary.s6-go.pulse', { type: 'button', text: 'Göreve başla →' });
+      go.addEventListener('click', () => this.start());
+      const hs = [`<b>${NM[g[0]]}</b> kutusunu incele`, `<b>${NM[g[1]]}</b> kutusunu incele`, `En alttaki <b>“?”</b> kutusunda ${NM[t.miss].toLocaleLowerCase('tr')} üret`];
+      const tri = h('div.s6-tri3', { 'aria-hidden': 'true' });
+      g.forEach((k, i) => {
+        if (i) tri.appendChild(h('b', { text: '↓' }));
+        tri.appendChild(h('div.s6-tb.' + k + (k === t.miss ? '.q' : ''), null, h('strong', { text: k === t.miss ? '?' : 'Verildi' }), h('span', { text: NM[k] })));
+      });
+      return h('div.s6-intro', null,
+        h('div.s6-ib', null,
+          h('span.s6-kick', { text: `Görev ${this.idx + 1} / ${TASKS.length} · ${r.name}` }),
+          h('h3', { text: t.sub }),
+          h('p.s6-goal', { html: GOAL[t.miss](r) }),
+          h('ol.s6-hs', null, ...hs.map((x, i) => h('li', null, h('i', { text: String(i + 1) }), h('span', { html: x })))),
+          go),
+        tri);
+    },
+    isDone() { const rec = S.data.tasks6[TASKS[this.idx].key]; return !!(rec && rec.ok && rec.id === this.r.id); },
+    /** Öğretmenin üç kutusu: dokununca açılır; "?" iki verilen incelenmeden kilitli */
+    renderLadder() {
+      if (!this.ladEl) return;
+      const t = TASKS[this.idx], done = this.isDone(), g = order(t), both = this.seen[g[0]] && this.seen[g[1]];
+      const E = (cls, long, short) => h('em' + cls, null, h('span.dl', { text: long }), h('span.ml', { text: short }));
+      this.ladEl.innerHTML = '';
+      g.forEach((k, i) => {
+        const q = k === t.miss, dis = q && !both && !done;
+        let em;
+        if (q) em = done ? E('.ok', '✓ Sen ürettin', '✓ Üretildi') : dis ? E('', '🔒 Önce üstteki iki kutuyu incele', '🔒 Kilitli') : E('', 'Şimdi sen üret', 'Şimdi üret');
+        else em = this.seen[k] ? E('.ok', '✓ İncelendi', '✓ İncelendi') : E('', 'İncele', 'İncele');
+        if (i) this.ladEl.appendChild(h('b', { text: '↓', 'aria-hidden': 'true' }));
+        const b = h('button.s6-box.' + k + (q ? '.q' : '') + (q && done ? '.made' : '') + (this.open === k ? '.on' : ''), { type: 'button', disabled: dis, 'aria-current': this.open === k ? 'true' : null },
+          q ? h('strong', { text: done ? '✓' : '?' }) : h('span.no', { text: (i + 1) + '. VERİLEN' }), h('b', { text: NM[k] }), em);
+        b.addEventListener('click', () => { if (this.open !== k) this.nav(k); });
+        this.ladEl.appendChild(b);
       });
     },
+    /** Verilen bir temsilin sütunu */
+    givenCol(k, r) {
+      if (k === 'mac') { const m = this.colMacro(r, 'after', true); return { col: m.col, mount: m.mount }; }
+      if (k === 'mic') return this.colMicro(r);
+      const s = this.colSym(r);
+      return { col: s.col, mount: () => {} };
+    },
+    /** Verilen bir kutu açık: temsil büyük, üstte odak sorusu, altta "İnceledim" */
+    viewGiven(t, r, k) {
+      const M = this.mainEl, g = order(t), i = g.indexOf(k), done = this.isDone();
+      const c = this.givenCol(k, r);
+      M.appendChild(h('div.s6-giv.one', null, c.col));
+      c.mount();
+      // verilen kartın etrafında mavi vurgu çerçevesi yok (kullanıcı isteği)
+      this.taskBar(null, `${i + 1}. verilen · ${NM[k]}: ${focus(t, k)}`,
+        k === 'mac' ? '<b>Önce / Sonra</b> düğmeleriyle kabın iki hâline bak. Bitince alttaki düğmeye bas.' : 'İnceleyince alttaki düğmeye bas.');
+      const oth = g.find((x) => x !== k && x !== t.miss && !this.seen[x]);
+      const btn = h('button.btn.primary.pulse', { type: 'button', text: oth ? `İnceledim · sıradaki: ${NM[oth]} →` : done ? 'Ürettiğine dön →' : 'İnceledim · “?” kutusuna geç →' });
+      btn.addEventListener('click', () => this.markSeen(k));
+      M.appendChild(h('div.s6-foot', null, h('div.s6-msg'), btn));
+    },
+    /** Görev bitmişse "?" kutusunda öğrencinin ürettiği temsil */
+    viewMade(t, r) {
+      const M = this.mainEl, c = this.givenCol(t.miss, r);
+      c.col.classList.add('s6-made');
+      c.col.querySelector('.rep-h').appendChild(h('span.s6-tapl.ok', { text: '✓ Sen ürettin' }));
+      M.appendChild(h('div.s6-giv.one', null, c.col));
+      c.mount();
+      M.appendChild(h('div.s6-foot', null, h('div.s6-msg.ok', { html: this.note(t, r) }), this.nextBtn(false)));
+      const all = this.allDone();
+      this.setAsk('Üç temsil aynı olayı anlatıyor', all ? '<b>Son aşama: Bozuk modeli onar</b> düğmesiyle devam et.' : 'Soldaki kutulara dokunarak üçünü yeniden inceleyebilirsin.', 'ok');
+    },
+    allDone() { return TASKS.every((x) => S.data.tasks6[x.key] && S.data.tasks6[x.key].ok); },
+    note(t, r) {
+      const crys = Object.keys(r.after).find((sid) => T.SPECIES[sid].kind === 'crystal'), pn = precipName(r);
+      return t.miss === 'mic' ? (crys ? `${T.speciesLabel(crys)} kristali, kapta gördüğün ${pn ? pn + ' ' : ''}katıdır; denklemde (k) ile yazılır. Çözeltide kalan iyonlar değişmez.` : 'Modeldeki tanecikler, kapta gördüklerini ve denklemi tanecik düzeyinde anlatır.')
+        : t.miss === 'mac' ? (crys ? `Modeldeki kristal ve denklemdeki (k) sembolü, kapta ${pn ? pn + ' ' : ''}bir katı olarak görünür.` : macroSentence(r))
+          : 'Katsayılar modeldeki tanecik sayılarıyla, hâl sembolleri kapta gördüklerinle eşleşir.';
+    },
+    /** Sıradaki göreve / son aşamaya geçiş düğmesi */
+    nextBtn(block) {
+      let b;
+      if (this.allDone()) {
+        T.App.complete(6);
+        b = h('button.btn.success.pulse' + (block ? '.block' : ''), { type: 'button', text: 'Son aşama: Bozuk modeli onar →' });
+        b.addEventListener('click', () => T.App.go(7));
+      } else {
+        const nx = TASKS.findIndex((x) => !(S.data.tasks6[x.key] && S.data.tasks6[x.key].ok));
+        b = h('button.btn.primary.pulse' + (block ? '.block' : ''), { type: 'button', text: 'Sıradaki göreve geç →' });
+        b.addEventListener('click', () => this.show(nx));
+      }
+      if (block) b.style.marginTop = '6px';
+      return b;
+    },
+    renderStrip() { this.renderLadder(); },
     record(ok) {
       const t = TASKS[this.idx];
       const rec = S.data.tasks6[t.key] || { id: this.r.id, tries: 0, ok: false };
@@ -90,36 +243,40 @@
       this.renderStrip();
       return rec;
     },
-    /** Görev şeridi (hedef alan, görev cümlesi, ayrıntı) */
+    /** Görev cümlesi (içeriğin üstünde) ve çalışılacak alanın çerçevesi */
     taskBar(target, text, hint) {
       this._tb = { target, text, hint };
-      T.App.task({ step: [this.idx + 1, TASKS.length], target, text, hint });
+      this.setAsk(text, hint);
+      // çalışılacak alan çerçeveyle işaretlenir (telefonda o bölüm sekmesi açılır)
+      if (this._wh) this._wh.classList.remove('work-here');
+      this._wh = target || null;
+      if (target) target.classList.add('work-here');
     },
+    /** Sorunun / görev cümlesinin durduğu satır; sağda açık görevin tepkimesi */
+    setAsk(text, hint, kind) {
+      const el = this.askEl;
+      if (!el) return;
+      el.className = 's6-ask' + (kind ? ' ' + kind : '');
+      el.innerHTML = '';
+      el.append(h('div.s6-askt', null, h('h3', { html: text }), hint ? h('p', { html: hint }) : ''), h('span.s6-rx', { text: this.r.name }));
+      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    },
+    /** Üretim doğruysa: sıradaki göreve geçiş */
     afterSuccess(fbEl) {
-      const allDone = TASKS.every((t) => S.data.tasks6[t.key] && S.data.tasks6[t.key].ok);
-      T.App.task({ step: [this.idx + 1, TASKS.length], target: this._tb && this._tb.target,
-        text: allDone ? 'Üç görev de tamam!' : 'Doğru! Sıradaki göreve geç',
-        hint: allDone ? '<b>Son aşama: Bozuk modeli onar</b> düğmesiyle devam et.' : '<b>Sıradaki göreve geç</b> düğmesine bas ya da üstteki görev sekmelerinden birini seç.' });
-      if (allDone) {
-        T.App.complete(6);
-        const b = h('button.btn.success.block.pulse', { text: 'Son aşama: Bozuk modeli onar →', style: { marginTop: '6px' } });
-        b.addEventListener('click', () => T.App.go(7));
-        fbEl.appendChild(b);
-      } else {
-        const nx = TASKS.findIndex((t) => !(S.data.tasks6[t.key] && S.data.tasks6[t.key].ok));
-        const b = h('button.btn.primary.block', { text: 'Sıradaki göreve geç →', style: { marginTop: '6px' } });
-        b.addEventListener('click', () => this.show(nx));
-        fbEl.appendChild(b);
-      }
+      const all = this.allDone();
+      this.setAsk('Doğru! ' + NM[TASKS[this.idx].miss] + ' tamam', all ? '<b>Son aşama: Bozuk modeli onar</b> düğmesiyle devam et.' : '<b>Sıradaki göreve geç</b> düğmesiyle devam et.', 'ok');
+      this.renderLadder();
+      fbEl.appendChild(this.nextBtn(true));
     },
 
     /* ---------- ortak sütunlar ---------- */
     colMacro(r, state, withToggle, noSentence) {
       const el = h('div.mpanel', null, h('div.pempty', { text: '' }));
-      const col = h('div.rep-col', null, h('div.rep-h.macro', null, h('b', { text: '👁 Makroskobik' }), h('span', { text: 'Deneyde görülen' })));
+      // 5. aşamadaki gibi sade başlık: kartın sol üstünde renkli noktalı küçük etiket, Önce/Sonra sağ üstte
+      const col = h('div.rep-col.s6l', null, h('div.rep-h.macro', null, h('b', { text: 'Makroskobik' })));
       let tg = null;
       if (withToggle) {
-        tg = h('div.target-switch', null,
+        tg = h('div.target-switch.s5-ms', null,
           h('button.btn.sm.ghost', { 'data-s': 'before', text: 'Önce' }),
           h('button.btn.sm.ghost.on', { 'data-s': 'after', text: 'Sonra' }));
         col.appendChild(tg);
@@ -142,18 +299,18 @@
     },
     colMicro(r) {
       const el = h('div.mpanel.aq', null, h('div.pempty', { text: '' }));
-      const col = h('div.rep-col', null, h('div.rep-h.micro', null, h('b', { text: '⚛ Tanecik modeli' }), h('span', { text: 'Atom, iyon, molekül' })), el);
+      const col = h('div.rep-col.s6l', null, h('div.rep-h.micro', null, h('b', { text: 'Tanecik' })), el);
       return {
         col,
         mount: () => { const p = V().addPanel(el, { fitPad: 1.08 }); T.microPair(p, r.before, r.after); this.panels.push(p); }
       };
     },
-    colSym(r) {
+    colSym(r, onPick) {
       const eq = h('div.equation');
-      T.renderEquation(eq, r, null);
-      const col = h('div.rep-col', null, h('div.rep-h.sym', null, h('b', { text: '✎ Sembolik' }), h('span', { text: 'Kimyasal denklem' })),
+      const termEls = T.renderEquation(eq, r, onPick || null);
+      const col = h('div.rep-col.s6l', null, h('div.rep-h.sym', null, h('b', { text: 'Sembolik' })),
         h('div.sym-panel', null, eq, h('div.legend', { html: '(k) katı · (s) sıvı · (g) gaz · (suda) sulu çözelti' })));
-      return { col, eq };
+      return { col, eq, termEls };
     },
     qCol(title, sub) {
       const box = h('div.qmark', null, h('div.big-q', { text: '?' }), h('div', { style: { textAlign: 'center' }, html: '<b>' + title + '</b><br><span class="small muted">' + sub + '</span>' }));
@@ -163,7 +320,7 @@
 
     /* ---------- Görev 1: tanecik modeli eksik ---------- */
     taskMicro(r) {
-      const A = this.area;
+      const A = this.mainEl;
       const m = this.colMacro(r, 'after', false, true), s = this.colSym(r);
       s.col.querySelector('.sym-panel').appendChild(h('div.small', { style: { textAlign: 'center', color: 'var(--macro-ink)' }, text: '👁 ' + macroSentence(r) }));
       const strip = h('div.given-strip', null, m.col, s.col);
@@ -200,8 +357,8 @@
       this.builder.rightSlot.appendChild(fb);
       const lbl = crys ? T.speciesLabel(crys) : '';
       this.taskBar(this.builder.regEl.after, crys ? 'Yeni oluşan katıyı iyonlardan kur' : 'Tepkime sonrasındaki tanecikleri yerleştir',
-        crys ? `<b>${r.name}</b>: deneyin sonucu ve denklem verildi; tepkime öncesi ve çözeltide kalan iyonlar hazır. Havuzdan katıyı oluşturan iyonları <b>Tepkime sonrası</b> bölümüne ekle, <b>⬚ Kristal yap</b> ile birleştir, sonra <b>Modelimi kontrol et</b>.`
-          : `<b>${r.name}</b>: deneyin sonucu ve denklem verildi, tepkime öncesi tanecikler hazır. Bitince sağdaki <b>Modelimi kontrol et</b> düğmesine bas.`);
+        crys ? `Deneyin sonucu ve denklem verildi; tepkime öncesi ve çözeltide kalan iyonlar hazır. Havuzdan katıyı oluşturan iyonları <b>Tepkime sonrası</b> bölümüne ekle, <b>⬚ Kristal yap</b> ile birleştir, sonra <b>Modelimi kontrol et</b>.`
+          : `Deneyin sonucu ve denklem verildi, tepkime öncesi tanecikler hazır. Bitince sağdaki <b>Modelimi kontrol et</b> düğmesine bas.`);
       // ⬚ Kristal yap: iyonlar doğru oranda olunca açılır; oran yanlışsa yük dengesine yönlendirir
       const crysBox = h('div.s6-crys');
       const crysBtn = h('button.btn.block.s6-crys-btn', { type: 'button', text: '⬚ Kristal yap' });
@@ -276,10 +433,11 @@
       return res;
     },
     taskMacro(r) {
-      const A = this.area;
+      const A = this.mainEl;
       const q = this.qCol('Makroskobik gözlem', 'Kapta ne görürsün?');
       const mi = this.colMicro(r), s = this.colSym(r);
-      const grid = h('div.grid-tasks', null, q.col, mi.col, s.col);
+      // verilen iki temsil solda, üretilecek olan en sonda
+      const grid = h('div.grid-tasks', null, mi.col, s.col, q.col);
       A.appendChild(grid);
       mi.mount();
       const type = r.obs.type, correct = macroSentence(r);
@@ -289,7 +447,7 @@
         const el = h('div.mpanel', { style: { minHeight: '170px', flex: '1' } }, h('div.pempty', { text: '' }));
         q.box.innerHTML = '';
         q.box.classList.add('s6-done');
-        q.box.appendChild(h('div.rep-h.macro', null, h('b', { text: '👁 Makroskobik' }), h('span', { text: 'Deneyin sonucu' })));
+        q.box.appendChild(h('div.rep-h.macro.s6q', null, h('b', { text: 'Makroskobik' })));
         q.box.appendChild(el);
         q.box.appendChild(fb);
         const p = V().addPanel(el, { near: 0.005, minDist: 0.1, labelRoom: 0, fitPad: 1.05 });
@@ -304,14 +462,14 @@
       };
       // daha önce doğru yapıldıysa sonucu göster
       if (rec0 && rec0.ok && rec0.id === r.id) {
-        this.taskBar(q.box, 'Gözlem tahmini tamam', `<b>${r.name}</b>: tahminin doğruydu.`);
+        this.taskBar(q.box, 'Gözlem tahmini tamam', `Tahminin doğruydu.`);
         fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Doğru tahmin</b>' + correct }));
         showResult();
         this.afterSuccess(fb);
         return;
       }
       this.taskBar(q.box, 'Kapta ne gözlenir? Kendi cümlenle yaz',
-        `<b>${r.name}</b>: tanecik modeli ve denklem verildi. Bu iki çözelti karışınca kapta ne görürsün? Yaz ve <b>Tahminimi kontrol et</b>.`);
+        `Tanecik modeli ve denklem verildi. Bu iki çözelti karışınca kapta ne görürsün? Yaz ve <b>Tahminimi kontrol et</b>.`);
       q.box.innerHTML = '';
       q.box.classList.add('s6-pred');
       const ta = h('textarea.s6-ta', { rows: 3, placeholder: 'Bu iki çözelti karışınca kapta ne görürsün? Kendi cümlenle yaz…', 'aria-label': 'Gözlem tahminin' });
@@ -338,7 +496,7 @@
       const alt = h('button.s6-alt', { type: 'button', text: 'Seçeneklerden seç', hidden: true });
       const optWrap = h('div.opt-list.s6-opts', { hidden: true });
       q.box.append(
-        h('div.rep-h.macro', null, h('b', { text: '👁 Makroskobik' }), h('span', { text: 'Sen yaz' })),
+        h('div.rep-h.macro.s6q', null, h('b', { text: 'Makroskobik' })),
         h('div.s6-qt', { text: 'Bu iki çözelti karışınca kapta ne görürsün?' }),
         ta, crit, fb, optWrap, h('div.s6-row', null, chk, alt));
       const KIND_HINT = {
@@ -385,16 +543,16 @@
 
     /* ---------- Görev 3: sembolik eksik ---------- */
     taskSym(r) {
-      const A = this.area;
+      const A = this.mainEl;
       const m = this.colMacro(r, 'after', true), mi = this.colMicro(r);
       const q = this.qCol('Sembolik gösterim', 'Katsayı ve hâl seç');
       this.taskBar(q.box, 'Denklemdeki katsayıları ve fiziksel hâlleri seç',
-        `<b>${r.name}</b>: deneyin sonucu ve tanecik modeli verildi. Katsayıları tanecik modelindeki sayılardan bulabilirsin.`);
+        `Deneyin sonucu ve tanecik modeli verildi. Katsayıları tanecik modelindeki sayılardan bulabilirsin.`);
       A.appendChild(h('div.grid-tasks', null, m.col, mi.col, q.col));
       m.mount(); mi.mount();
       q.box.innerHTML = '';
       q.box.style.justifyContent = 'flex-start';
-      q.box.appendChild(h('div.rep-h.sym', null, h('b', { text: '✎ Sembolik' }), h('span', { text: 'Denklemi tamamla' })));
+      q.box.appendChild(h('div.rep-h.sym.s6q', null, h('b', { text: 'Sembolik' })));
       const fill = h('div.eq-fill');
       const terms = T.eqTerms(r).filter((t) => !t.cat);
       const ctl = {};
@@ -454,7 +612,13 @@
       if (this.builder) { this.builder.destroy(); this.builder = null; }
       this.macros = []; this.panels = [];
     },
-    leave() { this.cleanup(); }
+    leave() {
+      this.cleanup();
+      window.removeEventListener('resize', this._place);
+      if (this.tabsEl) this.tabsEl.remove();
+      const head = U.$('#ws-head > div');
+      if (head) head.classList.remove('s6-head');
+    }
   };
   T.macroSentence = macroSentence;
   T.Stage6 = Stage6;

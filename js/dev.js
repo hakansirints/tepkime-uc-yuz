@@ -116,7 +116,7 @@
       for (let i = 0; i < 3; i++) {
         const rec = S().data.tasks6 && S().data.tasks6[keys[i]];
         if (rec && rec.ok) continue;
-        if (st.idx !== i) { st.show(i); await wait(450); }
+        if (st.idx !== i || st.step !== 2) { st.openWork(i); await wait(450); }
         if (keys[i] === 'micro') {
           const b = st.builder;
           setMS(b.model.after, st.r.after); b.refresh(); b.o.onChange(b.model);

@@ -44,6 +44,7 @@
     showFix() {
       this.cleanup();
       const body = this.body, r = this.r, B = this.broken;
+      T.App.reactionChip(r, 'Arkadaşının modelindeki tepkime');
       body.innerHTML = '';
       S.data.s7 = S.data.s7 || {};
       if (!S.data.s7.model) S.data.s7.model = { before: Object.assign({}, B.before), after: Object.assign({}, B.after) };
@@ -101,6 +102,7 @@
     showJustify() {
       this.cleanup();
       const body = this.body, B = this.broken, r = this.r;
+      T.App.reactionChip(r, 'Arkadaşının modelindeki tepkime');
       body.innerHTML = '';
       const m = S.data.s7.model;
       const fmt = (ms) => Object.keys(ms).map((s) => (ms[s] > 1 ? ms[s] + ' ' : '') + T.speciesLabel(s)).join(' + ');
@@ -170,6 +172,7 @@
     showSummary() {
       this.cleanup();
       const body = this.body, d = S.data, r = S.reaction;
+      T.App.reactionChip(r);
       T.App.task(null);
       T.App.complete(7);
       const rec = d.completedReactions[r.id] = Object.assign({}, d.completedReactions[r.id], { at: new Date().toISOString().slice(0, 10) });

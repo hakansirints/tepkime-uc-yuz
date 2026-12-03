@@ -232,12 +232,19 @@
         U.$('#ws-title').textContent = m.title;
         U.$('#ws-sub').textContent = m.sub;
         U.$('#ws-head').classList.remove('show-title');
-        U.$('#ws-reaction').textContent = S.reaction ? S.reaction.name : '';
+        this.reactionChip(S.reaction);
         const body = U.$('#ws-body');
         body.innerHTML = '';
         this.stages[n].enter(body);
       }
       this.renderStepper();
+    },
+    /** Başlığın sağındaki tepkime etiketi: ekranda o an çalışılan tepkime.
+        6. aşama (görevler başka tepkimelerle) ve 7. aşama (arkadaşının modeli) kendi tepkimesini yazar. */
+    reactionChip(r, title) {
+      const el = U.$('#ws-reaction');
+      el.textContent = r ? r.name : '';
+      el.title = r ? (title || 'Seçtiğin tepkime') : '';
     },
     /** Aşama tamamlandı: bir sonrakini aç */
     complete(n) {
