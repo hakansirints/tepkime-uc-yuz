@@ -256,6 +256,11 @@
               sb.addEventListener('click', () => this.showAnswer(ansT, q.ans));
               fb.appendChild(sb);
             }
+            // dar ekranda ipucu kaydırılan kartın altında kalmasın
+            requestAnimationFrame(() => {
+              // yalnızca kartın kendisi (ya da telefonda sütunu) kayar; dış kaplar yerinde kalır
+              [fb.closest('.sym-panel'), fb.closest('.rep-col')].forEach((sp) => { if (sp && sp.scrollHeight > sp.clientHeight + 1) sp.scrollTop = sp.scrollHeight; });
+            });
             T.App.task({ target: el, step: [2, 2], text: phone() ? '✗ Tekrar düşün' : 'Gösterimleri birleştir', hint });
           }
         });

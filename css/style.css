@@ -1974,3 +1974,113 @@ html.phone-l .s7-mcap { font-size: 10.5px; padding: 3px 6px; }
 html.phone-l .s7.ex .s7-mh > b > span:last-child { display: none; } /* dar sütunda simge yeterli */
 /* başarı bildirimi kısa: kendi içinde kaydırılmaz, gerekirse panel kayar */
 .s7-panel.q.done .s7-msg { flex-shrink: 0 !important; overflow: visible; }
+/* dar telefonda ortadaki boş 3B kartın yazısı kırpılmasın */
+html.phone-l .s7-ap .pempty { font-size: 10.5px; line-height: 1.3; padding: 4px; overflow-wrap: anywhere; hyphens: auto; }
+
+/* =====================================================================
+   DİKEY TELEFON (html.phone-p, genişlik ≤ 500) — model B: sahne + alt çekmece
+   phone-l kurallarının üstüne yazılır. Şimdilik yalnızca 2. aşamada açık (html.p-ok);
+   diğer aşamalarda "Telefonu yatay çevir" uyarısı kalır.
+   ===================================================================== */
+html.p-ok #rotate-hint { display: none !important; }
+/* üst bar iki satır: aşamalar + düğmeler / görev şeridi */
+html.phone-p #topbar { height: auto; flex-wrap: wrap; row-gap: 4px; padding: 4px 4px 5px 6px; }
+html.phone-p .brand { display: none; }
+html.phone-p #stepper { flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+html.phone-p #stepper::-webkit-scrollbar { display: none; }
+html.phone-p .step.active { padding-right: 3px; }
+html.phone-p .step.active .lbl { display: none !important; }
+html.phone-p #btn-to-lab .m-lbl, html.phone-p .tut-link, html.phone-p #btn-fullscreen { display: none; }
+html.phone-p .top-actions { margin-left: auto; }
+html.phone-p #topbar #ws-task { order: 9; flex: 1 0 100%; height: auto; min-height: 34px; padding: 4px 10px; }
+html.phone-p #topbar #ws-task .wt-ic, html.phone-p #topbar #ws-task .wt-kicker, html.phone-p #topbar #ws-task .wt-hint { display: none; }
+html.phone-p #topbar #ws-task .wt-main, html.phone-p #topbar #ws-task .wt-line { min-width: 0; flex: 1 1 auto; }
+html.phone-p #topbar #ws-task .wt-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12.5px; line-height: 1.2; }
+html.phone-p #workspace { padding: calc(94px + var(--st)) calc(5px + var(--sr)) calc(5px + var(--sb)) calc(5px + var(--sl)); }
+html.phone-p #ws-card { border-radius: 16px; }
+html.phone-p #ws-body { padding: 5px; }
+html.phone-p .m-tabs button { padding: 0 8px; font-size: 12.5px; }
+/* alt şerit: durum yazısı kendi satırında, düğmeler altta */
+html.phone-p .ws-footer { flex-wrap: wrap; row-gap: 4px; justify-content: flex-end; }
+html.phone-p .ws-footer .grow { flex: 1 0 100%; white-space: normal; font-size: 12px; line-height: 1.25; text-align: center; }
+html.phone-p .ws-footer .grow:empty { display: none; }
+html.phone-p .ws-footer .btn { padding: 0 11px; white-space: nowrap; }
+html.phone-p #ws-body .ws-footer .btn.primary { flex: 1 1 0 !important; min-width: 0; height: auto; min-height: 36px; padding-top: 3px; padding-bottom: 3px;
+  white-space: normal; line-height: 1.15; text-align: center; }
+
+/* model kurucu: sahne üstte tam genişlik, havuz altta yatay şerit */
+html.phone-p #ws-body.m-tabbed .grid-build.m-build { flex-direction: column !important; gap: 5px; }
+html.phone-p .grid-build.m-build > .build-center { flex: 1 1 0; min-height: 0; width: auto; }
+html.phone-p .grid-build.m-build > .pool.m-side { flex: none; width: auto; padding: 5px 6px 6px; gap: 4px; }
+html.phone-p .pool.m-side .pool-grid { display: flex; grid-template-columns: none; gap: 6px; padding: 7px 2px 3px; overflow-x: auto; overflow-y: hidden; }
+html.phone-p .pool.m-side .pcard { flex: 0 0 70px; padding: 4px 3px 5px; }
+html.phone-p .pool.m-side .pcard img { width: 46px; height: 46px; }
+html.phone-p .pool.m-side .pcard .f { font-size: 14px; }
+/* Etkileşim: sahnenin altında yalnızca atom sayacı */
+html.phone-p #ws-body.m-tabbed .grid-build.m-t-mid > .side-card { flex: none; width: auto; max-height: 34%; overflow-y: auto; }
+/* Kontrol: üstte öncesi | sonrası yan yana, altta korunma kartı */
+html.phone-p #ws-body.m-tabbed .grid-build.m-t-check > .build-center { flex: 0 0 38%; }
+html.phone-p #ws-body.m-tabbed .grid-build.m-t-check > .side-card.m-on { flex: 1 1 0; width: auto; min-height: 0; overflow-y: auto; }
+html.phone-p .grid-build.m-build:not(.m-t-check) .mpanel .ptitle > .m-q { padding-left: 0; }
+
+/* 3. aşama (atom takibi): Önce üstte, Sonra altta; görev kartı altta kısa dönüt şeridi */
+html.phone-p .grid-track.track-a { display: flex; flex-direction: column; gap: 5px; flex: 1 1 0; min-height: 0; }
+html.phone-p .grid-track.track-a .track-main { display: flex; flex-direction: column; gap: 5px; flex: 1 1 0; min-height: 0; }
+html.phone-p .grid-track.track-a .track-main > .mpanel { flex: 1 1 0; min-height: 0; width: auto; }
+html.phone-p .grid-track.track-a .track-main > .mpanel:first-child { flex-grow: 1.2; } /* canlandırma ve düğmeler Önce kartında */
+html.phone-p .grid-track.track-a .mpanel .pbtns input[type=range] { width: 96px !important; }
+html.phone-p .grid-track.track-a > .trk-side { flex: none; max-height: 30%; overflow-y: auto; padding: 8px 10px; gap: 6px; display: flex; flex-direction: column; }
+html.phone-p .trk-side:has(> .trk-bar) > h3,
+html.phone-p .trk-side > .trk-title, html.phone-p .trk-side > .trk-bar, html.phone-p .trk-side > .small,
+html.phone-p .trk-side .trk-next, html.phone-p .trk-side .trk-stp, html.phone-p .trk-side .trk-reg { display: none; }
+html.phone-p .trk-side > div:not([class]) { order: 1; }
+html.phone-p .trk-side > .trk-now { order: 2; margin: 0; }
+html.phone-p .trk-side > .trk-keys { order: 3; margin-top: 0; padding-top: 6px; gap: 3px 10px; }
+html.phone-p .trk-side:has(> div:not([class]) > .feedback) > .trk-now { display: none; }
+html.phone-p .trk-side .trk-big { font-size: 13.5px; margin: 0; }
+html.phone-p .trk-side .feedback { font-size: 12.5px; padding: 8px 10px; }
+html.phone-p .trk-side .trk-acts { margin-top: 5px; }
+html.phone-p .grid-track.track-a ~ .ws-footer { display: none; }
+html.phone-p .grid-track.track-a .trk-cap { font-size: 12px; line-height: 1.25; }
+/* doğru dönütün başlığı üstteki yeşil şeritte zaten yazıyor */
+html.phone-p .trk-side .feedback.ok > b:first-child { display: none; }
+/* 4. aşama (test): model paneli üstte, test kartı altta; ölçütler iki sütun */
+html.phone-p .grid-track:has(> .t4-side) { display: flex; flex-direction: column; gap: 5px; flex: 1 1 0; min-height: 0; }
+html.phone-p .grid-track:has(> .t4-side) > .mpanel { flex: 1 1 0; min-height: 0; width: auto; }
+html.phone-p .grid-track:has(> .t4-side) > .mpanel .ptitle { flex-wrap: wrap; row-gap: 3px; }
+html.phone-p .grid-track > .t4-side { flex: none; width: auto; max-height: 46%; overflow-y: auto; padding: 8px 10px; gap: 6px; }
+html.phone-p .t4-side > h3 { display: none; }
+html.phone-p .t4-stat { padding: 7px 10px; font-size: 13px; }
+html.phone-p .t4-chk { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+html.phone-p .t4-row { padding: 5px 0; gap: 7px; grid-template-columns: 20px minmax(0,1fr); font-size: 12.5px; align-items: start; }
+html.phone-p .t4-row + .t4-row { border-top: 0; }
+html.phone-p .t4-row .ic { width: 18px; height: 18px; font-size: 10px; }
+html.phone-p .t4-act { margin-top: 2px; }
+/* telefonda (yatay ve dikey) ana düğme hep görünür: test kartının altına yapışık, ölçütler üstünde kayar */
+html.phone-l .t4-act { position: sticky; bottom: -8px; z-index: 2; margin-bottom: -8px; padding: 6px 0 8px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 -8px 12px -10px rgba(0,0,0,.25); }
+html.phone-p .t4-act { flex-direction: row; align-items: center; gap: 8px; }
+html.phone-p .t4-act > .btn { flex: 1 1 0; min-width: 0; }
+html.phone-p .t4-act > .t4-link { flex: none; align-self: center; white-space: nowrap; }
+/* 5. aşama (üç gösterim): üstte Makroskobik | Tanecik yan yana, altta Sembolik (denklem + bilgi + soru) */
+html.phone-p .grid-three.s5 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 5px; flex: 1 1 0; min-height: 0; }
+html.phone-p .grid-three.s5 > .rep-col { min-height: 0; min-width: 0; }
+html.phone-p .grid-three.s5 > .rep-col:nth-child(3) { grid-column: 1 / -1; max-height: 52vh; overflow-y: auto; border-radius: var(--radius-md); }
+html.phone-p .grid-three.s5 > .rep-col:nth-child(3) > .sym-panel { flex: none; min-height: 100%; overflow: visible; }
+html.phone-p .s5 .rep-col > .rep-h { left: 9px; top: 8px; font-size: 10.5px; }
+html.phone-p .s5 .rep-col > .mpanel { flex: 1 1 0; min-height: 0; }
+html.phone-p .s5-ms { top: 26px; right: auto; left: 5px; }
+html.phone-p .s5 .sym-panel { flex: 1 1 auto; padding: 26px 8px 8px; gap: 6px; overflow-y: auto; }
+html.phone-p .s5 .equation { font-size: 17px; line-height: 1.45; gap: 4px 3px; }
+html.phone-p .s5 .sel-info { font-size: 12.5px; line-height: 1.35; }
+html.phone-p .s5-nm { font-size: 14px; }
+html.phone-p .s5-q .s5-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 360px) {
+  html.phone-p .s5 .equation { font-size: 15px; gap: 3px 2px; }
+  html.phone-p .s5 .equation .st { font-size: .62em; }
+}
+/* kısa ekran (iPhone SE): dönüt varken renk anahtarı gizlenir, kartlara yer kalır */
+@media (max-height: 700px) {
+  html.phone-p .trk-side:has(> div:not([class]) > .feedback) > .trk-keys { display: none; }
+  html.phone-p .grid-track.track-a > .trk-side { padding: 6px 8px; }
+}

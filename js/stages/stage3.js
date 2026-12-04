@@ -200,7 +200,8 @@
         a = `Aynı ${t.name} atomu şimdi hangi tanecikte? <b>Dokun.</b>`;
       } else { b = ''; a = this._doneCap || ''; }
       this.capB.innerHTML = b;
-      this.capA.innerHTML = a;
+      // Sonra kartının yazısı değişince kadraj yazıya yer açsın (dar ekranda tanecikle çakışmasın)
+      if (this.capA.innerHTML !== a) { this.capA.innerHTML = a; if (this.va) requestAnimationFrame(() => this.va && this.va.fit(false)); }
     },
     /* Görev şeridi: masaüstünde görev başlığı + ilerleme (adımlar soldaki kartta).
        Telefonda şerit üst barda tek satırdır: orada metin o anki eylemi söyler. */

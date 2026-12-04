@@ -10,6 +10,7 @@
   const T = window.TUY || (window.TUY = {});
   const html = document.documentElement;
   const mq = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (max-width: 932px)');
+  const mqp = window.matchMedia('(orientation: portrait) and (max-width: 500px)'); // dikey telefon
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const cap = (t) => t.replace(/\p{L}/u, (c) => c.toLocaleUpperCase('tr'));
@@ -170,6 +171,9 @@
     const body = $('#ws-body');
     const ws = $('#workspace');
     if (!on || !body || !ws || ws.classList.contains('hidden')) { if (secs.length) clearTabs(); return; }
+    // dikeyde atom takibi (3. aşama) ve test (4. aşama): 3B kart(lar) üstte, görev/test kartı altta, sekme yok
+    // 5. aşama (üç gösterim): üçü alt alta, bağlantı aynı ekranda görülsün
+    if (html.classList.contains('phone-p') && $('.grid-track, .grid-three.s5', body)) { if (secs.length || tabsEl) clearTabs(); return; }
     const found = $$(SEC, body).filter((s) => !s.closest('.hidden') && !s.parentElement.closest('.given-strip'));
     const same = found.length === secs.length && found.every((s, k) => s === secs[k]) && tabsEl && tabsEl.isConnected;
     if (!same) {
@@ -402,10 +406,24 @@
   window.addEventListener('resize', closeTip);
 
   /* ---------- Aç / kapat ---------- */
+  /* Dikey telefon: şimdilik yalnızca model kurma aşamalarında (PORTRAIT_OK) dikey düzen açılır;
+     diğer aşamalarda "Telefonu yatay çevir" uyarısı kalır (html.p-ok bunu kapatır). */
+  const PORTRAIT_OK = [2, 3, 4, 5];
+  function syncPortrait() {
+    const ws = $('#workspace');
+    const ok = html.classList.contains('phone-p') && !!ws && !ws.classList.contains('hidden') && !!T.App && PORTRAIT_OK.includes(T.App.current);
+    setCls(html, 'p-ok', ok);
+  }
   let mo = null;
   function apply() {
-    const want = mq.matches;
-    if (want === on) return;
+    const want = mq.matches || mqp.matches;
+    const pChanged = html.classList.contains('phone-p') !== mqp.matches;
+    setCls(html, 'phone-p', mqp.matches);
+    syncPortrait();
+    if (want === on) {
+      if (pChanged && on) { clearTabs(); schedule(); window.dispatchEvent(new Event('resize')); }
+      return;
+    }
     on = want;
     setCls(html, 'phone-l', on);
     if (on) {
@@ -413,7 +431,7 @@
       setupRail();
       hookLab();
       const body = $('#ws-body');
-      mo = new MutationObserver(() => { schedule(); syncLab(); });
+      mo = new MutationObserver(() => { schedule(); syncLab(); syncPortrait(); });
       if (body) mo.observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
       const ws = $('#workspace');
       if (ws) mo.observe(ws, { attributes: true, attributeFilter: ['class'] });
@@ -430,11 +448,11 @@
       restoreMoved();
       const lab = $('#btn-to-lab');
       if (lab && lab.dataset.mOrig) { lab.innerHTML = lab.dataset.mOrig; delete lab.dataset.mOrig; }
-      ['m-lab', 'm-p-mat', 'm-p-nb', 'm-p-graph', 'm-typing'].forEach((c) => html.classList.remove(c));
+      ['m-lab', 'm-p-mat', 'm-p-nb', 'm-p-graph', 'm-typing', 'p-ok'].forEach((c) => html.classList.remove(c));
     }
     window.dispatchEvent(new Event('resize'));
   }
-  if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
+  [mq, mqp].forEach((m) => { if (m.addEventListener) m.addEventListener('change', apply); else m.addListener(apply); });
   window.addEventListener('orientationchange', () => setTimeout(apply, 200));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
   T.Mobile = { apply, show: (i) => show(i, true), openTip: () => openTip(), closeTip, get on() { return on; } };

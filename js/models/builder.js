@@ -237,7 +237,9 @@
       const asp = rr.width > 60 && rr.height > 60 ? U.clamp(rr.width / rr.height, 0.45, 2.2) : 1;
       this._asp = this._asp || {};
       this._asp[k] = asp;
-      const pos = Mol.layout(gs, { gap: 0.7, aspect: asp, jitter: true });
+      // dikey telefonda uzun panel: daha az sütun, daha büyük tanecik (6 tanecik 3×2 yerine 2×3)
+      const lay = document.documentElement.classList.contains('phone-p') && asp < 1 ? Math.max(0.4, asp * 0.75) : asp;
+      const pos = Mol.layout(gs, { gap: 0.7, aspect: lay, jitter: true });
       // canlandırma Önce kartında oynuyorsa (iki kart düzeni) yeni tanecikler gizli kalır
       const hide = this.two && k === 'before' && this.rearr && this.rearr.group.visible;
       gs.forEach((g, i) => { g.position.copy(pos[i]); g.userData.home = pos[i].clone(); g.userData.ph = Math.random() * 6.28; if (hide) g.visible = false; p.root.add(g); });
