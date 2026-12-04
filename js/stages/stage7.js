@@ -1,5 +1,6 @@
-/* AŞAMA 7 — Bozuk model: başka bir öğrencinin hatalı modeli verilir. Hatalar baştan söylenmez.
-   Öğrenci modeli çalıştırır, hataları bulur, düzeltir ve düzeltmesini gerekçelendirir (model eleştirme). */
+/* AŞAMA 7 — Bozuk model: başka bir öğrencinin hatalı modeli verilir. Hata türleri baştan söylenmez.
+   Tek ekran: öğrenci önce şüphelendiği taneciklere dokunur, modeli çalıştırıp dört ölçütle sınar,
+   onarır ve öğretmenin açık uçlu sorusuyla düzeltmesini gerekçelendirir (model eleştirme). */
 (function (T) {
   'use strict';
   const U = T.U, h = U.h, S = T.State;
@@ -28,144 +29,378 @@
     heat: 'Isınma denklemde yazmaz; enerji değişimidir'
   };
 
+  const V = () => T.Viewer;
+  /* Öğretmen şablonundaki dört doğrulama ölçütü (checkModel anahtarlarıyla) */
+  const CRIT = [['types', 'Atom türleri korunur'], ['counts', 'Atom sayıları korunur'], ['rep', 'Kimyasal türler doğru kurulur'], ['species', 'Katsayı–tanecik sayısı uyumludur']];
+  const QUESTION = 'Modelde yaptığınız düzeltmelerin, kimyasal tepkimelerde atom türlerinin ve atom sayılarının korunması açısından neden gerekli olduğunu açıklayınız.';
+  const SIDES = ['before', 'after'];
+  const clone = (m) => ({ before: Object.assign({}, m.before), after: Object.assign({}, m.after) });
+  const rep = (o) => Object.keys(o).filter((s) => o[s] > 0).flatMap((sid) => Array(o[sid]).fill(sid));
+  const show = (el, on) => { el.style.display = on ? '' : 'none'; };
+
+  // deneyde gözlenen: makroskobik pencerenin altındaki açıklama
+  function macroSentence(r) {
+    const o = r.obs;
+    if (o.type === 'precipitate') return 'Karışımda bir katı (çökelti) oluşur ve yavaş yavaş kabın dibine çöker.';
+    if (o.type === 'gas') return r.fixed.solid ? 'Katı parçaların yüzeyinden gaz kabarcıkları çıkar, katı zamanla küçülür.' : 'Karışımda gaz kabarcıkları oluşur.';
+    if (o.type === 'smoke') return 'Kabın ağzında beyaz bir duman oluşur, karışım ısınır.';
+    return 'Karışım berrak kalır; termometre sıcaklığın arttığını gösterir.';
+  }
+  const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+
   const Stage7 = {
     enter(body) {
       this.body = body;
       const main = S.data.reaction;
       this.broken = T.Tutorial && T.Tutorial.active ? T.TUTORIAL.broken
-        : main === 'caco3_hcl' ? T.BROKEN.cacl2_na2co3 : T.BROKEN.caco3_hcl;
+        : T.BROKEN[T.BROKEN_FOR[main]] || (main === 'caco3_hcl' ? T.BROKEN.cacl2_na2co3 : T.BROKEN.caco3_hcl);
       this.r = T.REACTIONS[this.broken.reaction];
+      // kayıtlı ilerleme başka bir bozuk modele aitse (eski sürüm) baştan başla
+      const old = S.data.s7;
+      if (old && old.model && !(old.fixed && old.justified) && !(T.Tutorial && T.Tutorial.active)) {
+        const was = old.broken || (main === 'caco3_hcl' ? 'cacl2_na2co3' : 'caco3_hcl');
+        if (was !== this.broken.reaction) delete S.data.s7;
+      }
       const st = S.data.s7 || {};
       if (st.fixed && st.justified) this.showSummary();
       else if (st.fixed) this.showJustify();
       else this.showFix();
     },
 
-    showFix() {
-      this.cleanup();
-      const body = this.body, r = this.r, B = this.broken;
-      T.App.reactionChip(r, 'Arkadaşının modelindeki tepkime');
-      body.innerHTML = '';
-      S.data.s7 = S.data.s7 || {};
-      if (!S.data.s7.model) S.data.s7.model = { before: Object.assign({}, B.before), after: Object.assign({}, B.after) };
-      const model = S.data.s7.model;
-      this.runs = 0;
-      const holder = h('div', { style: { flex: '1', minHeight: '0', display: 'flex', flexDirection: 'column' } });
-      body.appendChild(holder);
-      this.builder = new T.Builder(holder, {
-        reaction: null, pool: T.shuffleSeed(r.pool, r.no + 21), model, hints: false, showCounter: true, counterStatus: false,
-        onChange: () => { S.save(); }
-      });
-      const slot = this.builder.rightSlot;
-      const run = h('button.btn.primary.block', { text: '▶ Modeli çalıştır ve test et', style: { marginTop: '10px' } });
-      const fb = h('div');
-      slot.appendChild(run);
-      slot.appendChild(fb);
-      const runTarget = h('div.here-slot');
-      slot.insertBefore(runTarget, run); runTarget.appendChild(run);
-      T.App.task({ step: [1, 3], target: runTarget, text: 'Arkadaşının modelini çalıştır ve izle',
-        hint: B.story + ' Model doğru mu? Sağdaki <b>▶ Modeli çalıştır</b> düğmesine bas.' });
-      run.addEventListener('click', () => {
-        run.disabled = true;
-        fb.innerHTML = '';
-        fb.appendChild(h('div.feedback.info', { html: '<b>Model çalışıyor…</b>Ortadaki bölümü izle. Kırmızı halkayla işaretlenen atomlar yok olan ya da yoktan ortaya çıkan atomlardır.' }));
-        T.App.task({ step: [1, 3], target: this.builder.regEl.mid, text: 'Atomları izle: neler yanlış görünüyor?', hint: 'Kırmızı halkalı atomlar yok olan ya da yoktan ortaya çıkan atomlardır.' });
-        this.builder.playMid(() => {
-          run.disabled = false;
-          run.textContent = '▶ Yeniden çalıştır';
-          this.runs++;
-          const res = T.Eval.checkModel(model, { before: r.before, after: r.after });
-          fb.innerHTML = '';
-          if (res.pass) {
-            T.Audio.success();
-            S.data.s7.fixed = true; S.data.s7.runs = this.runs; S.save();
-            fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Model onarıldı</b>Artık atomlar korunuyor ve türler deneyle uyumlu.' }));
-            const nb = h('button.btn.success.block.pulse', { text: 'Düzeltmeni gerekçelendir →', style: { marginTop: '6px' } });
-            nb.addEventListener('click', () => this.showJustify());
-            fb.appendChild(nb);
-            T.App.task({ step: [2, 3], target: fb, text: 'Model onarıldı!', hint: '<b>Düzeltmeni gerekçelendir</b> düğmesiyle son adıma geç.' });
-          } else {
-            T.Audio.error();
-            T.App.task({ step: [2, 3], target: this.builder.regionsEl, text: 'Modeldeki yanlışları bul ve düzelt',
-              hint: 'Yanlış taneciklere dokunup çıkar, havuzdan doğrularını ekle. Sonra sağdaki <b>▶ Yeniden çalıştır</b> ile dene.' });
-            const first = this.runs === 1 && Object.keys(B.before).every((k) => model.before[k] === B.before[k]) && Object.keys(B.after).every((k) => model.after[k] === B.after[k]);
-            const lead = first ? '<b>Bu modelde sorun var.</b>Canlandırmada ne fark ettin? Aşağıdaki ölçütlere bak.' : '<b>' + res.fb.title + '</b>';
-            fb.appendChild(h('div.feedback.' + (first ? 'warn' : res.fb.kind), { html: lead + res.fb.text }));
-            const ul = h('ul.rules');
-            res.criteria.forEach((c) => ul.appendChild(h('li.' + (c.pass ? 'pass' : 'fail'), { text: c.label })));
-            fb.appendChild(ul);
-          }
-        });
-      });
+    /* Arkadaşın modelindeki sorunlu tanecikler: doğru tepkimede olmayan ya da sayısı tutmayan türler */
+    errKeys() {
+      const B = this.broken, r = this.r, out = new Set();
+      SIDES.forEach((sd) => Object.keys(B[sd]).forEach((sid) => { if (r[sd][sid] !== B[sd][sid]) out.add(sd + ':' + sid); }));
+      return out;
+    },
+    thumb(sid, cls, tag, attrs) {
+      return h((tag || 'span') + '.s7i' + (T.SPECIES[sid].kind === 'crystal' ? '.cr' : '') + (cls || ''), attrs || null,
+        h('img', { alt: '', src: V().thumb(sid) }), h('span.tg', { text: T.speciesLabel(sid) }));
+    },
+    /* Kartlara sığmayan tanecikleri kademeli küçült */
+    fitWatch(wrap) {
+      const over = () => [...wrap.querySelectorAll('.s7-ions')].some((g) => g.scrollHeight > g.clientHeight + 1 || g.scrollWidth > g.clientWidth + 1);
+      const fit = () => {
+        if (!wrap.isConnected) { ro.disconnect(); return; }
+        wrap.classList.remove('sm', 'xs');
+        if (over()) { wrap.classList.add('sm'); if (over()) { wrap.classList.remove('sm'); wrap.classList.add('xs'); } }
+      };
+      const ro = new ResizeObserver(fit);
+      ro.observe(wrap);
+      return fit;
     },
 
-    showJustify() {
+    /* Makroskobik görünüm: arkadaşının modellediği deneyi açan dikkat çekici düğme ve sol alanı kaplayan 3B pencere */
+    macroBtn() {
+      const st = S.data.s7 || {};
+      const b = h('button.s7-mac' + (st.macSeen ? '' : '.pulse'), { type: 'button', title: 'Deneyi makroskobik görünümde izle' });
+      b.innerHTML = '<span class="ic">' + EYE + '</span><span class="tx"><b>Deneyi izle</b><small>Makroskobik görünüm</small></span>';
+      b.addEventListener('click', () => this.openMacro(b));
+      return b;
+    },
+    openMacro(btn) {
+      const host = this.leftEl;
+      if (!host || !host.isConnected) return;
+      this.closeMacro();
+      const st = S.data.s7 = S.data.s7 || {};
+      if (!st.macSeen) { st.macSeen = true; S.save(); }
+      host.parentNode.querySelectorAll('.s7-mac.pulse').forEach((x) => x.classList.remove('pulse'));
+      const r = this.r;
+      const el = h('div.mpanel.s7-mp', null, h('div.pempty', { text: '' }));
+      const tg = h('div.target-switch.s7-ms', null,
+        h('button.btn.sm.ghost', { type: 'button', 'data-s': 'before', text: 'Önce' }),
+        h('button.btn.sm.ghost.on', { type: 'button', 'data-s': 'after', text: 'Sonra' }));
+      const close = h('button.btn.sm', { type: 'button', text: 'Kapat' });
+      const ttl = h('b');
+      ttl.innerHTML = '<span class="ic">' + EYE + '</span><span>Makroskobik görünüm</span>';
+      const ov = h('div.s7-mov', { role: 'dialog', 'aria-label': 'Deneyin makroskobik görünümü' },
+        h('div.s7-mh', null, ttl, tg, close), el, h('div.s7-mcap', { text: macroSentence(r) }));
+      host.appendChild(ov);
+      const p = V().addPanel(el, { near: 0.005, minDist: 0.1, labelRoom: 0, fitPad: 1.05 });
+      const mv = new T.MacroView(p, r, 'after');
+      this.panels.push(p);
+      tg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+        mv.setState(b.dataset.s);
+        tg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      }));
+      const onKey = (e) => { if (e.key === 'Escape') this.closeMacro(); };
+      document.addEventListener('keydown', onKey);
+      this.mac = { ov, p, mv, onKey, btn };
+      close.addEventListener('click', () => this.closeMacro());
+      close.focus({ preventScroll: true });
+    },
+    closeMacro() {
+      const m = this.mac;
+      if (!m) return;
+      this.mac = null;
+      document.removeEventListener('keydown', m.onKey);
+      try { m.mv.dispose(); } catch (e) { /* panel zaten kaldırılmış olabilir */ }
+      V().removePanel(m.p);
+      this.panels = (this.panels || []).filter((x) => x !== m.p);
+      m.ov.remove();
+      if (m.btn && m.btn.isConnected) m.btn.focus({ preventScroll: true });
+    },
+
+    /* ---------- 1–2: İncele (şüphelen → çalıştır) ve Onar ---------- */
+    showFix() {
       this.cleanup();
-      const body = this.body, B = this.broken, r = this.r;
+      const body = this.body, r = this.r, B = this.broken, ERR = this.errKeys();
       T.App.reactionChip(r, 'Arkadaşının modelindeki tepkime');
       body.innerHTML = '';
-      const m = S.data.s7.model;
-      const fmt = (ms) => Object.keys(ms).map((s) => (ms[s] > 1 ? ms[s] + ' ' : '') + T.speciesLabel(s)).join(' + ');
-      const card = h('div.side-card', { style: { maxWidth: '860px', margin: '0 auto', width: '100%', overflowY: 'auto' } });
-      card.appendChild(h('h3', { html: '✍️ Model eleştirisi: düzeltmeni gerekçelendir' }));
-      card.appendChild(h('div.summary-grid', null,
-        h('div.sum-card', { html: '<b style="color:var(--bad)">Arkadaşının modeli</b>Önce: ' + fmt(B.before) + '<br>Sonra: ' + fmt(B.after) }),
-        h('div.sum-card', { html: '<b style="color:var(--ok)">Senin düzelttiğin model</b>Önce: ' + fmt(m.before) + '<br>Sonra: ' + fmt(m.after) })));
-      card.appendChild(h('p', { style: { margin: '12px 0 6px' }, html: 'Arkadaşına bir not yaz: <b>Modelde neyi neden değiştirdin?</b> Bilimsel bir gerekçe kullan (atomlar, iyonlar, katılar…).' }));
-      const ta = h('textarea.justify-box', { placeholder: 'Örnek başlangıç: “Modelinde … yanlıştı, çünkü …”' });
-      ta.value = S.data.justification || '';
-      const cnt = h('div.small.muted', { text: '' });
-      const ideas = h('div.idea-list');
-      const IDEA_Q = {
-        'tür': 'Tepkimede atom türleri değişir mi?',
-        'sayı': 'Atom sayıları önce ve sonra eşit mi?',
-        'korun': 'Atomlar yok olur mu, yoksa yeniden mi düzenlenir?',
-        'iyon': 'Suda çözünen maddeler ve katı çökeltiler nasıl gösterilir?'
+      const st = S.data.s7 = S.data.s7 || {};
+      if (!st.model) { st.model = clone(B); st.broken = B.reaction; }
+      if (!st.phase) st.phase = 'inspect';
+      if (!Array.isArray(st.sus)) st.sus = [];
+      const model = st.model;
+      this.runs = st.runs || 0;
+      this.sel = this.sel || 'before';
+      this.busy = false;
+      // incelemede çalıştırılmış model değişmediği için ölçütler yeniden gösterilebilir
+      this.res = st.phase === 'inspect' && st.checked ? T.Eval.checkModel(model, { before: r.before, after: r.after }) : null;
+
+      const ionsB = h('div.s7-ions'), ionsA = h('div.s7-ions'), cntB = h('em'), cntA = h('em');
+      const cardB = h('div.s7-card.bf', null, h('h4', null, h('span', { text: 'Tepkime öncesi' }), cntB), ionsB);
+      const cardA = h('div.s7-card.af', null, h('h4', null, h('span', { text: 'Tepkime sonrası' }), cntA), ionsA);
+      const pel = h('div.mpanel.aq.s7-ap', null, h('div.pempty', { text: 'Çalıştırınca atomlar burada yeniden düzenlenir.' }));
+      const cap = h('div.s7-cap');
+      const mid = h('div.s7-card.mid', null, h('h4', null, h('span', { text: 'Tanecikler etkileşirken' })), pel, cap);
+      const trio = h('div.s7-trio', null, cardB, mid, cardA);
+      const segB = h('button', { type: 'button', text: '＋ Öncesine' }), segA = h('button', { type: 'button', text: '＋ Sonrasına' });
+      const pool = h('div.s7-pool', null, h('div.s7-seg', { role: 'group', 'aria-label': 'Eklenecek bölüm' }, segB, segA));
+      T.shuffleSeed(r.pool, r.no + 21).forEach((sid) => {
+        const b = h('button.s7-pc', { type: 'button', title: T.SPECIES[sid].name + ' — seçili bölüme ekle' }, h('img', { alt: '', src: V().thumb(sid) }), h('b', { text: T.speciesLabel(sid) }));
+        b.addEventListener('click', () => add(sid));
+        pool.appendChild(b);
+      });
+      const left = h('div.s7-left', null, trio, pool);
+      const critEl = h('ul.s7-crit');
+      const msg = h('div.s7-msg');
+      const runBtn = h('button.btn.primary.block', { type: 'button' });
+      const nextBtn = h('button.btn.block', { type: 'button' });
+      const back = h('button.s7-link', { type: 'button', text: 'Arkadaşının modeline dön' });
+      const panel = h('div.s7-panel', null, this.macroBtn(), h('h4', { text: 'Doğrulama ölçütleri' }), critEl, msg, h('div.s7-grow'), nextBtn, runBtn, back);
+      const wrap = h('div.s7', null, left, panel);
+      body.appendChild(wrap);
+      this.trioEl = trio; this.runBtn = runBtn; this.panelEl = panel; this.leftEl = left;
+
+      // ortadaki 3B pencere: canlandırma burada oynar (yok olan / yoktan çıkan atomda kırmızı halka)
+      const p = V().addPanel(pel, { fitPad: 1.12 });
+      this.panels = [p];
+      p.onUpdate((dt) => { if (this.rearr) this.rearr.update(dt); });
+      const stopAnim = () => {
+        clearTimeout(this._animTmr);
+        if (this.rearr) { this.rearr.dispose(); this.rearr = null; }
+        pel.querySelector('.pempty').textContent = 'Çalıştırınca atomlar burada yeniden düzenlenir.';
+        cap.textContent = '';
       };
+
+      const setMsg = (kind, html) => { msg.className = 's7-msg' + (kind ? ' ' + kind : ''); msg.innerHTML = html || ''; };
+      const task = () => {
+        if (st.phase === 'inspect' && !st.checked) T.App.task({ step: [1, 3], target: trio, text: 'Bu model sence nerede yanlış?',
+          hint: B.story + ' Şüphelendiğin taneciklere dokun (emin değilsen boş bırak), sonra <b>▶ Çalıştır ve kontrol et</b>.' });
+        else if (st.phase === 'inspect') T.App.task({ step: [1, 3], target: panel, text: 'Şüphelerin doğru çıktı mı?',
+          hint: 'Kırmızı çerçeveli tanecikler modeldeki sorunlu yerler. Ölçütlere bak, sonra <b>Onarmaya geç</b>.' });
+        else T.App.task({ step: [2, 3], target: left, text: 'Modeli onar',
+          hint: 'Yanlış taneciğe dokun → çıkar. Alttaki şeritte <b>Öncesine / Sonrasına</b> seçip doğrusunu ekle. Sonra <b>▶ Yeniden çalıştır</b>.' });
+      };
+      const paint = () => {
+        const ph = st.phase, checked = !!st.checked, ok = !!(this.res && this.res.pass);
+        wrap.classList.toggle('ph-fix', ph === 'fix');
+        [['before', ionsB, cntB, cardB], ['after', ionsA, cntA, cardA]].forEach(([sd, box, cnt, card]) => {
+          box.innerHTML = '';
+          const list = rep(model[sd]), seen = {};
+          cnt.textContent = list.length + ' tanecik';
+          card.classList.toggle('sel', ph === 'fix' && this.sel === sd);
+          if (!list.length) box.appendChild(h('span.s7-empty', { text: 'Boş · alttaki şeritten ekle' }));
+          list.forEach((sid) => {
+            const i = seen[sid] = (seen[sid] || 0) + 1, key = sd + ':' + sid, ikey = key + ':' + i;
+            const tap = (ph === 'inspect' && !checked) || (ph === 'fix' && !this.busy && !ok);
+            const cls = (ph === 'inspect' && st.sus.includes(ikey) ? '.sus' : '') + (ph === 'inspect' && checked && ERR.has(key) ? '.hit' : '');
+            const el = this.thumb(sid, cls, tap ? 'button' : 'span', tap ? { type: 'button', title: ph === 'fix' ? 'Çıkarmak için dokun' : 'Şüpheli olarak işaretle / kaldır' } : null);
+            if (tap) el.addEventListener('click', (e) => { e.stopPropagation(); if (ph === 'fix') remove(sd, sid); else toggleSus(ikey); });
+            box.appendChild(el);
+          });
+        });
+        critEl.innerHTML = '';
+        CRIT.forEach(([k, t]) => {
+          const c = this.res && this.res.criteria.find((x) => x.key === k);
+          critEl.appendChild(h('li' + (c ? (c.pass ? '.pass' : '.fail') : ''), null, h('i', { text: c ? (c.pass ? '✓' : '✕') : '?' }), h('span', { text: t })));
+        });
+        runBtn.textContent = this.busy ? 'Model çalışıyor…' : ph === 'inspect' ? '▶ Çalıştır ve kontrol et' : '▶ Yeniden çalıştır';
+        runBtn.disabled = this.busy;
+        runBtn.classList.toggle('pulse', ph === 'inspect' && !checked && !this.busy);
+        show(runBtn, !((ph === 'inspect' && checked) || ok));
+        show(nextBtn, (ph === 'inspect' && checked) || ok);
+        nextBtn.className = 'btn block pulse ' + (ok ? 'success' : 'primary');
+        nextBtn.textContent = ok ? 'Açıklamaya geç →' : 'Onarmaya geç →';
+        show(back, ph === 'fix' && !ok && !this.busy);
+        show(pool, ph === 'fix');
+        segB.classList.toggle('on', this.sel === 'before'); segA.classList.toggle('on', this.sel === 'after');
+        pool.querySelectorAll('.s7-pc').forEach((b) => { b.disabled = this.busy || ok; });
+        fit();
+      };
+      const changed = (txt) => { this.res = null; stopAnim(); setMsg('', txt || ''); S.save(); paint(); };
+      const add = (sid) => {
+        const sd = this.sel;
+        if (rep(model[sd]).length >= 10) { U.toast('Bir bölüme en fazla 10 tanecik ekleyebilirsin.'); return; }
+        model[sd][sid] = (model[sd][sid] || 0) + 1;
+        changed(T.speciesLabel(sid) + (sd === 'before' ? ' öncesine' : ' sonrasına') + ' eklendi.');
+      };
+      const remove = (sd, sid) => {
+        model[sd][sid]--; if (!model[sd][sid]) delete model[sd][sid];
+        this.sel = sd;
+        changed(T.speciesLabel(sid) + ' çıkarıldı.');
+      };
+      const toggleSus = (k) => {
+        const i = st.sus.indexOf(k);
+        if (i < 0) st.sus.push(k); else st.sus.splice(i, 1);
+        S.save();
+        setMsg('', st.sus.length ? st.sus.length + ' taneciği şüpheli olarak işaretledin.' : '');
+        paint();
+      };
+      const susFeedback = () => {
+        const marked = new Set(st.sus.map((k) => k.split(':').slice(0, 2).join(':')));
+        const nm = (k) => '<b>' + T.speciesLabel(k.split(':')[1]) + '</b>';
+        const right = [...marked].filter((k) => ERR.has(k)), wrong = [...marked].filter((k) => !ERR.has(k)), miss = [...ERR].filter((k) => !marked.has(k));
+        st.susScore = { right: right.length, wrong: wrong.length, miss: miss.length };
+        // dokunulamayan hata: bir bölümde olması gereken tanecik türü hiç yok (o bölümde yanlış tanecik yoksa söylenir)
+        const SN = { before: 'tepkime öncesinde', after: 'tepkime sonrasında' };
+        const lack = SIDES.filter((sd) => Object.keys(r[sd]).some((sid) => !B[sd][sid]) && ![...ERR].some((k) => k.startsWith(sd + ':')));
+        const lackT = lack.length ? ' Ayrıca modelde <b>eksik</b> tanecik var: ' + lack.map((sd) => SN[sd]).join(' ve ') + ' olması gereken bir tanecik türü hiç yok.' : '';
+        if (!marked.size) {
+          if (!ERR.size) return ['warn', '<b>Modelde yanlış çizilmiş tanecik yok.</b>' + lackT + ' Kırmızı ölçütlere bak.'];
+          return ['bad', '<b>Model bilimsel açıdan tutarlı değil.</b> Kırmızı ölçütlere ve kırmızı çerçeveli taneciklere bak.' + lackT];
+        }
+        let t = right.length ? '✓ ' + right.map(nm).join(', ') + ' için şüphen doğruydu. ' : '';
+        if (miss.length) t += 'Gözden kaçan: ' + miss.map(nm).join(', ') + '. ';
+        if (wrong.length) t += wrong.map(nm).join(', ') + ' aslında doğruydu.';
+        t += lackT;
+        return [right.length === ERR.size && !wrong.length ? 'ok' : 'warn', t];
+      };
+      const finish = () => {
+        if (!this.busy) return;
+        this.busy = false; this.runs++; st.runs = this.runs;
+        const res = this.res = T.Eval.checkModel(model, { before: r.before, after: r.after });
+        cap.textContent = res.pass ? '✓ Atomlar yeniden düzenlendi; hiçbiri yok olmadı, yoktan çıkmadı.' : 'Kırmızı halka: yok olan ya da yoktan çıkan atom.';
+        if (st.phase === 'inspect') {
+          st.checked = true; T.Audio.error();
+          const [k, t] = susFeedback();
+          setMsg(k, t);
+        } else if (res.pass) {
+          T.Audio.success(); st.fixed = true;
+          setMsg('ok', '<b>✓ Model başarıyla doğrulandı.</b> Dört ölçüt de sağlandı.');
+          T.App.task({ step: [2, 3], target: nextBtn, text: 'Model onarıldı!', hint: '<b>Açıklamaya geç</b> düğmesiyle son adıma geç.' });
+        } else {
+          T.Audio.error();
+          setMsg('bad', '<b>' + res.fb.title + '.</b> ' + res.fb.text);
+        }
+        S.save(); paint();
+        if (!res.pass) task();
+      };
+      this.run = () => {
+        if (this.busy) return;
+        if (!rep(model.before).length || !rep(model.after).length) { setMsg('warn', 'Modelin çalışması için iki bölümde de tanecik olmalı.'); return; }
+        stopAnim();
+        this.busy = true;
+        setMsg('', 'Model çalışıyor… Ortadaki bölümü izle.');
+        paint();
+        pel.querySelector('.pempty').textContent = '';
+        cap.textContent = 'Bağlar kopuyor, atomlar yeniden düzenleniyor…';
+        const R = this.rearr = new T.Rearranger(p, model.before, model.after, { duration: 4.5 });
+        p.fit(true, R.fitBoth());
+        R.play(finish);
+        // sekme arka plandaysa da sonuç gelsin
+        this._animTmr = setTimeout(() => { if (this.busy && this.rearr === R) { R.seek(1); finish(); } }, 6500);
+      };
+      this.toFix = () => {
+        if (st.phase !== 'inspect' || !st.checked) return;
+        st.phase = 'fix'; S.save();
+        setMsg('', 'Kırmızı ölçütleri yeşile çevir: yanlış taneciğe dokun, doğrusunu alttan ekle.');
+        paint(); task();
+      };
+      this.setModel = (m) => {
+        SIDES.forEach((sd) => { Object.keys(model[sd]).forEach((k) => delete model[sd][k]); Object.assign(model[sd], m[sd]); });
+        changed('');
+      };
+      runBtn.addEventListener('click', () => this.run());
+      nextBtn.addEventListener('click', () => { if (this.res && this.res.pass) this.showJustify(); else this.toFix(); });
+      back.addEventListener('click', () => this.setModel(B));
+      segB.addEventListener('click', () => { this.sel = 'before'; paint(); });
+      segA.addEventListener('click', () => { this.sel = 'after'; paint(); });
+      cardB.addEventListener('click', () => { if (st.phase === 'fix') { this.sel = 'before'; paint(); } });
+      cardA.addEventListener('click', () => { if (st.phase === 'fix') { this.sel = 'after'; paint(); } });
+      const fit = this.fitWatch(wrap);
+      if (this.res) { const [k, t] = susFeedback(); setMsg(k, t); }
+      paint(); task();
+    },
+
+    /* ---------- 3: Açıkla (öğretmenin açık uçlu sorusu) ---------- */
+    showJustify() {
+      this.cleanup();
+      const body = this.body, B = this.broken, r = this.r, ERR = this.errKeys();
+      T.App.reactionChip(r, 'Arkadaşının modelindeki tepkime');
+      body.innerHTML = '';
+      const st = S.data.s7, m = st.model;
+      const side = (o, sd, mark) => h('div.s7-ions', null, rep(o).map((sid) =>
+        this.thumb(sid, mark === 'err' && ERR.has(sd + ':' + sid) ? '.x' : mark === 'new' && B[sd][sid] !== o[sid] ? '.nw' : '')));
+      const row = (title, cls, o, mark) => h('div.s7-card.cmp.' + cls, null, h('h4', null, h('span', { text: title })),
+        h('div.s7-cmpr', null, side(o.before, 'before', mark), h('span.s7-arr', { text: '→', 'aria-hidden': 'true' }), side(o.after, 'after', mark)));
+      const left = h('div.s7-left', null, row('Arkadaşının modeli', 'f', B, 'err'), row('Senin onardığın model', 'y', m, 'new'),
+        h('div.s7-okrow', null, h('div.s7-ok', { text: '✓ Model başarıyla doğrulandı · dört ölçüt sağlandı' }), this.macroBtn()));
+      const ta = h('textarea.justify-box', { placeholder: 'Yanıtını buraya yaz…', 'aria-label': 'Açık uçlu soru yanıtın' });
+      ta.value = S.data.justification || '';
+      const ideas = h('div.idea-list');
       const upd = () => {
         const ev = T.Eval.evaluateJustification(ta.value);
-        cnt.textContent = ev.words + ' kelime';
         ideas.innerHTML = '';
-        ev.hits.concat(ev.missing).forEach((i) => ideas.appendChild(h('span.idea' + (ev.hits.includes(i) ? '.hit' : ''), { text: (ev.hits.includes(i) ? '✓ ' : '○ ') + i.label })));
+        ideas.appendChild(h('small', { text: 'Yanıtındaki fikirler:' }));
+        ev.hits.concat(ev.missing).forEach((i) => ideas.appendChild(h('span.idea' + (ev.hits.includes(i) ? '.hit' : ''), { text: (ev.hits.includes(i) ? '✓ ' : '') + i.label })));
         return ev;
       };
       ta.addEventListener('input', () => { S.data.justification = ta.value; S.save(); upd(); });
-      card.appendChild(ta);
-      card.appendChild(U.chemInput(ta));
-      T.App.task({ step: [3, 3], target: ta, text: 'Modelde neyi neden değiştirdiğini açıkla',
-        hint: 'Arkadaşına bir not yaz; atomlar, iyonlar ve katılar gibi bilimsel fikirler kullan. Bitince <b>Gerekçemi değerlendir</b>.' });
-      card.appendChild(cnt);
-      card.appendChild(h('div.small.muted', { style: { marginTop: '6px' }, text: 'Gerekçende yer alan düşünceler:' }));
-      card.appendChild(ideas);
-      const fb = h('div');
-      const chk = h('button.btn.primary', { text: 'Gerekçemi değerlendir' });
-      const back = h('button.btn.ghost', { text: '← Modele dön' });
-      back.addEventListener('click', () => { S.data.s7.fixed = false; S.save(); this.showFix(); });
-      card.appendChild(h('div', { style: { display: 'flex', gap: '8px', marginTop: '8px' } }, back, chk));
-      card.appendChild(fb);
-      body.appendChild(card);
+      const fb = h('div.s7-msg');
+      const setMsg = (kind, html) => { fb.className = 's7-msg' + (kind ? ' ' + kind : ''); fb.innerHTML = html || ''; };
+      const send = h('button.btn.primary', { type: 'button', text: 'Yanıtımı gönder' });
+      const backB = h('button.btn.ghost', { type: 'button', text: '← Modele dön' });
+      backB.addEventListener('click', () => { st.fixed = false; st.phase = 'fix'; S.save(); this.showFix(); });
+      const actions = h('div.s7-row', null, h('span.s7-skill', { text: 'Ölçülen beceri: model eleştirme + gerekçelendirme' }), backB, send);
+      const panel = h('div.s7-panel.q', null, h('div.s7-q', { text: QUESTION }), ta, U.chemInput(ta), ideas, fb, actions);
+      body.appendChild(h('div.s7.ex', null, left, panel));
+      this.leftEl = left;
+      this.fitWatch(body.querySelector('.s7'))();
+      T.App.task({ step: [3, 3], target: ta, text: 'Düzeltmeni açıkla',
+        hint: 'Öğretmenin sorusunu kendi düzeltmenle ilişkilendirerek yanıtla. Bitince <b>Yanıtımı gönder</b>.' });
       upd();
-      chk.addEventListener('click', () => {
-        const ev = upd();
-        fb.innerHTML = '';
-        if (ev.words < 12) {
-          fb.appendChild(h('div.feedback.warn', { html: '<b>Biraz daha açıkla</b>Gerekçen çok kısa. Neyi değiştirdiğini <b>ve nedenini</b> yaz.' }));
+      // örnek yanıt: arkadaşının modelindeki sayım farkıyla kişiselleşir
+      const cb = T.countAtoms(B.before), ca = T.countAtoms(B.after);
+      const mis = T.EL_ORDER.filter((e) => (cb[e] || 0) !== (ca[e] || 0)).map((e) => e + ': ' + (cb[e] || 0) + ' → ' + (ca[e] || 0));
+      const SAMPLE = 'Kimyasal tepkimede atomlar yok olmaz, yoktan var olmaz; yalnızca bağlar kopar ve atomlar yeniden düzenlenir. Bu yüzden tepkimeden önce hangi tür atomlar varsa sonra da aynı türler, aynı sayıda bulunmalıdır. ' +
+        (mis.length ? 'Arkadaşımın modelinde atom ' + (T.EL_ORDER.some((e) => !cb[e] !== !ca[e]) ? 'türleri ve sayıları' : 'sayıları') + ' tutmuyordu (' + mis.join(', ') + '). '
+          : 'Arkadaşımın modelinde atom türleri ve sayıları korunuyordu ama tanecikler hiç değişmemişti; yani tepkime olmamıştı. Korunum gereklidir ama tek başına yetmez. ') +
+        (B.fix || 'Suda çözünen maddeleri ayrı iyonlar, katıları kristal olarak ve doğru sayıda gösterince hem atom türleri hem atom sayıları korundu.');
+      send.addEventListener('click', () => {
+        const ev = upd(), has = (k) => ev.hits.some((i) => i.key === k);
+        if (ev.words < 15) { T.Audio.error(); setMsg('warn', '<b>Biraz daha açıkla.</b> En az iki üç cümle yaz.'); return; }
+        if (!has('tür') || !has('sayı')) {
+          T.Audio.error();
+          setMsg('warn', '<b>Sorunun iki anahtarını kullan.</b> ' + (!has('tür') ? 'Atom <b>türleri</b> neden aynı kalmalı? ' : '') + (!has('sayı') ? 'Atom <b>sayıları</b> neden eşit olmalı?' : ''));
           return;
         }
-        if (ev.hits.length < 2) {
-          const qs = ev.missing.slice(0, 2).map((i) => '• ' + IDEA_Q[i.key]).join('<br>');
-          fb.appendChild(h('div.feedback.warn', { html: '<b>Gerekçeni bilimsel fikirlerle güçlendir</b>Şu soruları düşünerek yazını geliştir:<br>' + qs }));
+        if (ev.hits.length < 3) {
+          T.Audio.error();
+          setMsg('warn', '<b>Neredeyse.</b> ' + (has('iyon') ? 'Atomlar yok mu olur, yoksa yeniden mi düzenlenir?' : 'Kendi düzeltmenle bağ kur: sulu iyonları ve katıları nasıl gösterdin, bu korunumu nasıl sağladı?'));
           return;
         }
         T.Audio.success();
-        S.data.s7.justified = true; S.save();
-        const extra = ev.missing.length ? '<br><span class="small">Daha da güçlendirmek için: ' + ev.missing.map((i) => IDEA_Q[i.key]).join(' ') + '</span>' : '';
-        fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Güçlü bir gerekçe</b>Bir modeli eleştirip bilimsel gerekçeyle düzelttin.' + extra }));
-        const nb = h('button.btn.success.pulse', { text: 'Öğrenme özetini gör →', style: { marginTop: '6px' } });
+        st.justified = true; S.save();
+        ta.readOnly = true; backB.remove(); send.remove(); panel.classList.add('done');
+        setMsg('ok', '<b>✓ Aşama tamamlandı.</b> Modeli eleştirdin, onardın ve korunumla gerekçelendirdin.');
+        panel.insertBefore(h('details.s7-sample', { open: 'open' }, h('summary', { text: 'Örnek yanıtla karşılaştır' }), h('p', { text: SAMPLE })), fb);
+        const nb = h('button.btn.success.pulse', { type: 'button', text: 'Öğrenme özetini gör →' });
         nb.addEventListener('click', () => this.showSummary());
-        fb.appendChild(nb);
-        T.App.task({ step: [3, 3], target: fb, text: 'Güçlü bir gerekçe!', hint: '<b>Öğrenme özetini gör</b> düğmesiyle tepkimeyi tamamla.' });
-        void r;
+        actions.appendChild(nb);
+        nb.scrollIntoView({ block: 'nearest' });
+        T.App.task({ step: [3, 3], target: nb, text: 'Aşama tamamlandı!', hint: '<b>Öğrenme özetini gör</b> düğmesiyle tepkimeyi tamamla.' });
       });
     },
 
@@ -310,6 +545,8 @@
       /* --- ayrıntılı öğrenme özeti (açılır) --- */
       const det = h('details.fin-more');
       det.appendChild(h('summary', { text: '📄 Ayrıntılı öğrenme özeti ve kazanımlar' }));
+      // açılınca içerik görünsün diye sayfayı ayrıntılara kaydır
+      det.addEventListener('toggle', () => { if (det.open) requestAnimationFrame(() => det.scrollIntoView({ behavior: 'smooth', block: 'start' })); });
       det.appendChild(h('div.summary-grid', null,
         h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br><span class="muted">' + d.obsTries + ' denemede tamamlandı</span>' }),
         h('div.sum-card', { html: '<b>2 · Model kurma</b>Kullanılan en yüksek destek düzeyi: ' + (hints ? hints + '. düzey' : 'destek kullanılmadı') }),
@@ -332,7 +569,12 @@
       body.appendChild(wrap);
     },
     cleanup() {
-      if (this.builder) { this.builder.destroy(); this.builder = null; }
+      this.closeMacro();
+      clearTimeout(this._animTmr);
+      if (this.rearr) { this.rearr.dispose(); this.rearr = null; }
+      (this.panels || []).forEach((p) => V().removePanel(p));
+      this.panels = [];
+      this.busy = false;
     },
     leave() { this.cleanup(); }
   };

@@ -181,7 +181,10 @@
     const refPrecip = Object.keys(ref.after).find((id) => S()[id].precip);
     const precipMissing = refPrecip && !a[refPrecip] && !Object.keys(a).some((id) => S()[id].precip);
     const precipInBefore = Object.keys(b).find((id) => S()[id].precip && !ref.before[id]);
-    C('rep').pass = !solubleUsed && !hclUsed && !precipMissing && !precipInBefore;
+    // tepkime olmamış: sonrası öncesinin aynısı (yeni tanecik yok) ama gerçek tepkimede yeni tanecik oluşuyor
+    const sameSides = (x, y) => Object.keys(x).length === Object.keys(y).length && Object.keys(x).every((id) => x[id] === y[id]);
+    const noChange = sameSides(b, a) && !sameSides(ref.before, ref.after);
+    C('rep').pass = !solubleUsed && !hclUsed && !precipMissing && !precipInBefore && !noChange;
     // 4) Türler ve oran
     const kB = scaleOf(b, ref.before), kA = scaleOf(a, ref.after);
     C('species').pass = kB > 0 && kB === kA;
@@ -202,7 +205,8 @@
       res.focusEl = e;
       res.fb = { kind: 'bad', title: 'Model yeniden incelenmeli', text: `Modelindeki <b>${elName(e)}</b> atomlarını yeniden say. Tepkime öncesi ve tepkime sonrası sayıların aynı olup olmadığını karşılaştır.` };
     } else if (!C('rep').pass) {
-      if (hclUsed) res.fb = { kind: 'bad', title: 'Tanecik dili', text: 'Hidroklorik asit bir sulu çözeltidir. Sulu ortamda hidrojen klorür tanecikleri molekül hâlinde mi kalır, yoksa iyonlarına mı ayrılır? Modelini buna göre düzenle.' };
+      if (noChange) res.fb = { kind: 'bad', title: 'Tepkime olmamış', text: 'Atomlar korunuyor ama tepkime öncesi ve sonrasındaki tanecikler tamamen aynı; hiçbir yeni tanecik oluşmamış. Deneyde bir değişim gözlemlendi. Hangi tanecikler birleşip yeni bir tanecik oluşturmuş olabilir?' };
+      else if (hclUsed) res.fb = { kind: 'bad', title: 'Tanecik dili', text: 'Hidroklorik asit bir sulu çözeltidir. Sulu ortamda hidrojen klorür tanecikleri molekül hâlinde mi kalır, yoksa iyonlarına mı ayrılır? Modelini buna göre düzenle.' };
       else if (solubleUsed) res.fb = { kind: 'bad', title: 'Tanecik dili', text: `Modelinde <b>${T.speciesLabel(solubleUsed)}</b> kristali var. Bu madde suda çözünür; sulu ortamda kristal hâlinde değil, birbirinden ayrı iyonlar hâlinde bulunur.` };
       else if (precipMissing) res.fb = { kind: 'bad', title: 'Gözlemini hatırla', text: 'Deneyde kabın dibine çöken bir katı (çökelti) gözlemiştin. Katılar düzenli bir kristal yapı olarak gösterilir. Modelinde bu katı nerede?' };
       else res.fb = { kind: 'bad', title: 'Tanecik dili', text: `Tepkime öncesinde <b>${T.speciesLabel(precipInBefore)}</b> katısı yoktu. Başlangıçta kaplarda hangi maddeler vardı?` };

@@ -143,11 +143,14 @@
     async 7() {
       const st = T.Stage7, d = S().data;
       if (!(d.s7 && d.s7.fixed)) {
-        if (!st.builder || !st.builder.rightSlot.isConnected) { st.showFix(); await wait(400); }
-        const b = st.builder;
-        setMS(b.model.before, st.r.before); setMS(b.model.after, st.r.after); b.refresh(); b.o.onChange(b.model);
-        await wait(400);
-        byText('button', /çalıştır/, b.rightSlot).click();
+        if (!st.runBtn || !st.runBtn.isConnected) { st.showFix(); await wait(400); }
+        if (d.s7.phase === 'inspect') {
+          if (!d.s7.checked) { st.run(); await until(() => d.s7.checked, 15000); await wait(300); }
+          st.toFix(); await wait(300);
+        }
+        st.setModel({ before: st.r.before, after: st.r.after });
+        await wait(300);
+        st.run();
         if (!(await until(() => d.s7 && d.s7.fixed, 20000))) { toast('🧪 Test: model onarılamadı.'); return; }
         await wait(600);
       }
@@ -156,7 +159,7 @@
         const ta = $('.justify-box');
         ta.value = JUST; fire(ta, 'input');
         await wait(300);
-        byText('#ws-body button', /Gerekçemi değerlendir/).click();
+        byText('#ws-body button', /Yanıtımı gönder/).click();
       }
     }
   };
