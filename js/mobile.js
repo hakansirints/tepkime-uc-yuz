@@ -284,7 +284,7 @@
     // panel dışına dokununca soldaki panel kapanır
     document.addEventListener('pointerdown', (e) => {
       if (!on || !html.classList.contains('m-lab')) return;
-      if (e.target.closest('#m-rail, #reaction-panel, #temp-graph, #notebook, #topbar, #modal, #tut-card, #lab-dock, #safety-card, #obs-timer')) return;
+      if (e.target.closest('#m-rail, #reaction-panel, #temp-graph, #notebook, #topbar, #modal, #tut-card, #tut-pill, #tut-menu, #lab-dock, #safety-card, #obs-timer')) return;
       if (html.classList.contains('m-p-mat') && T.Lab && T.Lab.state !== 'idle') { setCls(html, 'm-p-mat', false); syncRail(); }
       if (html.classList.contains('m-p-graph')) { setCls(html, 'm-p-graph', false); syncRail(); }
     }, true);
@@ -462,5 +462,11 @@
   [mq, mqp].forEach((m) => { if (m.addEventListener) m.addEventListener('change', apply); else m.addListener(apply); });
   window.addEventListener('orientationchange', () => setTimeout(apply, 200));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
-  T.Mobile = { apply, show: (i) => show(i, true), openTip: () => openTip(), closeTip, get on() { return on; } };
+  /** öğe telefonda kapalı bir sekmedeyse o sekmenin düğmesi (rehber vurgusu için) */
+  function tabFor(el) {
+    if (!el || !tabsEl) return null;
+    const k = secs.findIndex((s) => s.contains(el));
+    return k >= 0 ? $$('button', tabsEl)[k] || null : null;
+  }
+  T.Mobile = { apply, show: (i) => show(i, true), openTip: () => openTip(), closeTip, tabFor, get on() { return on; } };
 })();

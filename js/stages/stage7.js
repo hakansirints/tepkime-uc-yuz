@@ -433,9 +433,9 @@
       wrap.appendChild(h('div.fin-head', null,
         h('div.fin-ring', { html: '<div><b>7/7</b><small>aşama</small></div>' }),
         h('div.fin-title', null,
-          h('div.fin-kicker', { text: '🎉 Tebrikler' }),
-          h('h3', { html: 'Bu tepkimenin <b>üç yüzünü</b> de gördün' }),
-          h('p.fin-lead', { text: 'Gözlemledin, taneciklerle modelledin, sembollerle yazdın ve hatalı bir modeli onardın.' })),
+          h('div.fin-kicker', { text: '🎉 Tebrikler · Başta sordun:' }),
+          h('h3', { html: 'İki madde karışınca <b>gerçekte ne olur?</b>' }),
+          h('p.fin-lead', { text: 'Artık bu tepkime için üç yüzle cevaplayabilirsin: gördüğünle, modellediğinle ve yazdığınla.' })),
         badgeCat ? h('div.fin-badge', null, h('i', { text: badgeCat.ic }), h('b', { text: badgeCat.t + ' kanıtı' }), h('small', { text: fresh.length ? 'Koleksiyonuna eklendi' : 'Koleksiyonunda vardı' })) : null));
 
       const grid = h('div.fin-grid');
@@ -453,13 +453,18 @@
       }
       const eqEl = h('div.fin-eq');
       T.renderEquation(eqEl, r, null);
-      main.appendChild(sec('Üç yüz yan yana', 'Aynı olay, üç farklı dil'));
+      main.appendChild(sec('Senin cevabın · üç yüz', 'Aynı olay, üç farklı dil'));
       main.appendChild(h('div.fin-tri', null,
-        h('div.fin-lv.macro', null, h('b', { text: '👁 Gördüğün' }),
+        h('div.fin-lv.macro', null, h('b', { text: '👁 Ne gördüm?' }),
           h('p.fin-quote', { text: d.observation ? '“' + d.observation + '”' : r.okText }),
           h('small', { text: d.observation ? 'Senin gözlem cümlen' : 'Gözlem' })),
-        h('div.fin-lv.micro', null, h('b', { text: '⚛ Modellediğin' }), h('p', { html: microTxt }), h('small', { text: 'Tanecik düzeyi' })),
-        h('div.fin-lv.sym', null, h('b', { text: '✎ Yazdığın' }), eqEl, h('small', { html: STATE_LINK[r.obs.type] || 'Denklem' }))));
+        h('div.fin-lv.micro', null, h('b', { text: '⚛ Neden oldu?' }), h('p', { html: microTxt }), h('small', { text: 'Tanecik düzeyi' })),
+        h('div.fin-lv.sym', null, h('b', { text: '✎ Nasıl yazdım?' }), eqEl, h('small', { html: STATE_LINK[r.obs.type] || 'Denklem' }))));
+      /* --- tek büyük fikir: açılıştaki fikir bu tepkimede doğrulandı --- */
+      const sumAt = (m) => Object.values(T.countAtoms(m || {})).reduce((a, b) => a + b, 0);
+      const nb4 = sumAt(r.before), naf = sumAt(r.after);
+      main.appendChild(h('div.fin-big', null, h('i', { text: '⚖️', 'aria-hidden': 'true' }),
+        h('span', { html: '<b>Tek büyük fikir</b> <em>✓ doğrulandı:</em> ' + (nb4 === naf ? 'Önce ' + nb4 + ' atom, sonra ' + naf + ' atom. ' : '') + 'Atomlar yok olmadı, yoktan var olmadı; yalnızca <b>yeniden düzenlendi</b>.' })));
 
       /* --- yolculuk: puan değil, nasıl öğrendiğin --- */
       const tagT = (n, txt, grow) => ({ n, txt, grow });

@@ -23,6 +23,7 @@
         return;
       }
       S.load();
+      if (T.Home) T.Home.show(); // anasayfa açılışta; laboratuvar arkada yüklenir
       try {
         await T.Lab.init(U.$('#lab-canvas'), progress);
       } catch (err) {
@@ -38,13 +39,9 @@
       U.$('#loader').classList.add('done');
       setTimeout(() => U.$('#loader').remove(), 800);
       this.go(Math.min(d.stage || 1, d.maxStage || 1), true);
-      // #ogretici bağlantısıyla açılırsa öğretici doğrudan başlar
-      const wantTut = () => /^#(ogretici|öğretici)$/i.test(decodeURIComponent(location.hash));
-      window.addEventListener('hashchange', () => { if (wantTut() && !T.Tutorial.active) T.Tutorial.start(); });
       // Açılış doğrudan masa görünümünde (tepkime seçiliyse yakın görünümde)
       if (this.current === 1 && S.data.reaction && T.Lab.viewName === 'bench') T.Lab.setView('close');
-      if (wantTut()) setTimeout(() => T.Tutorial.start(), 600);
-      else if (!d.reaction && !this._welcomed) { this._welcomed = true; setTimeout(() => this.help(true), 350); }
+      // karşılama kartı artık anasayfanın içinde (aşama balonları); ⚙ → Yardım ile tam kart açılır
     },
     bindTop() {
       // açık / koyu tema
@@ -106,17 +103,21 @@
       setBtn.addEventListener('click', (e) => { e.stopPropagation(); openMenu(menu.classList.contains('hidden')); });
       menu.addEventListener('click', (e) => {
         const it = e.target.closest('.sm-item');
-        if (it && (it.id === 'btn-help' || it.id === 'btn-restart')) openMenu(false);
+        if (it && (it.id === 'btn-help' || it.id === 'btn-restart' || it.id === 'btn-guide-sm' || it.id === 'btn-home')) openMenu(false);
       });
       document.addEventListener('pointerdown', (e) => { if (!menu.classList.contains('hidden') && !e.target.closest('.settings-wrap')) openMenu(false); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { openMenu(false); setBtn.focus(); } });
       U.$('#btn-help').addEventListener('click', () => this.help());
+      // 🏠 anasayfaya dönüş: ⚙ menüsü ve marka
+      U.$('#btn-home').addEventListener('click', () => T.Home.show());
+      U.$('#topbar .brand').addEventListener('click', () => T.Home.show());
       U.$('#btn-tutorial').addEventListener('click', (e) => {
         e.preventDefault();
-        if (T.Tutorial.active) T.Tutorial.confirmStop(); else T.Tutorial.start();
+        T.Guide.toggleMenu();
       });
+      // dikey telefonda 🎓 üst barda yok: ⚙ menüsündeki “Rehber” aynı menüyü açar
+      U.$('#btn-guide-sm').addEventListener('click', () => setTimeout(() => T.Guide.toggleMenu(true), 0));
       U.$('#btn-restart').addEventListener('click', () => {
-        if (T.Tutorial.active) { U.toast('Öğretici açıkken ilerleme sıfırlanamaz. Önce öğreticiden çık.'); return; }
         const close = U.modal(U.h('div', null,
           U.h('h2', { text: 'Baştan başla?' }),
           U.h('p', { text: 'Tüm aşamalardaki ilerlemen silinir ve tepkime seçiminden yeniden başlarsın.' }),
@@ -179,13 +180,11 @@
             </div>
           </div>
           <div class="wl-cta">
-            <button class="btn primary wl-go" id="help-tut"><span>🎓</span><span><b>${first ? 'İlk kez mi? Öğreticiyle başla' : 'Öğreticiyi aç'}</b><small>Örnek bir tepkimeyle 7 aşamayı birlikte gezelim · ilerlemen etkilenmez</small></span></button>
-            <button class="btn ghost" id="help-ok">${first ? 'Kendim keşfedeyim →' : 'Tamam'}</button>
+            <button class="btn primary wl-go" id="help-ok"><span>${first ? '🧪' : '✓'}</span><span><b>${first ? 'Başla' : 'Tamam'}</b><small>Her aşamada kısa bir rehber açılır · 🎓 ile yeniden açabilirsin</small></span></button>
           </div>
         </div>`;
       const close = U.modal(html, { cls: 'welcome' });
       U.$('#help-ok').onclick = close;
-      U.$('#help-tut').onclick = () => { close(); if (!T.Tutorial.active) T.Tutorial.start(); };
     },
     renderStepper() {
       const nav = U.$('#stepper');
@@ -238,6 +237,7 @@
         this.stages[n].enter(body);
       }
       this.renderStepper();
+      if (T.Guide) T.Guide.onStage(n);
     },
     /** Başlığın sağındaki tepkime etiketi: ekranda o an çalışılan tepkime.
         6. aşama (görevler başka tepkimelerle) ve 7. aşama (arkadaşının modeli) kendi tepkimesini yazar. */

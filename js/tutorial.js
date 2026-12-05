@@ -1,450 +1,391 @@
-/* ÖĞRETİCİ — örnek bir tepkimeyle (gümüş nitrat + sodyum klorür) 7 aşamanın tamamını adım adım gösterir.
-   Öğrencinin kendi ilerlemesi yedeklenir ve öğretici boyunca kaydedilmez (sandbox);
-   öğretici bitince ya da çıkılınca kaldığı yere geri döner.
-   Her adımda öğrenci işlemi kendisi yapar ya da “Benim yerime yap” ile işlemi izler. */
+/* AŞAMA REHBERİ — her aşamanın kendi kısa rehberi (3–6 adım).
+   Öğrenci bir aşamaya ilk kez girince tanıtım kartı açılır (Başla / Kendim keşfederim);
+   rehber öğrencinin KENDİ tepkimesinde, gerçek ekranda çalışır ve cevap vermez.
+   İş adımları tek satırlık hap, anlatım adımları kart olarak görünür; iş yapılınca hap kendiliğinden ilerler.
+   Üst bardaki 🎓 menüsü: bu aşamayı yeniden anlat · tüm aşamaların özeti · kendiliğinden açılsın mı. */
 (function (T) {
   'use strict';
   const U = T.U, h = U.h, S = T.State;
 
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  async function until(fn, timeout) {
-    const t0 = performance.now();
-    while (!safe(fn)) { if (performance.now() - t0 > (timeout || 20000)) return false; await wait(120); }
-    return true;
-  }
-  function safe(fn) { try { return !!fn(); } catch (e) { return false; } }
   const $ = (sel, root) => (root || document).querySelector(sel);
-  const byText = (sel, re, root) => Array.from((root || document).querySelectorAll(sel)).find((e) => re.test(e.textContent));
-  const R = () => T.REACTIONS[T.TUTORIAL.reaction];
-  const sameMS = (a, b) => {
-    const ka = Object.keys(a).filter((k) => a[k] > 0), kb = Object.keys(b).filter((k) => b[k] > 0);
-    return ka.length === kb.length && ka.every((k) => a[k] === b[k]);
-  };
-  const setMS = (target, src) => { Object.keys(target).forEach((k) => delete target[k]); Object.assign(target, src); };
+  const byText = (sel, re, root) => Array.from((root || document).querySelectorAll(sel)).find((e) => re.test(e.textContent) && e.offsetParent);
+  function safe(fn) { try { return fn(); } catch (e) { return null; } }
   const cur = () => T.App.current;
-  const S1 = () => T.Stage1, S2 = () => T.Stage2, S3 = () => T.Stage3, S4 = () => T.Stage4, S5 = () => T.Stage5, S6 = () => T.Stage6, S7 = () => T.Stage7;
-  const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
-
-  const OBS_EXAMPLE = 'İki berrak çözelti karışınca beyaz bir katı oluştu ve kabın dibine çöktü. Termometre 22 °C gösterdi.';
-  const JUST_EXAMPLE = 'Modelinde sodyum klorür ve sodyum nitrat katı kristal olarak gösterilmişti. Bu tuzlar suda çözündüğü için ayrı iyonlar olarak gösterilmeli. Gümüş klorür ise suda çözünmeyen katı bir çökelti olduğu için kristal kalır. Atom türleri ve sayıları korunur; atomlar yok olmaz, yeniden düzenlenir.';
+  const S2 = () => T.Stage2, S3 = () => T.Stage3, S4 = () => T.Stage4, S5 = () => T.Stage5, S6 = () => T.Stage6, S7 = () => T.Stage7;
+  const d = () => S.data;
+  /** ekranda görünür mü */
+  const vis = (el) => {
+    if (!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== 'hidden';
+  };
+  /** sırayla dene, görünen ilk öğeyi döndür; hiçbiri görünmüyorsa (telefonda kapalı sekme) o sekmenin düğmesi */
+  const first = (...fns) => () => {
+    let tab = null;
+    for (const f of fns) {
+      const el = safe(f);
+      if (vis(el)) return el;
+      if (!tab && el && T.Mobile && T.Mobile.tabFor) { const b = T.Mobile.tabFor(el); if (vis(b)) tab = b; }
+    }
+    return tab;
+  };
+  const hasAny = (m) => !!m && Object.keys(m).some((k) => m[k] > 0);
 
   /* ---------------------------------------------------------------
-     ADIMLAR
-     stage: adımın aşaması · target(): vurgulanacak öğe · check(): adım tamam mı?
-     auto(): “Benim yerime yap” · autoNext: tamamlanınca kendiliğinden ilerle
+     REHBERLER
+     short: tanıtım kartındaki liste · key: anahtar cümle (hap / kartın ilk satırı) · text: ayrıntı (ⓘ)
+     target(): vurgulanan öğe · check(): iş yapıldı mı
+     skip: ileri giderken iş zaten yapılmışsa atla · manual: yazma adımı (kendiliğinden ilerlemez)
+     pill: işi denetlenmese de hap olarak başlasın
      --------------------------------------------------------------- */
-  const STEPS = [
-    /* ===== AŞAMA 1 — GÖZLEM ===== */
-    { stage: 1, center: true, title: '🎓 Öğreticiye hoş geldin!',
-      text: `Bu sitede bir kimyasal tepkimeyi <b>üç düzeyde</b> inceleyeceksin: gözle görülen (makroskobik), tanecikler ve semboller (formül, denklem).
-        <br><br>Bu öğretici, örnek bir tepkimeyle <b>7 aşamanın hepsini</b> birlikte yapmanı sağlar:
-        <div class="tut-pair"><span>🧪 Gümüş nitrat çözeltisi</span><b>+</b><span>🧂 Sodyum klorür çözeltisi</span></div>
-        Bu tepkime listede yoktur; yalnızca öğrenmek içindir. <b>Kendi ilerlemen etkilenmez.</b> Öğretici bitince kaldığın yere dönersin.
-        <br><br>Her adımda işlemi kendin yap. Takılırsan <b>🪄 Benim yerime yap</b> düğmesine bas ve izle.` },
-    { stage: 1, title: '7 aşamalı yol haritası', target: () => $('#stepper'),
-      text: 'Üstteki çubukta 7 aşama var. Her aşamayı tamamlayınca bir sonraki açılır. Bulunduğun aşama mavi, tamamladıkların yeşil ✓ ile görünür.' },
-    { stage: 1, title: 'Aşama 1 · Tepkime seçimi', target: () => $('#reaction-panel'),
-      text: 'Gerçek etkinlikte işe bu karttan bir tepkime seçerek başlarsın. Başta yalnızca maddelerin <b>adlarını</b> görürsün; formüller 5. aşamada açılır. Seçim yapınca kart yukarı toplanır ve <b>seçilen maddeler</b> görünür; başka bir tepkime için <b>Değiştir</b>’e basarsın.<br><br>Öğreticide örnek tepkime <b>hazır seçildi</b>: sabit kapta gümüş nitrat, küçük beherde sodyum klorür çözeltisi.<br><span class="muted">Kamerayı döndürmek için boş alanda sürükle; yakınlaştırmak için tekerleği ya da iki parmağını kullan.</span>' },
-    { stage: 1, title: 'Çözeltileri karıştır', target: () => $('#btn-pour'),
-      text: 'Sağdaki küçük beheri fareyle tutup büyük kabın üzerine <b>sürükle</b> ya da <b>⤵ Otomatik dök ve karıştır</b> düğmesine bas.',
-      check: () => ['pouring', 'reacting', 'done'].includes(T.Lab.state),
-      auto: async () => { if (!T.Lab.safetyWorn()) T.Lab.wearSafety(); T.Lab.pour(); } },
-    { stage: 1, title: 'Dikkatle izle 👀', target: () => null, at: 'left',
-      text: 'Kabın içine ve termometreye bak. İki berrak çözelti karışınca ne oluyor? Sıvının görünüşü değişiyor mu, kabın dibinde bir şey birikiyor mu?<br><span class="muted">Üstteki ince bar gözlem süresini gösterir; süre dolunca “İleri” açılır.</span>',
-      check: () => T.Lab.state === 'done' || !!S.data.done[1] },
-    { stage: 1, title: 'Gözlemini yaz', target: () => $('#obs-text'),
-      text: `Gördüğünü <b>kendi cümlelerinle</b> deftere yaz (en az 4 kelime). Formül ya da tanecik adı kullanmana gerek yok; yalnızca gözünle gördüğünü anlat.
-        <div class="tut-example">Örnek: “${OBS_EXAMPLE}”</div>`,
-      check: () => U.wordCount($('#obs-text').value) >= 4 || !!S.data.done[1],
-      auto: async () => { const ta = $('#obs-text'); ta.value = OBS_EXAMPLE; fire(ta, 'input'); } },
-    { stage: 1, title: 'Gözlemini kontrol ettir', target: () => $('#btn-check-obs'),
-      text: '<b>Gözlemi kontrol et</b> düğmesine bas. Sistem gözleminde doğru <b>kanıtı</b> (gaz, çökelti, ısınma…) arar. Eksik ya da yanlışsa cevabı söylemez, sana ipucu verir; gözlemini düzeltip yeniden denersin.',
-      check: () => !!S.data.done[1],
-      auto: async () => { const ta = $('#obs-text'); if (U.wordCount(ta.value) < 4) { ta.value = OBS_EXAMPLE; fire(ta, 'input'); } $('#btn-check-obs').click(); } },
-    { stage: 1, title: 'Tanecik düzeyine geç', target: () => $('#btn-check-obs'),
-      text: 'Gözlemin onaylandı! Yeşil <b>Tanecik düzeyine geç →</b> düğmesine bas.',
-      check: () => cur() === 2, autoNext: true,
-      auto: async () => { T.App.go(2); } },
+  const GUIDES = {
+    1: { name: 'Gözlem', lead: 'Bir tepkimeyi <b>yap</b>, gördüğünü <b>kendi cümlenle</b> yaz.', steps: [
+      { short: 'Tepkime seç', skip: true,
+        key: 'Karttan <b>bir tepkime seç</b>.',
+        text: 'Önce yalnızca maddelerin <b>adları</b> görünür; formüller 5. aşamada açılır. Başka tepkime için <b>Değiştir</b>’e basarsın.<br><span class="muted">Sürükle: kamerayı döndür · tekerlek ya da iki parmak: yakınlaştır</span>',
+        target: first(() => $('#reaction-panel'), () => $('#m-rail [data-p=mat]')),
+        check: () => !!d().reaction },
+      { short: 'Gözlük ve eldiveni tak', skip: true,
+        key: 'Önce <b>gözlük ve eldiveni tak</b>.',
+        text: 'Gerçek laboratuvarda olduğu gibi deneyden önce koruyucu ekipman.',
+        target: first(() => $('#safety-card')),
+        check: () => T.Lab.safetyWorn() || ['pouring', 'reacting', 'done'].includes(T.Lab.state) || !!d().done[1] },
+      { short: 'Dök ve karıştır', skip: true,
+        key: '<b>⤵ Dök ve karıştır</b>’a bas.',
+        text: 'İstersen küçük beheri tutup büyük kabın üzerine <b>sürükleyebilirsin</b>.',
+        target: first(() => $('#btn-pour')),
+        check: () => ['pouring', 'reacting', 'done'].includes(T.Lab.state) || !!d().done[1] },
+      { short: 'Dikkatle izle', skip: true, at: 'left',
+        key: '<b>Kaba ve termometreye</b> bak 👀',
+        text: 'Sıvının görünüşü değişiyor mu, dipte bir şey birikiyor mu, sıcaklık değişiyor mu?<br><span class="muted">Üstteki ince bar gözlem süresini gösterir.</span>',
+        target: () => null,
+        check: () => T.Lab.state === 'done' || !!d().done[1] },
+      { short: 'Gözlemini yaz ve kontrol ettir',
+        key: 'Gördüğünü <b>deftere yaz</b>, sonra <b>Kontrol et</b>.',
+        text: 'En az 4 kelime, <b>kendi cümlelerinle</b>. Formül ya da tanecik adı gerekmez. Sistem gözleminde <b>kanıt</b> (gaz, çökelti, ısınma…) arar; eksikse cevabı söylemez, ipucu verir.',
+        target: first(() => $('#obs-text'), () => $('#m-rail [data-p=nb]')),
+        check: () => !!d().done[1] }
+    ] },
+    2: { name: 'Modelle', lead: 'Tepkimenin <b>öncesini ve sonrasını</b> taneciklerle kuracaksın.', steps: [
+      { short: 'Havuzdan tanecik ekle', skip: true,
+        key: 'Havuzdan <b>öncesindeki taneciklere</b> dokun.',
+        text: 'Kaplarda hangi maddeler vardı? Suda çözünen maddeler <b>iyonlarına ayrılır</b>. Yanlış eklediğin taneciğe 3B bölümde dokunarak geri al. Takılırsan <b>💡 İpucu al</b>.',
+        target: first(() => S2().builder.gridEl),
+        check: () => hasAny(d().model && d().model.before) },
+      { short: 'Sonrasını kur', skip: true,
+        key: '<b>Sonrasına</b> geç ve sonrasını kur.',
+        text: 'Deneyde ne gözlemlemiştin? Oluşan yeni maddeleri ve <b>değişmeden kalan</b> tanecikleri ekle.',
+        target: first(() => (S2().builder.target === 'after' ? S2().builder.gridEl : S2().builder.switchEl),
+          () => (S2().builder.target === 'after' ? S2().builder.gridEl : byText('.m-tabs button', /Sonra/))),
+        check: () => hasAny(d().model && d().model.after) },
+      { short: 'Atom sayacını oku',
+        key: 'Her atom için <b>önce = sonra</b> olmalı.',
+        text: 'Eşitse satırda ✓; hepsi eşitse “⚖️ Atomlar korunuyor”. <b>▶ Canlandır</b> ile atomların yeniden düzenlenmesini izleyebilirsin.',
+        target: first(() => S2().builder.counterEl) },
+      { short: 'Modeli kaydet', pill: true,
+        key: '<b>Modeli kaydet</b>, atom takibine geç.',
+        text: 'Model yanlışsa sonraki aşamalarda düzeltme fırsatın olacak.',
+        target: first(() => S2().nextBtn, () => byText('.m-tabs button', /Kontrol/)) }
+    ] },
+    3: { name: 'Atom Takibi', lead: 'Bir atomun tepkime boyunca <b>nereye gittiğini</b> izleyeceksin.', steps: [
+      { short: 'Görev kartını oku',
+        key: 'Görev kartı <b>hangi atomu</b> izleyeceğini söyler.',
+        text: 'Çalışacağın kart vurgulanır. Telefonda görev alttaki şeritte.',
+        target: first(() => S3().side) },
+      { short: 'Önce kartında atomu seç', skip: true,
+        key: '<b>Önce</b> kartında o atoma dokun.',
+        text: 'Atom sarı halkayla işaretlenir. Renk anahtarı görev kartının altında.',
+        target: first(() => S3().pBefore),
+        check: () => S3().ti > 0 || S3().step >= 2 || !!d().done[3] },
+      { short: 'Oynat ve izle', skip: true,
+        key: '<b>▶ Oynat</b> ve sarı halkalı atomu izle.',
+        text: 'Kaydırıcıyla ileri geri sarabilirsin.',
+        target: first(() => S3().playBtn, () => S3().pBefore),
+        check: () => S3().ti > 0 || S3().step >= 3 || !!d().done[3] },
+      { short: 'Sonra kartında atomu bul', skip: true,
+        key: '<b>Sonra</b> kartında atomu bul.',
+        text: 'Her görevde aynı üç adım: seç → oynat → bul. Görevler bitince <b>Modelimi test et</b>.',
+        target: first(() => S3().pAfter),
+        check: () => S3().ti > 0 || S3().step >= 4 || !!d().done[3] }
+    ] },
+    4: { name: 'Test Et', lead: 'Modelini <b>çalıştırıp</b> dört ölçütle sınayacaksın.', steps: [
+      { short: 'Dört ölçüt',
+        key: 'Modelin <b>dört ölçütle</b> sınanır.',
+        text: 'Sistem doğru cevabı söylemez; hatanın hangi atomda ya da tanecikte olduğunu görünür kılar.',
+        target: first(() => S4().critEl) },
+      { short: 'Modeli çalıştır', skip: true,
+        key: '<b>▶ Modeli çalıştır</b>’a bas ve izle.',
+        text: 'Yok olan ya da yoktan ortaya çıkan atom <b>kırmızı halkayla</b> işaretlenir.',
+        target: first(() => S4().runBtn),
+        check: () => !!d().done[4] || /\b(ok|bad|warn|fail|err)\b/.test(S4().statEl.className) },
+      { short: 'Sonucu oku',
+        key: '<b>✗ olan ölçüt</b> hatanın yerini gösterir.',
+        text: 'Hepsi ✓ ise modelin doğru: üç gösterime geç. ✗ varsa altındaki kısa nedeni oku, <b>✎ Modeli düzenle</b> ile düzeltip yeniden test et.',
+        target: first(() => S4().critEl) }
+    ] },
+    5: { name: 'Üç Gösterim', lead: 'Aynı tepkimenin <b>üç gösterimini</b> birbirine bağlayacaksın.', steps: [
+      { short: 'Üç gösterim',
+        key: 'Aynı tepkime <b>üç şekilde</b> gösterilir.',
+        text: '👁 <b>Makroskobik</b>: kapta gözle görülen · ⚛ <b>Tanecik</b>: atomlar, iyonlar · ✎ <b>Sembolik</b>: denklem. Formüller ilk kez burada açılır.',
+        target: first(() => $('.grid-three')) },
+      { short: 'Önce / Sonra', pill: true,
+        key: '<b>Önce / Sonra</b> ile kabı karşılaştır.',
+        text: 'Kabın karıştırmadan önceki ve sonraki hâli arasında geçiş yapar.',
+        target: first(() => S5().macroBtns) },
+      { short: 'Terimlere dokun', skip: true,
+        key: 'Denklemdeki <b>her terime</b> dokun.',
+        text: 'Dokunduğun terimin karşılığı kapta ve tanecik modelinde aynı anda halkayla işaretlenir.',
+        target: first(() => S5().eqEl),
+        check: () => !!d().done[5] || (S5().termEls && Object.keys(S5().termEls).every((k) => S5().seen.has(k))) },
+      { short: 'Soruyu cevapla', skip: true,
+        key: 'Sembolik kartın altındaki <b>soruyu cevapla</b>.',
+        text: 'Üç gösterimi birleştir. Yanılırsan ipucu kapta nereye bakacağını söyler.',
+        target: first(() => S5().quizEl, () => S5().eqEl),
+        check: () => !!d().done[5] }
+    ] },
+    6: { name: 'Temsil Değiştir', lead: 'İki gösterim verilir, <b>eksik olan üçüncüsünü</b> sen üretirsin.', steps: [
+      { short: 'Üç görev',
+        key: '<b>Üç görev</b> var; her biri farklı bir tepkimeyle.',
+        text: 'Soldaki kutular sırayı gösterir: verilen iki gösterim üstte, üreteceğin <b>?</b> en altta.',
+        target: first(() => S6().tabsEl, () => S6().area) },
+      { short: 'Verilenleri incele', skip: true,
+        key: 'Verilen <b>iki gösterimi incele</b>.',
+        text: '<b>Göreve başla</b>, kutuları sırayla aç; <b>İnceledim</b> deyince <b>?</b> kutusu açılır.',
+        target: first(() => S6().area),
+        check: () => S6().step >= 2 || !!d().done[6] },
+      { short: 'Eksik gösterimi üret', skip: true,
+        key: '<b>?</b> kutusunda eksik gösterimi üret ve <b>kontrol et</b>.',
+        text: 'Model, gözlem cümlesi ya da denklem: verilen iki gösterimle tutarlı olmalı.',
+        target: first(() => S6().area),
+        check: () => { const k = ['micro', 'macro', 'sym'][S6().idx]; return !!d().done[6] || !!(d().tasks6 && d().tasks6[k] && d().tasks6[k].ok); } },
+      { short: 'Sıradaki görev', pill: true,
+        key: '<b>Sıradaki göreve geç</b>; aynı düzen.',
+        text: 'Üç görev bitince son aşamaya geçersin.',
+        target: first(() => byText('#ws-body button', /Sıradaki göreve geç|Son aşama/), () => S6().tabsEl) }
+    ] },
+    7: { name: 'Bozuk Model', lead: 'Arkadaşının <b>hatalı modelini</b> bulup onaracak ve açıklayacaksın.', steps: [
+      { short: 'Hatalı model',
+        key: 'Arkadaşının modeli <b>hatalı</b>; hatayı sen bulacaksın.',
+        text: 'Hataların ne olduğu söylenmez: önce şüphelen, sonra çalıştırıp dört ölçütle sına, onar ve açıkla.',
+        target: first(() => S7().trioEl, () => $('#ws-task')) },
+      { short: 'Şüphelen', skip: true,
+        key: 'Yanlış sandığın <b>taneciğe dokun</b>.',
+        text: 'Sarı <b>?</b> ile işaretlenir. Emin değilsen boş bırakabilirsin.',
+        target: first(() => S7().trioEl),
+        check: () => { const s = d().s7 || {}; return (s.sus && s.sus.length > 0) || !!s.checked || !!s.fixed; } },
+      { short: 'Çalıştır', skip: true,
+        key: '<b>▶ Çalıştır ve kontrol et</b>.',
+        text: 'Hangi ölçütler ✕ oldu, şüphelerin doğru çıktı mı?',
+        target: first(() => S7().runBtn),
+        check: () => { const s = d().s7 || {}; return !!s.checked || !!s.fixed; } },
+      { short: 'Onar', skip: true,
+        key: '<b>Onar</b>, sonra <b>▶ Yeniden çalıştır</b>.',
+        text: '<b>Onarmaya geç</b>; yanlış taneciğe dokunup çıkar, alttaki şeritten doğrusunu ekle.',
+        target: first(() => byText('#ws-body button', /Onarmaya geç/), () => S7().leftEl),
+        check: () => !!(d().s7 && d().s7.fixed) },
+      { short: 'Açıkla ve gönder', skip: true,
+        key: 'Düzeltmeni <b>açıkla ve gönder</b>.',
+        text: 'Atom <b>türlerinin</b> ve <b>sayılarının</b> korunması açısından neden gerekli olduğunu yaz.',
+        target: first(() => $('.justify-box'), () => byText('#ws-body button', /Açıklamaya geç/), () => $('.s7-panel')),
+        check: () => !!(d().s7 && d().s7.justified) }
+    ] }
+  };
 
-    /* ===== AŞAMA 2 — MODELLE ===== */
-    { stage: 2, title: 'Aşama 2 · Modelini kur', target: () => $('.grid-build'),
-      text: 'Bu aşamada tepkimenin <b>tanecik modelini</b> sen kuruyorsun:<br>• <b>Solda</b> tanecik havuzu,<br>• <b>Ortada</b> iki bölüm: <span class="sn r-before">1</span>tepkime öncesi → <span class="sn r-after">2</span>tepkime sonrası,<br>• <b>Sağda</b> atom sayacı ve korunma kuralları.' },
-    { stage: 2, title: 'Hangi bölüme ekleyeceksin?', target: () => S2().builder && S2().builder.switchEl,
-      text: '<b><span class="sn r-before">1</span>Öncesine</b> seçiliyken tıkladığın kartlar “Tepkime öncesi” bölümüne eklenir. <b><span class="sn r-after">2</span>Sonrasına</b> seçiliyse “Tepkime sonrası” bölümüne.' },
-    { stage: 2, title: 'Tepkime öncesini kur', target: () => S2().builder && S2().builder.gridEl,
-      text: `Kaplarda gümüş nitrat ve sodyum klorür <b>çözeltileri</b> vardı. Suda çözünen tuzlar suda <b>iyonlarına ayrılır</b>.
-        <br><br>Havuzda şu kartlara <b>birer kez</b> tıkla: <b>Ag⁺</b>, <b>NO₃⁻</b>, <b>Na⁺</b>, <b>Cl⁻</b>.
-        <br><span class="muted">Yanlış eklediğin taneciği 3B bölümde üzerine tıklayarak geri alabilirsin.</span>`,
-      check: () => sameMS(S.data.model.before, R().before),
-      auto: async () => { const b = S2().builder; b.setTarget('before'); setMS(b.model.before, R().before); b.refresh(); b.o.onChange(b.model); } },
-    { stage: 2, title: 'Takılırsan: ipucu al', target: () => S2().builder && S2().builder.hintEl,
-      text: 'Ne koyacağından emin değilsen <b>💡 İpucu al</b> düğmesine bas. Her basış bir sonraki ipucunu açar (en fazla 3). Açtığın ipuçlarına yandaki <b>noktalardan</b> yeniden bakabilirsin. Önce kendin düşünmeyi dene!' },
-    { stage: 2, title: 'Şimdi tepkime sonrası', target: () => S2().builder && S2().builder.switchEl,
-      text: '<b><span class="sn r-after">2</span>Sonrasına</b> düğmesine bas.',
-      check: () => S2().builder && S2().builder.target === 'after',
-      auto: async () => { S2().builder.setTarget('after'); } },
-    { stage: 2, title: 'Tepkime sonrasını kur', target: () => S2().builder && S2().builder.gridEl,
-      text: `Deneyde <b>beyaz bir katı</b> oluştu. Gümüş iyonu (Ag⁺) ile klorür iyonu (Cl⁻) birleşip <b>AgCl(k)</b> kristalini oluşturur. Sodyum (Na⁺) ve nitrat (NO₃⁻) iyonları çözeltide <b>değişmeden</b> kalır.
-        <br><br>Havuzdan <b>AgCl(k)</b>, <b>Na⁺</b> ve <b>NO₃⁻</b> kartlarına tıkla.`,
-      check: () => sameMS(S.data.model.after, R().after),
-      auto: async () => { const b = S2().builder; b.setTarget('after'); setMS(b.model.after, R().after); b.refresh(); b.o.onChange(b.model); } },
-    { stage: 2, title: 'Atom sayacını oku', target: () => S2().builder && S2().builder.counterEl,
-      text: 'Atom sayacı her atomu <b>önce → sonra</b> diye sayar. İki sayı eşitse satırda ✓ görünür. Hepsi eşitse en üstte <b>⚖️ Atomlar korunuyor</b> yazar; eşit olmayan atom varsa uyarı onu gösterir.' },
-    { stage: 2, title: 'Modelini canlandır', target: () => S2().builder && S2().builder.playBtn,
-      text: '<b><span class="sn r-before">1</span>Tepkime öncesi</b> kartındaki <b>▶ Canlandır</b> düğmesine bas ve atomların <b>yeniden düzenlenmesini</b> izle. Oynarken kartın başlığı <b>Tanecikler etkileşirken</b> olur. Bitince kart son durumda kalır; <b>↺ Başa dön</b> ile başa dönebilir, kaydırıcıyla ileri geri sarabilirsin.',
-      check: () => S2().builder && (!!S2().builder.rearr || S2().builder.played),
-      auto: async () => { S2().builder.playMid(); } },
-    { stage: 2, title: 'Bölümleri büyüt ya da gizle', target: () => S2().builder && S2().builder.regEl.before.querySelector('.pctl'),
-      text: 'Bir bölümün köşesindeki <b>⤢</b> düğmesi o bölümü büyütür, <b>−</b> düğmesi gizler. Gizlenen bölüm ince bir şeride dönüşür; şeride tıklayınca geri gelir.' },
-    { stage: 2, title: 'Modeli kaydet', target: () => S2().nextBtn,
-      text: '<b>Modeli kaydet, atom takibine geç →</b> düğmesine bas.',
-      check: () => cur() === 3, autoNext: true,
-      auto: async () => { S2().nextBtn.click(); } },
+  /* ---------- tercih: hangi aşamaların rehberi görüldü, kendiliğinden açılsın mı ---------- */
+  const KEY = 'tuy-rehber-v1';
+  const pref = (() => { try { return Object.assign({ seen: {}, auto: true }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { seen: {}, auto: true }; } })();
+  const savePref = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) { /* yok */ } };
+  const modalOpen = () => { const m = $('#modal'); return document.documentElement.classList.contains('home-on') || (!!m && !m.classList.contains('hidden')); };
 
-    /* ===== AŞAMA 3 — ATOM TAKİBİ ===== */
-    { stage: 3, title: 'Aşama 3 · Atomun izini sür', target: () => $('.track-main'),
-      text: 'Burada tek bir atomu seçip tepkime boyunca nereye gittiğini izleyeceksin. Solda <b>görev kartı</b> o anki adımı ve hangi kartta yapılacağını gösterir, sağda <b>1 Önce → 2 Sonra</b> kartları var. Canlandırma Önce kartında oynar. Çalışacağın kart vurgulanır.' },
-    { stage: 3, title: 'Gümüş atomunu seç', target: () => S3().pBefore,
-      text: '<b>Önce</b> panelinde gümüş (Ag) atomu içeren taneciğe, yani <b>Ag⁺</b> iyonuna dokun. Atom sarı halkayla işaretlenir. <span class="muted">Renk anahtarı görev kartının altında.</span>',
-      check: () => S3().ti > 0 || S3().step >= 2,
-      auto: async () => { const st = S3(), el = st.tasks[st.ti].el; const g = st.bGroups.find((x) => T.SPECIES[x.userData.sid].atoms.some((a) => a.el === el)); st.pickBefore({ group: g }); } },
-    { stage: 3, title: 'Atomu izle', target: () => S3().playBtn,
-      text: 'Önce kartında beliren <b>▶ Oynat</b> düğmesine bas ve sarı halkalı atomu gözünle takip et. Kaydırıcıyla ileri geri sarabilirsin. Bitince kart son durumda kalır; <b>↺ Başa dön</b> ile başa dönebilirsin.',
-      check: () => S3().ti > 0 || S3().step >= 3,
-      auto: async () => { S3().play(); await until(() => S3().step >= 3, 15000); } },
-    { stage: 3, title: 'Atom şimdi nerede?', target: () => S3().pAfter,
-      text: '<b><span class="sn r-after">2</span>Sonra</b> kartında gümüş atomunun bulunduğu taneciğe dokun. İpucu: beyaz katının içinde.',
-      check: () => S3().ti > 0 || S3().step >= 4,
-      auto: async () => { const st = S3(); const i = st.mapInfo.afterIndex; const g = st.aGroups.find((x) => x.userData.index === i) || st.aGroups[i]; st.pickAfter({ group: g }); } },
-    { stage: 3, title: 'İkinci görev: sodyum iyonu', target: () => S3().side,
-      text: 'Doğru! Gümüş atomu yok olmadı, <b>AgCl(k)</b> kristaline geçti. Üstteki yeşil şeritte (telefonda Görev sekmesinde) <b>Sonraki görev →</b> düğmesine bas.',
-      check: () => S3().ti > 0 || !!S.data.done[3],
-      auto: async () => { S3().finishTask(true); } },
-    { stage: 3, title: 'Sodyumu sen izle', target: () => S3().side,
-      text: 'Aynı üç adımı <b>sodyum (Na)</b> için yap: <span class="sn r-before">1</span>Önce kartında <b>Na⁺</b>’ya dokun → <b>▶ Oynat</b> → <span class="sn r-after">2</span>Sonra kartında sodyumu bul.<br><br>Sodyum iyonu tepkimede <b>hiç değişmez</b>; çözeltide serbest kalır.',
-      check: () => !!S.data.done[3],
-      auto: async () => {
-        const st = S3();
-        if (st.step < 2) { const g = st.bGroups.find((x) => x.userData.sid === 'Na+'); st.pickBefore({ group: g }); await wait(500); }
-        if (st.step < 3) { st.play(); await until(() => st.step >= 3, 15000); }
-        if (st.step < 4) { const i = st.mapInfo.afterIndex; const g = st.aGroups.find((x) => x.userData.index === i) || st.aGroups[i]; st.pickAfter({ group: g }); await wait(600); }
-        st.finishTask(true);
-      } },
-    { stage: 3, title: 'Modelini test etmeye geç', target: () => Array.from(document.querySelectorAll('#ws-task button, #ws-body button')).find((e) => /Modelimi test et/.test(e.textContent) && e.offsetParent),
-      text: 'Atomların yok olmadığını, <b>yeniden düzenlendiğini</b> gördün. <b>Modelimi test et →</b> düğmesine bas.',
-      check: () => cur() === 4, autoNext: true,
-      auto: async () => { T.App.go(4); } },
-
-    /* ===== AŞAMA 4 — TEST ET ===== */
-    { stage: 4, title: 'Aşama 4 · Test ölçütleri', target: () => S4().critEl,
-      text: 'Modelin bu <b>dört ölçüte</b> göre test edilir. Sistem doğru cevabı söylemez; hatanın hangi atomda ya da tanecikte olduğunu görünür kılar.' },
-    { stage: 4, title: 'Modeli çalıştır', target: () => S4().runBtn,
-      text: '<b>▶ Modeli çalıştır ve test et</b> düğmesine bas ve canlandırmayı izle. Yok olan ya da yoktan ortaya çıkan bir atom olsaydı <b>kırmızı bir halkayla</b> işaretlenirdi.',
-      check: () => !!S.data.done[4],
-      auto: async () => { S4().run(); await until(() => !!S.data.done[4], 15000); } },
-    { stage: 4, title: 'Sonucu oku', target: () => S4().countEl,
-      text: 'Dört ölçütün hepsi ✓: modelin <b>doğru</b>.<br><br>Model yanlış olsaydı geçmeyen ölçüt kırmızı ✗ olur, altında kısa nedeni yazardı (örneğin “H: önce 2, sonra 1”). <b>✎ Modeli düzenle</b> ile düzeltip yeniden test ederdin.' },
-    { stage: 4, title: 'Üç gösterime geç', target: () => byText('#ws-body button', /Üç gösterime geç/),
-      text: '<b>Üç gösterime geç →</b> düğmesine bas.',
-      check: () => cur() === 5, autoNext: true,
-      auto: async () => { T.App.go(5); } },
-
-    /* ===== AŞAMA 5 — ÜÇ GÖSTERİM ===== */
-    { stage: 5, title: 'Aşama 5 · Tepkimenin üç yüzü', target: () => $('.grid-three'),
-      text: 'Aynı tepkime üç şekilde gösterilir:<br>👁 <b>Makroskobik</b>: kapta gözle görülen,<br>⚛ <b>Tanecik</b>: atomlar, iyonlar, moleküller,<br>✎ <b>Sembolik</b>: kimyasal denklem.<br>Formüller ilk kez burada açılır.' },
-    { stage: 5, title: 'Önce ve sonra', target: () => S5().macroBtns,
-      text: 'Makroskobik kartın köşesindeki <b>Önce / Sonra</b> düğmeleriyle kabın karıştırmadan önceki ve sonraki hâli arasında geçiş yapabilirsin.' },
-    { stage: 5, title: 'Gösterimleri bağla', target: () => S5().eqEl,
-      text: 'Denklemdeki <b>her terime</b> dokun. Dokunduğun terimin karşılığı kapta ve tanecik modelinde aynı anda halkayla işaretlenir.<br><br>Örneğin <b>AgCl(k)</b>’ye dokun: kaptaki beyaz katı ve modeldeki kristal vurgulanır. Dört terimin hepsine dokun.',
-      check: () => S5().termEls && Object.keys(S5().termEls).every((k) => S5().seen.has(k)),
-      auto: async () => { for (const k of Object.keys(S5().termEls)) { S5().termEls[k].click(); await wait(900); } } },
-    { stage: 5, title: 'Soruyu cevapla', target: () => S5().quizEl,
-      text: 'Soru Sembolik kartın altında. Üç gösterimi birleştir: <b>beyaz katıyı hangi tanecik oluşturur?</b> Doğru formüle tıkla. Yanılırsan ipucu kapta hangi bölgeye dokunacağını söyler.',
-      check: () => !!S.data.done[5],
-      auto: async () => { const b = byText('.opt', new RegExp('^' + T.speciesLabel('AgCl(k)').replace(/[()]/g, '\\$&')), S5().quizEl); if (b) b.click(); } },
-    { stage: 5, title: 'Temsil değiştirmeye geç', target: () => byText('#ws-body button', /Temsil değiştirmeye geç/),
-      text: '<b>Temsil değiştirmeye geç →</b> düğmesine bas.',
-      check: () => cur() === 6, autoNext: true,
-      auto: async () => { T.App.go(6); } },
-
-    /* ===== AŞAMA 6 — TEMSİL DEĞİŞTİR ===== */
-    { stage: 6, title: 'Aşama 6 · Eksik gösterimi üret', target: () => S6().tabsEl,
-      text: 'Burada <b>üç görev</b> var. Her görevde iki gösterim verilir, <b>eksik olan üçüncüsünü</b> sen üretirsin. Görevler farklı tepkimelerle gelir.<br><br>Her görev bir <b>görev kartıyla</b> başlar. Soldaki üç karo sırayı gösterir: verilen iki gösterim üstte, üreteceğin <b>?</b> en altta. Verilen iki gösterimi inceleyip <b>İnceledim</b> düğmesine basınca <b>?</b> karosu açılır. Geniş ekranda iki gösterim yan yana gelir; bir karoya dokunursan o gösterim tek başına büyür.<br><span class="muted">Öğreticideki görevler gerçek etkinliktekilerden farklıdır.</span>' },
-    { stage: 6, title: 'Görev 1 · Tanecik modelini kur', target: () => S6().area,
-      text: `Kalsiyum klorür + gümüş nitrat: deneyin sonucu ve denklem verildi. Soldaki <b>?</b> kutusu, bu görevde senin üreteceğin: <b>tanecik modeli</b>. <b>Göreve başla</b>, üstteki iki kutuyu sırayla incele, sonra <b>?</b> kutusuna geç.
-        <br><br>Orada <b>Karıştırmadan önce</b> kartı ve çözeltide kalan <b>Ca²⁺, NO₃⁻</b> iyonları hazır. Denklemde <b>2 AgCl(k)</b> var: alttaki <b>Ekle</b> şeridinden <b>2 × Ag⁺</b> ve <b>2 × Cl⁻</b> ekle, <b>⬚ Kristal yap</b> ile kristale dönüştür, sonra <b>Kontrol et</b>’e bas. Model doğru olunca <b>▶</b> ile canlandırabilirsin.`,
-      check: () => S.data.tasks6.micro && S.data.tasks6.micro.ok,
-      auto: async () => {
-        if (S6().idx !== 0 || S6().step !== 2) { S6().openWork(0); await wait(300); }
-        if (S6().solve1) { await wait(300); S6().solve1(); return; }
-        const b = S6().builder; setMS(b.model.after, S6().r.after); b.refresh(); b.o.onChange(b.model); await wait(500);
-        byText('button', /Modelimi kontrol et/, b.rightSlot).click();
-      } },
-    { stage: 6, title: 'Görev 2 · Gözlemi tahmin et', target: () => (S6().idx === 1 ? S6().area : byText('#ws-body button', /Sıradaki göreve geç/) || S6().tabsEl),
-      text: `<b>Sıradaki göreve geç →</b> düğmesine bas, sonra <b>Göreve başla</b>.<br><br>Kalsiyum nitrat + potasyum karbonat: bu kez <b>tanecik modeli ve denklem</b> verildi. İki kutuyu incele, sonra <b>?</b> kutusunda yaz: kapta ne gözlenir?
-        <br><br>İpucu: Modelde ve denklemde <b>(k)</b> ile gösterilen bir ürün var → kapta <b>katı</b> görürsün. Tahminini <b>kendi cümlenle yaz</b>, katının rengini de belirt ve <b>Tahminimi kontrol et</b>’e bas.`,
-      check: () => S.data.tasks6.macro && S.data.tasks6.macro.ok,
-      auto: async () => {
-        if (S6().idx !== 1 || S6().step !== 2) { S6().openWork(1); await wait(400); }
-        const ta = S6().area.querySelector('.s6-ta');
-        if (ta) { ta.value = T.macroSentence(S6().r); fire(ta, 'input'); await wait(300); byText('button', /Tahminimi kontrol et/, S6().area).click(); }
-      } },
-    { stage: 6, title: 'Görev 3 · Denklemi tamamla', target: () => (S6().idx === 2 ? S6().area : byText('#ws-body button', /Sıradaki göreve geç/) || S6().tabsEl),
-      text: `<b>Sıradaki göreve geç →</b> düğmesine bas, sonra <b>Göreve başla</b>.<br><br>Potasyum karbonat + hidroklorik asit: deney ve model verildi. İki kutuyu incele, sonra <b>?</b> kutusunda her terimin <b>katsayısını</b> ve <b>hâlini</b> seç:
-        <br>• Katsayı = modeldeki tanecik sayısı (ör. 2 HCl),<br>• Kabarcık olarak çıkan gaz <b>(g)</b>, su <b>(s)</b>, suda çözünmüş madde <b>(suda)</b>.
-        <br>Sonra <b>✓ Denklemi kontrol et</b>.`,
-      check: () => S.data.tasks6.sym && S.data.tasks6.sym.ok,
-      auto: async () => {
-        if (S6().idx !== 2 || S6().step !== 2) { S6().openWork(2); await wait(400); }
-        const terms = T.eqTerms(S6().r).filter((t) => !t.cat);
-        const els = S6().area.querySelectorAll('.eq-fill .term');
-        terms.forEach((t, i) => {
-          const c = els[i].querySelector('select.coef'), st = els[i].querySelector('select.state');
-          c.value = String(t.c); fire(c, 'change'); st.value = t.s; fire(st, 'change');
-        });
-        await wait(500);
-        byText('button', /Denklemi kontrol et/, S6().area).click();
-      } },
-    { stage: 6, title: 'Son aşamaya geç', target: () => byText('#ws-body button', /Son aşama/),
-      text: 'Üç görevi de tamamladın! <b>Son aşama: Bozuk modeli onar →</b> düğmesine bas.',
-      check: () => cur() === 7, autoNext: true,
-      auto: async () => { T.App.go(7); } },
-
-    /* ===== AŞAMA 7 — BOZUK MODEL ===== */
-    { stage: 7, title: 'Aşama 7 · Bozuk modeli onar', target: () => $('#ws-task'),
-      text: 'Bir arkadaşının kurduğu <b>hatalı</b> model sana verilir. Hataların ne olduğu söylenmez: önce şüphelen, sonra modeli çalıştırıp dört ölçütle sına, onar ve açıkla.' },
-    { stage: 7, title: 'Önce şüphelen', target: () => S7().trioEl,
-      text: 'Modeli çalıştırmadan önce incele: <b>yanlış olduğunu düşündüğün taneciklere dokun</b>, sarı <b>?</b> ile işaretlenir. Emin değilsen boş bırakabilirsin.',
-      auto: async () => { const st = S7(); ['before:NaCl(k):1', 'after:NaNO3(k):1'].forEach((k) => { if (!S.data.s7.sus.includes(k)) S.data.s7.sus.push(k); }); st.showFix(); } },
-    { stage: 7, title: 'Çalıştır ve kontrol et', target: () => S7().runBtn,
-      text: '<b>▶ Çalıştır ve kontrol et</b> düğmesine bas. Canlandırmayı izle; dört ölçütten hangilerinin ✕ olduğuna ve şüphelerinin doğru çıkıp çıkmadığına bak.',
-      check: () => S.data.s7 && (S.data.s7.checked || S.data.s7.fixed),
-      auto: async () => { S7().run(); await until(() => S.data.s7.checked, 15000); } },
-    { stage: 7, title: 'Onarmaya geç', target: () => byText('#ws-body button', /Onarmaya geç/),
-      text: '<b>Onarmaya geç →</b> düğmesine bas.',
-      check: () => S.data.s7 && (S.data.s7.phase === 'fix' || S.data.s7.fixed), autoNext: true,
-      auto: async () => { S7().toFix(); } },
-    { stage: 7, title: 'Hataları düzelt', target: () => S7().leftEl,
-      text: `“Kimyasal türler doğru kurulur” ölçütü ✕. Arkadaşın <b>NaCl(k)</b> ve <b>NaNO₃(k)</b>’yı katı kristal olarak koymuş. Ama bu tuzlar <b>suda çözünür</b>, iyonlarına ayrılır.
-        <br><br>• Öncesinde: NaCl(k)’ye dokunup çıkar, alttaki şeritten <b>Na⁺</b> ve <b>Cl⁻</b> ekle.<br>• Sonrasında: NaNO₃(k)’yi çıkar, <b>Na⁺</b> ve <b>NO₃⁻</b> ekle.
-        <br><span class="muted">Hangi bölüme ekleyeceğini şeritteki <b>＋ Öncesine / ＋ Sonrasına</b> düğmeleriyle seç.</span>`,
-      check: () => S.data.s7 && (S.data.s7.fixed || T.Eval.checkModel(S.data.s7.model, { before: R().before, after: R().after }).pass),
-      auto: async () => { S7().setModel({ before: R().before, after: R().after }); } },
-    { stage: 7, title: 'Düzelttiğin modeli test et', target: () => S7().runBtn,
-      text: '<b>▶ Yeniden çalıştır</b> düğmesine bas. Dört ölçüt de sağlanırsa model doğrulanır.',
-      check: () => S.data.s7 && S.data.s7.fixed,
-      auto: async () => { S7().run(); await until(() => S.data.s7 && S.data.s7.fixed, 15000); } },
-    { stage: 7, title: 'Açıklamaya geç', target: () => byText('#ws-body button', /Açıklamaya geç/),
-      text: '<b>Açıklamaya geç →</b> düğmesine bas.',
-      check: () => !!$('.justify-box'), autoNext: true,
-      auto: async () => { S7().showJustify(); } },
-    { stage: 7, title: 'Öğretmenin sorusunu yanıtla', target: () => $('.justify-box'),
-      text: `Düzeltmenin, atom <b>türlerinin</b> ve atom <b>sayılarının</b> korunması açısından neden gerekli olduğunu açıkla. Altta hangi fikirleri kullandığın işaretlenir.
-        <div class="tut-example">Örnek: “${JUST_EXAMPLE}”</div>`,
-      check: () => { const ev = T.Eval.evaluateJustification($('.justify-box').value), k = ev.hits.map((i) => i.key); return ev.words >= 15 && k.includes('tür') && k.includes('sayı') && k.length >= 3; },
-      auto: async () => { const ta = $('.justify-box'); ta.value = JUST_EXAMPLE; fire(ta, 'input'); } },
-    { stage: 7, title: 'Yanıtını gönder', target: () => byText('#ws-body button', /Yanıtımı gönder/),
-      text: '<b>Yanıtımı gönder</b> düğmesine bas. Sonra örnek yanıtla karşılaştırabilirsin.',
-      check: () => S.data.s7 && S.data.s7.justified,
-      auto: async () => { byText('#ws-body button', /Yanıtımı gönder/).click(); } },
-    { stage: 7, title: 'Öğrenme özeti', target: () => byText('#ws-body button', /Öğrenme özetini gör/) || $('.summary-wrap'),
-      text: '<b>Öğrenme özetini gör →</b> düğmesine bas. Özet, yaptıklarını ve kazanımlarını gösterir.',
-      check: () => !!$('.summary-wrap'),
-      auto: async () => { S7().showSummary(); } },
-    { stage: 7, center: true, final: true, title: '🎉 Öğreticiyi tamamladın!',
-      text: `Bir tepkimenin üç yüzünü adım adım keşfettin:
-        <ol class="tut-recap"><li>Deneyi yapıp <b>gözlemini</b> yazdın.</li><li>Tanecik <b>modelini</b> kurdun.</li><li><b>Atomların izini</b> sürdün.</li><li>Modelini <b>test ettin</b>.</li><li><b>Üç gösterimi</b> ilişkilendirdin.</li><li>Eksik <b>gösterimleri ürettin</b>.</li><li><b>Bozuk bir modeli</b> onarıp gerekçelendirdin.</li></ol>
-        Şimdi sıra sende: öğreticiden çıkınca kendi tepkimeni seç ve aynı adımları kendin yap. Öğreticiye üst bardaki <b>🎓 Öğretici</b> bağlantısından her zaman dönebilirsin.` }
-  ];
-
-  const STAGE_NAMES = ['', 'Gözlem', 'Modelle', 'Atom Takibi', 'Test Et', 'Üç Gösterim', 'Temsil Değiştir', 'Bozuk Model'];
-
-  const Tutorial = {
+  const Guide = {
     active: false,
-    i: 0,
-    busy: false,
+    stage: 0,
+    i: -1,
+    mini: false,
 
-    start() {
-      if (this.active) return;
-      U.closeModal();
-      T.App.peekLab(false);
-      // öğrencinin ilerlemesini yedekle; öğretici boyunca hiçbir şey kaydedilmez
-      this.backup = JSON.stringify(S.data);
-      S.sandbox = true;
-      S.reset();
-      S.data.reaction = T.TUTORIAL.reaction;
-      this.active = true;
-      document.body.classList.add('tut-on');
-      this.paintLink();
-      T.Stage1.passed = false; T.Stage1.tries = 0;
-      $('#obs-feedback').classList.add('hidden');
-      $('#obs-text').value = '';
-      T.Lab.setReaction(R());
-      T.Lab.setView('close');
-      T.Stage1.panelOpen = false;
-      T.App.renderStepper();
-      T.App.go(1, true);
+    /** App.go her aşama değişiminde çağırır */
+    onStage(n) {
+      if (this.active && this.stage !== n) this.end(false);
+      clearTimeout(this.waitT);
+      if (!pref.auto || pref.seen[n] || !GUIDES[n]) return;
+      const t0 = performance.now();
+      const tryOpen = () => {
+        if (cur() !== n || this.active) return;
+        if (modalOpen() || performance.now() - t0 < 700) { this.waitT = setTimeout(tryOpen, 400); return; }
+        this.intro(n);
+      };
+      this.waitT = setTimeout(tryOpen, 400);
+    },
+
+    /** 🎓 menüsünden: bulunulan aşamanın rehberini baştan aç */
+    open(n) {
+      n = n || cur();
+      if (this.active) this.end(false);
+      this.intro(n);
+    },
+
+    intro(n) {
+      pref.seen[n] = true; savePref();
+      this.stage = n; this.i = -1;
       this.build();
-      this.show(0);
-      this.loop();
+      this.paintBtn();
+      this.render();
     },
 
-    confirmStop() {
-      const last = this.i >= STEPS.length - 1;
-      if (last) { this.stop(); return; }
-      const close = U.modal(h('div', null,
-        h('h2', { text: 'Öğreticiden çıkılsın mı?' }),
-        h('p', { text: 'Öğretici yarıda kalır. Kendi çalışmana kaldığın yerden dönersin; ilerlemen değişmedi. Öğreticiyi istediğin zaman yeniden başlatabilirsin.' }),
-        h('div.modal-actions', null,
-          h('button.btn.ghost', { text: 'Öğreticiye devam', onclick: () => close() }),
-          h('button.btn.primary', { text: 'Çık', onclick: () => { close(); this.stop(); } }))));
+    begin() {
+      this.i = -1;
+      this.next();
     },
 
-    stop() {
-      if (!this.active) return;
-      this.active = false;
-      cancelAnimationFrame(this.raf);
-      clearInterval(this.tickTimer);
-      if (this.card) this.card.remove();
-      if (this.ring) this.ring.remove();
-      this.card = this.ring = null;
-      document.body.classList.remove('tut-on');
-      // öğrencinin ilerlemesini geri yükle
-      S.data = JSON.parse(this.backup);
-      S.sandbox = false;
-      const d = S.data;
-      T.Stage1.passed = !!d.done[1]; T.Stage1.tries = 0;
-      $('#obs-feedback').classList.add('hidden');
-      T.Lab.setReaction(d.reaction ? T.REACTIONS[d.reaction] : null);
-      T.Lab.setView(d.reaction ? 'close' : 'bench');
-      T.Stage1.panelOpen = !d.reaction;
-      const sum = $('#rp-summary'); if (sum) delete sum.dataset.id; // özet yeniden çizilsin
-      T.App.renderStepper();
-      T.App.go(Math.min(d.stage || 1, d.maxStage || 1), true);
-      this.paintLink();
-      if (/^#(ogretici|öğretici)$/i.test(decodeURIComponent(location.hash))) history.replaceState(null, '', location.pathname + location.search);
-      U.toast('Öğreticiden çıktın. Kendi çalışmana kaldığın yerden devam edebilirsin.');
-    },
-
-    paintLink() {
-      const a = $('#btn-tutorial');
-      if (!a) return;
-      a.classList.toggle('on', this.active);
-      a.innerHTML = this.active ? '✕ <span>Öğreticiden çık</span>' : '🎓 <span>Öğretici</span>';
-      a.title = this.active ? 'Öğreticiyi kapat ve kendi çalışmana dön' : 'Siteyi örnek bir tepkimeyle adım adım öğren';
-    },
-
-    build() {
-      this.ring = h('div#tut-ring');
-      this.card = h('div#tut-card', { role: 'dialog', 'aria-live': 'polite', 'aria-label': 'Öğretici' });
-      document.body.appendChild(this.ring);
-      document.body.appendChild(this.card);
+    /** sıradaki adım; ileri giderken zaten yapılmış “skip” adımlarını atla */
+    next() {
+      const g = GUIDES[this.stage];
+      let j = this.i + 1;
+      while (j < g.steps.length && g.steps[j].skip && g.steps[j].check && safe(g.steps[j].check)) j++;
+      if (j >= g.steps.length) { this.end(true); return; }
+      this.show(j);
     },
 
     show(i) {
-      this.i = Math.max(0, Math.min(STEPS.length - 1, i));
-      const st = STEPS[this.i];
-      if (cur() !== st.stage) T.App.go(st.stage, true);
+      this.i = i;
       this.passedShown = null;
-      const c = this.card;
-      c.innerHTML = '';
-      const prog = Math.round(((this.i + 1) / STEPS.length) * 100);
-      this.closeBtn = h('button.tut-x', { title: 'Öğreticiden çık', 'aria-label': 'Öğreticiden çık', text: '✕', onclick: () => this.confirmStop() });
-      c.appendChild(h('div.tut-arrow'));
-      c.appendChild(h('div.tut-top', null,
-        h('span.tut-badge', { text: '🧭 Rehber' }),
-        h('span.tut-kicker', { text: `Aşama ${st.stage}/7 · ${STAGE_NAMES[st.stage]}` }),
-        h('span.tut-count', { text: `${this.i + 1}/${STEPS.length}` }),
-        this.closeBtn));
-      c.appendChild(h('div.tut-prog', null, h('i', { style: { width: prog + '%' } })));
-      c.appendChild(h('h3', { text: st.title }));
-      c.appendChild(h('div.tut-text', { html: st.text }));
-      this.statusEl = h('div.tut-status');
-      c.appendChild(this.statusEl);
-      this.backBtn = h('button.btn.ghost.sm', { text: '← Geri', onclick: () => this.show(this.i - 1) });
-      this.backBtn.disabled = this.i === 0;
-      this.autoBtn = h('button.btn.sm.tut-auto', { text: '🪄 Benim yerime yap', onclick: () => this.runAuto() });
-      this.nextBtn = h('button.btn.primary.sm', { text: st.final ? 'Öğreticiyi bitir ✓' : (this.i === 0 ? 'Başlayalım →' : 'İleri →'), onclick: () => (st.final ? this.stop() : this.show(this.i + 1)) });
-      if (!st.auto) this.autoBtn.style.display = 'none';
-      c.appendChild(h('div.tut-actions', null, this.backBtn, h('span.grow'), this.autoBtn, this.nextBtn));
-      c.classList.toggle('center', !!st.center);
-      this.tick();
-      this.place(true);
+      this.render();
     },
 
-    async runAuto() {
-      const st = STEPS[this.i];
-      if (!st.auto || this.busy) return;
-      this.busy = true;
-      this.autoBtn.disabled = true;
-      this.autoBtn.textContent = '⏳ Yapılıyor…';
-      try { await st.auto(); } catch (e) { console.error(e); }
-      await wait(250);
-      this.busy = false;
-      if (this.autoBtn) { this.autoBtn.disabled = false; this.autoBtn.textContent = '🪄 Benim yerime yap'; }
-      this.tick();
-    },
-
-    /** Adım durumunu güncelle: tamamlandı mı, doğru aşamada mıyız? */
-    tick() {
-      if (!this.active || !this.card) return;
-      const st = STEPS[this.i];
-      const s = this.statusEl;
-      // geçiş adımları (ör. “Tanecik düzeyine geç”): öğrenci sonraki aşamaya geçince adım tamamdır,
-      // “bu adım şu aşamada” uyarısına takılmadan doğrudan sonraki adıma ilerle
-      if (st.autoNext && st.check && safe(st.check)) {
-        if (!this.advancing) {
-          this.advancing = true;
-          setTimeout(() => { this.advancing = false; if (this.active && STEPS[this.i] === st) this.show(this.i + 1); }, 350);
-        }
-        return;
-      }
-      // öğrenci uygulamadaki düğmeyle ileri bir aşamaya geçtiyse geri gönderme; o aşamanın ilk adımına atla
-      if (cur() > st.stage && !this.advancing) {
-        const j = STEPS.findIndex((x) => x.stage === cur());
-        if (j > this.i) { this.advancing = true; setTimeout(() => { this.advancing = false; if (this.active) this.show(j); }, 250); return; }
-      }
-      if (cur() !== st.stage) {
-        s.className = 'tut-status warn';
-        s.innerHTML = '';
-        s.appendChild(h('span', { html: `Bu adım <b>${st.stage}. aşamada</b>. ` }));
-        s.appendChild(h('button.btn.sm.ghost', { text: 'Aşamaya dön', onclick: () => T.App.go(st.stage, true) }));
-        this.nextBtn.disabled = !!st.check;
-        this.passedShown = null;
-        return;
-      }
-      if (!st.check) { s.className = 'tut-status'; s.innerHTML = ''; this.nextBtn.disabled = false; return; }
-      const ok = safe(st.check);
-      if (ok === this.passedShown) return;
-      this.passedShown = ok;
-      this.nextBtn.disabled = !ok;
-      this.nextBtn.classList.toggle('pulse', ok);
-      this.autoBtn.style.display = !ok && st.auto ? '' : 'none';
-      s.className = 'tut-status ' + (ok ? 'ok' : 'todo');
-      s.innerHTML = ok ? '✓ Harika, bu adım tamam!' + (st.autoNext ? '' : ' <b>İleri</b> düğmesine bas.') : '👉 Sıra sende.' + (st.auto ? ' Takılırsan <b>🪄 Benim yerime yap</b>.' : '');
-      if (ok) T.Audio.click();
-    },
-
-    loop() {
+    build() {
+      if (this.card) return;
+      this.active = true;
+      document.body.classList.add('tut-on');
+      this.ring = h('div#tut-ring');
+      this.card = h('div#tut-card', { role: 'dialog', 'aria-live': 'polite', 'aria-label': 'Aşama rehberi' });
+      this.pill = h('div#tut-pill', { role: 'button', tabindex: '0', 'aria-label': 'Rehber adımı: ayrıntıyı aç' });
+      this.pill.addEventListener('click', (e) => {
+        if (e.target.closest('.tp-nx')) { e.stopPropagation(); this.next(); return; }
+        this.setMini(false);
+      });
+      this.pill.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setMini(false); } });
+      document.body.appendChild(this.ring);
+      document.body.appendChild(this.card);
+      document.body.appendChild(this.pill);
       clearInterval(this.tickTimer);
       this.tickTimer = setInterval(() => this.tick(), 250);
       const f = () => { if (!this.active) return; this.place(false); this.raf = requestAnimationFrame(f); };
       this.raf = requestAnimationFrame(f);
     },
 
-    /** Vurgu halkasını hedefe oturt; kartı hedefi kapatmayacak bir yere yerleştir */
+    end(done) {
+      if (!this.active) return;
+      this.active = false;
+      clearInterval(this.tickTimer);
+      cancelAnimationFrame(this.raf);
+      [this.card, this.pill, this.ring].forEach((e) => e && e.remove());
+      this.card = this.pill = this.ring = null;
+      this.mini = false;
+      document.body.classList.remove('tut-on');
+      this.paintBtn();
+      if (done) U.toast(`✓ Aşama ${this.stage} rehberi bitti · 🎓 ile yeniden açabilirsin`);
+    },
+
+    /** kartı (ya da tanıtımı) yeniden çiz; iş adımları hap olarak başlar */
+    render() {
+      const g = GUIDES[this.stage], c = this.card, n = this.stage;
+      c.innerHTML = '';
+      c.appendChild(h('div.tut-arrow'));
+      const intro = this.i < 0, st = intro ? null : g.steps[this.i];
+      c.appendChild(h('div.tut-top', null,
+        h('span.tut-badge', { text: '🎓 Rehber' }),
+        h('span.tut-kicker', { text: `Aşama ${n}/7 · ${g.name}` }),
+        intro ? null : h('span.tut-count', { text: `${this.i + 1}/${g.steps.length}` }),
+        intro ? null : h('button.tut-x.tut-min', { title: 'Küçült', 'aria-label': 'Rehberi küçült', text: '–', onclick: () => this.setMini(true) }),
+        h('button.tut-x', { title: 'Rehberi kapat', 'aria-label': 'Rehberi kapat', text: '✕', onclick: () => { this.end(false); U.toast('Rehberi istediğin zaman 🎓 ile yeniden açabilirsin.'); } })));
+      c.appendChild(h('div.tut-prog', null, h('i', { style: { width: (intro ? 0 : Math.round(((this.i + 1) / g.steps.length) * 100)) + '%' } })));
+      if (intro) {
+        c.appendChild(h('h3', { text: 'Bu aşamada ne yapacaksın?' }));
+        c.appendChild(h('div.tut-lead', { html: g.lead }));
+        c.appendChild(h('ol.tut-steps', null, g.steps.map((s) => h('li', { text: s.short }))));
+        c.appendChild(h('div.tut-actions', null,
+          h('button.btn.ghost.sm.tut-self', { text: 'Kendim keşfederim', onclick: () => { this.end(false); U.toast('Rehberi istediğin zaman 🎓 ile açabilirsin.'); } }),
+          h('span.grow'),
+          h('button.btn.primary.sm', { text: `Başla · ${g.steps.length} adım →`, onclick: () => this.begin() })));
+        c.classList.add('center');
+        this.statusEl = null;
+        this.paintPill();
+        this.setMini(false);
+        return;
+      }
+      c.classList.remove('center');
+      c.appendChild(h('div.tut-lead', { html: st.key }));
+      c.appendChild(h('div.tut-text', { html: st.text }));
+      this.statusEl = h('div.tut-status');
+      c.appendChild(this.statusEl);
+      const last = this.i === g.steps.length - 1;
+      this.backBtn = h('button.btn.ghost.sm', { text: '← Geri', onclick: () => this.show(this.i - 1) });
+      this.backBtn.disabled = this.i === 0;
+      this.nextBtn = h('button.btn.primary.sm', { text: last ? 'Bitir ✓' : 'İleri →', onclick: () => this.next() });
+      c.appendChild(h('div.tut-actions', null, this.backBtn, h('span.grow'), this.nextBtn));
+      this.tick();
+      this.paintPill();
+      this.setMini(!!(st.check || st.pill));
+    },
+
+    /** hap (küçük) ile kart (ayrıntı) arasında geç */
+    setMini(v) {
+      if (!this.card) return;
+      this.mini = !!v && this.i >= 0;
+      this.card.style.display = this.mini ? 'none' : '';
+      this.pill.style.display = this.mini ? '' : 'none';
+      this.place(true);
+    },
+
+    paintPill() {
+      const p = this.pill;
+      if (!p) return;
+      p.innerHTML = '';
+      if (this.i < 0) return;
+      const g = GUIDES[this.stage], st = g.steps[this.i];
+      const ok = !st.check || this.passedShown === true;
+      const last = this.i === g.steps.length - 1;
+      p.classList.toggle('ok', !!st.check && ok);
+      p.appendChild(h('span.tp-n', { text: st.check && ok ? '✓' : `${this.i + 1}/${g.steps.length}` }));
+      p.appendChild(h('span.tp-t', { html: st.key }));
+      p.appendChild(h('span.tp-i', { text: 'i', title: 'Ayrıntı', 'aria-hidden': 'true' }));
+      if (ok) p.appendChild(h('button.tp-nx', { text: last ? '✓' : '›', title: last ? 'Rehberi bitir' : 'Sonraki adım', 'aria-label': last ? 'Rehberi bitir' : 'Sonraki adım' }));
+    },
+
+    /** adım tamamlandı mı? (iş yapılınca kısa bir ✓, sonra kendiliğinden ilerle) */
+    tick() {
+      if (!this.active || !this.card) return;
+      if (cur() !== this.stage) { this.end(false); return; }
+      if (this.i < 0) return;
+      const st = GUIDES[this.stage].steps[this.i], s = this.statusEl;
+      if (!st.check) { s.className = 'tut-status'; s.innerHTML = ''; this.nextBtn.disabled = false; return; }
+      const ok = !!safe(st.check);
+      if (ok === this.passedShown) return;
+      if (ok && this.passedShown === false && !st.manual && !this.advancing) {
+        this.advancing = true;
+        const at = this.i;
+        setTimeout(() => { this.advancing = false; if (this.active && this.i === at) this.next(); }, 900);
+      }
+      this.passedShown = ok;
+      this.nextBtn.classList.toggle('pulse', ok);
+      s.className = 'tut-status ' + (ok ? 'ok' : 'todo');
+      s.innerHTML = ok ? '✓ Bu adım tamam.' : '👉 Sıra sende.';
+      this.paintPill();
+      if (ok) T.Audio.click();
+    },
+
+    /** vurgu halkasını hedefe oturt; kartı / hapı hedefi kapatmayacak bir yere yerleştir */
     place(instant) {
-      const st = STEPS[this.i], card = this.card, ring = this.ring;
-      if (!card) return;
-      let el = null;
-      if (st.target && cur() === st.stage) el = (() => { try { return st.target(); } catch (e) { return null; } })();
-      let r = el && el.isConnected ? el.getBoundingClientRect() : null;
-      if (r && (r.width < 2 || r.height < 2)) r = null;
-      // çentik / dinamik ada payları: kart ekranın güvenli bölgesinde kalsın
+      if (!this.card) return;
+      const ring = this.ring, mini = this.mini;
+      const st = this.i >= 0 ? GUIDES[this.stage].steps[this.i] : null;
+      const box = mini ? this.pill : this.card;
+      const el = st && st.target ? safe(st.target) : null;
+      let r = vis(el) ? el.getBoundingClientRect() : null;
       const sa = window.TUY_SA || { l: 0, r: 0, t: 0, b: 0 };
       const m = 12, mL = m + sa.l, mR = m + sa.r, mB = m + sa.b, top0 = 80 + sa.t;
       const W = innerWidth, H = innerHeight;
-      const cw = card.offsetWidth, ch = card.offsetHeight;
+      const cw = box.offsetWidth, ch = box.offsetHeight;
       if (r) {
         const p = 6;
         ring.style.display = 'block';
@@ -455,10 +396,10 @@
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
       if (!r) {
         x = (W - cw) / 2;
-        // 'left': kabı kapatmamak için soldaki tepkime panelinin üzerine yerleş
-        if (st.at === 'left') { x = mL + 8; y = top0 + 8; } else y = clamp((H - ch) / 2, top0, H - ch - mB);
+        // 'left': kabı kapatmamak için sol üste yerleş
+        if (st && st.at === 'left') { x = mL + 8; y = top0 + 8; } else y = mini ? top0 + 8 : clamp((H - ch) / 2, top0, H - ch - mB);
       } else {
-        const g = 18;
+        const g = mini ? 10 : 18;
         const cands = [
           [r.right + g, clamp(r.top, top0, H - ch - mB)],
           [r.left - g - cw, clamp(r.top, top0, H - ch - mB)],
@@ -467,27 +408,91 @@
         ];
         const fits = ([cx, cy]) => cx >= mL && cx + cw <= W - mR && cy >= m + sa.t && cy + ch <= H - mB;
         const sides = ['left', 'right', 'top', 'bottom']; // okun kartın hangi kenarında olacağı
+        // dikey telefonda hap hedefin üstüne/altına gelsin: hedef alt yarıdaysa önce üstü (alt menüleri kapatmasın)
+        if (mini && document.documentElement.classList.contains('phone-p')) {
+          const ord = r.top + r.height / 2 > H / 2 ? [3, 2, 0, 1] : [2, 3, 0, 1];
+          const c2 = ord.map((k) => cands[k]), s2 = ord.map((k) => sides[k]);
+          cands.splice(0, 4, ...c2); sides.splice(0, 4, ...s2);
+        }
         const bi = cands.findIndex(fits);
         let best = bi >= 0 ? cands[bi] : null;
         if (best) side = sides[bi];
         if (!best) {
-          // hedef çok büyük: köşelerden hedefle en az örtüşeni seç
-          const corners = [[W - cw - mR, H - ch - mB], [mL, H - ch - mB], [W - cw - mR, top0], [mL, top0]];
+          // hedef çok büyük: hap hedefin alt/üst kenarına, kart hedefle en az örtüşen köşeye
+          const cx0 = clamp(r.left + r.width / 2 - cw / 2, mL, W - cw - mR);
+          const corners = mini
+            ? [[cx0, clamp(r.bottom - ch - 10, top0, H - ch - mB)], [cx0, clamp(r.top + 10, top0, H - ch - mB)]]
+            : [[W - cw - mR, H - ch - mB], [mL, H - ch - mB], [W - cw - mR, top0], [mL, top0]];
           const ov = ([cx, cy]) => Math.max(0, Math.min(cx + cw, r.right) - Math.max(cx, r.left)) * Math.max(0, Math.min(cy + ch, r.bottom) - Math.max(cy, r.top));
-          best = corners.reduce((a, b) => (ov(b) < ov(a) ? b : a));
+          best = mini ? corners[0] : corners.reduce((a, b) => (ov(b) < ov(a) ? b : a));
         }
         [x, y] = best;
       }
-      card.style.transition = instant ? 'none' : '';
-      card.style.left = Math.round(x) + 'px';
-      card.style.top = Math.round(y) + 'px';
-      // ok ucu hedefin ortasına doğru baksın
-      if (card.dataset.side !== side) card.dataset.side = side;
-      if (side === 'left' || side === 'right') card.style.setProperty('--arrow', clamp(r.top + r.height / 2 - y, 26, ch - 26) + 'px');
-      else if (side) card.style.setProperty('--arrow', clamp(r.left + r.width / 2 - x, 26, cw - 26) + 'px');
+      box.style.transition = instant ? 'none' : '';
+      box.style.left = Math.round(x) + 'px';
+      box.style.top = Math.round(y) + 'px';
+      if (mini) return;
+      if (box.dataset.side !== side) box.dataset.side = side;
+      if (side === 'left' || side === 'right') box.style.setProperty('--arrow', clamp(r.top + r.height / 2 - y, 26, ch - 26) + 'px');
+      else if (side) box.style.setProperty('--arrow', clamp(r.left + r.width / 2 - x, 26, cw - 26) + 'px');
+    },
+
+    /* ---------- 🎓 düğmesi ve menüsü ---------- */
+    paintBtn() {
+      const b = $('#btn-tutorial');
+      if (b) b.classList.toggle('on', this.active);
+    },
+
+    toggleMenu(force) {
+      let mnu = $('#tut-menu');
+      const open = force != null ? force : !mnu;
+      if (mnu) mnu.remove();
+      const tb = $('#btn-tutorial');
+      if (tb) tb.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const btn = vis(tb) ? tb : $('#btn-settings'); // dikey telefonda ⚙ düğmesinin altında açılır
+      if (!open) return;
+      const n = cur(), g = GUIDES[n];
+      mnu = h('div#tut-menu', { role: 'menu' },
+        h('button.tm-it.tm-main', { role: 'menuitem', onclick: () => { this.toggleMenu(false); if (this.active) this.end(false); else this.open(n); } },
+          h('span', { text: this.active ? '✕' : '🎓' }), h('b', { text: this.active ? 'Rehberi kapat' : 'Bu aşamayı anlat' }), this.active ? null : h('small', { text: `${g.steps.length} adım` })),
+        h('button.tm-it', { role: 'menuitem', onclick: () => { this.toggleMenu(false); this.overview(); } },
+          h('span', { text: '🧭' }), h('b', { text: 'Tüm aşamaların özeti' })),
+        h('div.tm-sep'),
+        h('button.tm-it.tm-tg' + (pref.auto ? '.on' : ''), { role: 'menuitemcheckbox', 'aria-checked': pref.auto ? 'true' : 'false', onclick: (e) => {
+          pref.auto = !pref.auto; savePref();
+          const it = e.currentTarget; it.classList.toggle('on', pref.auto); it.setAttribute('aria-checked', pref.auto ? 'true' : 'false');
+        } }, h('span', { text: '⚙️' }), h('b', { text: 'Rehberi kendiliğinden aç' }), h('i.tm-sw', { 'aria-hidden': 'true' })));
+      document.body.appendChild(mnu);
+      const r = btn.getBoundingClientRect();
+      const w = mnu.offsetWidth;
+      mnu.style.top = Math.round(r.bottom + 8) + 'px';
+      mnu.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.right - w))) + 'px';
+      const off = (e) => {
+        if (e.target.closest('#tut-menu, #btn-tutorial, #btn-guide-sm')) return;
+        this.toggleMenu(false);
+        document.removeEventListener('pointerdown', off, true);
+      };
+      document.addEventListener('pointerdown', off, true);
+    },
+
+    overview() {
+      const box = h('div.tut-ov', null,
+        h('h2', { text: '🧭 Aşamalar ve rehber adımları' }),
+        h('p.muted', { text: 'Her aşamaya ilk girişte kısa bir rehber açılır. Rehberi istediğin zaman üst bardaki 🎓 ile yeniden açabilirsin.' }),
+        h('div.tut-ov-grid', null, Object.keys(GUIDES).map((k) => {
+          const g = GUIDES[k], locked = +k > (d().maxStage || 1);
+          return h('div.tut-ov-st' + (+k === cur() ? '.on' : '') + (locked ? '.lock' : ''), null,
+            h('div.tut-ov-h', null, h('span.tut-ov-n', { text: k }), h('b', { text: g.name })),
+            h('div.tut-ov-l', { html: g.lead }),
+            h('ol', null, g.steps.map((s) => h('li', { text: s.short }))));
+        })));
+      U.modal(box, { cls: 'tut-ov-card' });
     }
   };
 
-  T.Tutorial = Tutorial;
-  T.TUTORIAL_STEPS = STEPS;
+  // Esc: menüyü kapat
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#tut-menu')) Guide.toggleMenu(false); });
+
+  T.Guide = Guide;
+  T.GUIDES = GUIDES;
 })(window.TUY);
