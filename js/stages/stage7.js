@@ -399,7 +399,8 @@
         const nb = h('button.btn.success.pulse', { type: 'button', text: 'Öğrenme özetini gör →' });
         nb.addEventListener('click', () => this.showSummary());
         actions.appendChild(nb);
-        nb.scrollIntoView({ block: 'nearest' });
+        // scrollIntoView dış kapları da kaydırıp düzeni kaydırıyordu: yalnızca panelin kendisi kayar
+        requestAnimationFrame(() => { if (panel.scrollHeight > panel.clientHeight + 1) panel.scrollTop = panel.scrollHeight; });
         T.App.task({ step: [3, 3], target: nb, text: 'Aşama tamamlandı!', hint: '<b>Öğrenme özetini gör</b> düğmesiyle tepkimeyi tamamla.' });
       });
     },
@@ -546,7 +547,14 @@
       const det = h('details.fin-more');
       det.appendChild(h('summary', { text: '📄 Ayrıntılı öğrenme özeti ve kazanımlar' }));
       // açılınca içerik görünsün diye sayfayı ayrıntılara kaydır
-      det.addEventListener('toggle', () => { if (det.open) requestAnimationFrame(() => det.scrollIntoView({ behavior: 'smooth', block: 'start' })); });
+      // (scrollIntoView dış kapları da kaydırıp telefonda düzeni kaydırıyordu: yalnızca özetin kendi kabı kayar)
+      det.addEventListener('toggle', () => {
+        if (!det.open) return;
+        requestAnimationFrame(() => {
+          const sc = det.closest('.summary-wrap');
+          if (sc && sc.scrollHeight > sc.clientHeight + 1) sc.scrollTo({ top: sc.scrollTop + det.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8, behavior: 'smooth' });
+        });
+      });
       det.appendChild(h('div.summary-grid', null,
         h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br><span class="muted">' + d.obsTries + ' denemede tamamlandı</span>' }),
         h('div.sum-card', { html: '<b>2 · Model kurma</b>Kullanılan en yüksek destek düzeyi: ' + (hints ? hints + '. düzey' : 'destek kullanılmadı') }),

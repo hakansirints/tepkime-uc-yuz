@@ -2106,3 +2106,85 @@ html.phone-p .s6-foot .s6-msg:not(:empty) { flex: 1 1 100%; max-width: none; fon
 html.phone-p .s6-main .grid-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(max(130px, 26vh), 1fr) minmax(0, auto); gap: 6px; }
 html.phone-p .s6-main .grid-tasks > .rep-col { min-width: 0; min-height: 0; }
 html.phone-p .s6-main .grid-tasks > .rep-col:has(.qmark) { grid-column: 1 / -1; grid-row: 2; overflow-y: auto; }html.phone-p .s6-main .grid-tasks .s5-ms { transform: scale(.78); transform-origin: top left; }
+
+/* ---- 7. aşama dikey: üç kart alt alta (sahne), ölçüt paneli altta sayfa ---- */
+html.phone-p .s7, html.phone-p .s7.ex { display: flex; flex-direction: column; gap: 6px; }
+html.phone-p .s7-left { flex: 1 1 auto; min-height: 0; }
+html.phone-p .s7-trio { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); }
+html.phone-p .s7-card > h4 { font-size: 10.5px; } html.phone-p .s7-card > h4 em { display: inline; margin-left: auto; font-size: 10px; }
+html.phone-p .s7-cap { display: block; font-size: 10.5px; min-height: 0; }
+html.phone-p .s7-ap .pempty { font-size: 12px; overflow-wrap: normal; hyphens: manual; }
+html.phone-p .s7-panel { flex: none; max-height: 40%; }
+html.phone-p .s7-crit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.phone-p .s7-grow { display: none; }
+html.phone-p .s7-msg { font-size: 12px; flex-shrink: 0 !important; overflow: visible; }
+html.phone-p .s7-panel .btn { padding: 9px 12px; font-size: 14px; }
+html.phone-p .s7-link { font-size: 12px; }
+html.phone-p .s7-mac { padding: 4px 8px 4px 4px; }
+/* açıklama adımı: karşılaştırma üstte sınırlı, soru kartı altta kalan yerde kayar */
+html.phone-p .s7.ex > .s7-left { flex: 0 1 auto; max-height: 38%; }
+html.phone-p .s7.ex > .s7-panel { flex: 1 1 auto; max-height: none; min-height: 0; }
+html.phone-p .s7-panel.q .idea-list small { display: inline; }
+html.phone-p .s7-skill { display: none; }html.phone-p .s7i img { width: 50px; height: 50px; } html.phone-p .s7i.cr img { width: 66px; height: 66px; } html.phone-p .s7i .tg { font-size: 10px; }
+html.phone-p .s7-pool { flex-wrap: wrap; justify-content: center; overflow-x: visible; gap: 4px 5px; }
+html.phone-p .s7-pool .s7-seg { flex: 1 1 100%; justify-content: center; }
+html.phone-p .s7-seg button { flex: 1 1 0; }
+/* iOS, 16px'ten küçük yazılı metin kutusuna dokununca sayfayı yakınlaştırır: telefonda 16px */
+html.phone-l textarea, html.phone-l input[type=text] { font-size: 16px !important; }
+html.phone-p .s7-panel.q .justify-box { flex: 1 1 90px !important; min-height: 70px; }
+/* özet (kaydırılan sayfa): başlıkta halka + başlık yan yana, rozet alt satırda */
+html.phone-p .fin-head { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; }
+html.phone-p .fin-head .fin-badge { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; padding: 5px 10px; }
+html.phone-p .fin-can li { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+html.phone-p .fin-can .fin-rate { justify-content: flex-start; }
+/* panel kaydırılsa da ana düğmeler hep altta görünür */
+html.phone-p .s7-panel > .btn.block, html.phone-p .s7-panel.q > .s7-row { position: sticky; bottom: 0; z-index: 2; flex-shrink: 0; box-shadow: 0 -6px 10px -4px var(--glass-strong); }
+html.phone-p .s7-panel.q > .s7-row { margin: 0 -7px -7px; padding: 6px 7px 7px; background: var(--glass-strong); }
+@media (max-height: 700px) {
+  html.phone-p .s7-panel { max-height: 46%; }
+  html.phone-p .s7-mac .tx small { display: none; }
+  html.phone-p .s7-crit li { font-size: 10px; padding: 2px 5px; }
+  html.phone-p .s7-panel .btn { padding: 7px 10px; font-size: 13px; }
+  html.phone-p .s7.ex > .s7-left { max-height: 32%; }
+  html.phone-p .s7-panel.q .justify-box { min-height: 56px; }
+}
+/* ---- 1. aşama dikey: karşılama penceresi ---- */
+html.phone-p .wl-levels { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+html.phone-p .wl-lv { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 7px; padding: 8px 11px; }
+html.phone-p .wl-lv i { margin: 0; order: 0; } html.phone-p .wl-lv b { order: 1; }
+html.phone-p .wl-lv em { order: 2; margin: 0 0 0 auto; }
+html.phone-p .wl-lv small { order: 3; flex: 1 1 100%; white-space: normal; }
+html.phone-p .wl-lv:not(:last-child)::after { content: '↓'; right: auto; left: 50%; top: auto; bottom: -6px; transform: translate(-50%, 50%); }
+html.phone-p .wl-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.phone-p .wl-cycle li span { font-size: 11px; }/* ---- 1. aşama dikey: laboratuvar = sahne üstte, panel rafı + deney düğmeleri altta, paneller alttan sayfa ---- */
+html.phone-p.phone-l.m-lab { --m-bar: calc(122px + var(--sb)); }
+html.phone-p.phone-l.m-lab #m-rail { flex-direction: row; top: auto; bottom: calc(6px + var(--sb)); left: calc(6px + var(--sl)); right: calc(6px + var(--sr)); justify-content: space-between; }
+html.phone-p.phone-l.m-lab #m-rail button { flex: 1 1 0; width: auto; min-height: 42px; flex-direction: row; gap: 6px; font-size: 12.5px; }
+html.phone-p.phone-l.m-lab #m-rail button .ic { font-size: 17px; }
+html.phone-p.phone-l.m-lab #m-rail button.pip::after { top: 5px; right: 8px; }
+html.phone-p.phone-l.m-lab #lab-dock, html.phone-p.phone-l.m-lab.m-p-nb #lab-dock, html.phone-p.phone-l.m-lab.m-p-mat #lab-dock, html.phone-p.phone-l.m-lab.m-p-mat.m-p-nb #lab-dock {
+  top: auto; bottom: calc(66px + var(--sb)); left: calc(6px + var(--sl)); right: calc(6px + var(--sr)); transform: none; width: auto; max-width: none; min-width: 0; padding: 5px; border-radius: 18px; }
+html.phone-p.phone-l.m-lab #lab-dock .dock-row { flex-direction: row; align-items: center; gap: 5px; }
+html.phone-p.phone-l.m-lab #lab-dock .btn { height: 40px; min-height: 0; padding: 0 12px; }
+html.phone-p.phone-l.m-lab #btn-pour { flex: 1 1 auto; justify-content: center; }
+html.phone-p.phone-l.m-lab #lab-dock .cam-reset { display: inline-flex; width: 40px; padding: 0; justify-content: center; flex: none; }
+html.phone-p.phone-l.m-lab .safety-badge { flex: none; }
+html.phone-p.phone-l.m-lab .dock-hint { display: none; }
+html.phone-p.phone-l.m-lab #reaction-panel { --rp-top: calc(51px + var(--st)); --rp-gap: var(--m-bar); left: calc(6px + var(--sl)); right: calc(6px + var(--sr)); width: auto; }
+html.phone-p.phone-l.m-lab #notebook { top: max(calc(51px + var(--st)), 36vh); bottom: var(--m-bar); left: calc(6px + var(--sl)); right: calc(6px + var(--sr)); width: auto; padding: 12px; }
+html.phone-p.phone-l.m-lab .temp-graph { top: auto; bottom: var(--m-bar); left: calc(6px + var(--sl)); right: calc(6px + var(--sr)); width: auto; }
+html.phone-p.phone-l.m-lab .obs-timer, html.phone-p.phone-l.m-lab.m-p-nb .obs-timer { top: calc(51px + var(--st)); left: 50%; right: auto; transform: translateX(-50%); width: min(340px, calc(100vw - 24px)); }
+html.phone-p.phone-l.m-lab .safety-card { bottom: calc(var(--m-bar) + 6px); max-width: calc(100vw - 24px); }/* karşılama: başlatma düğmeleri pencerenin altında hep görünür */
+html.phone-p .modal-card.welcome .wl-cta { position: sticky; bottom: -18px; z-index: 2; margin: 0 -22px -18px; padding: 10px 22px 18px; gap: 6px; background: linear-gradient(transparent, var(--glass-solid) 12px); }
+html.phone-p .wl-go { padding: 7px 12px; }
+html.phone-p .wl-go b { font-size: 13.5px; }
+html.phone-p .wl-cta .btn.ghost { min-height: 38px; padding-top: 6px; padding-bottom: 6px; }
+@media (max-height: 700px) { html.phone-p .wl-go small { display: none; } html.phone-p .wl-go > span:first-child { font-size: 16px; } }
+/* defter: adım listesi gizli (deney bitti), kontrol düğmesi altta sabit */
+html.phone-p.phone-l.m-lab #nb-steps { display: none; }
+html.phone-p.phone-l.m-lab #notebook h2 { font-size: 15px; margin: 2px 0 4px; }
+html.phone-p.phone-l.m-lab #btn-check-obs { position: sticky; bottom: -12px; z-index: 2; flex-shrink: 0; box-shadow: 0 -8px 12px -6px var(--glass-strong); }
+@media (max-width: 360px) {
+  html.phone-p.phone-l.m-lab #btn-reset-exp .lbl-short { display: none; }
+  html.phone-p.phone-l.m-lab #lab-dock .btn { padding: 0 10px; font-size: 12.5px; }
+}html.phone-p .modal-card.welcome .wl-cta .btn.ghost { background: var(--bg); }

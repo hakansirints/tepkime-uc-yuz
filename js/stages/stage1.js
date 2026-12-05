@@ -382,7 +382,12 @@
       this.setMainButton();
       // dönüt ve altındaki düğme ekranın dışında kaldıysa görünür olacak kadar kaydır
       const fb = U.$('#obs-feedback'), btn = U.$('#btn-check-obs');
-      requestAnimationFrame(() => U.revealRange(fb, btn.offsetParent ? btn : fb));
+      requestAnimationFrame(() => {
+        U.revealRange(fb, btn.offsetParent ? btn : fb);
+        // dikey telefonda düğme defterin altına sabit: dönüt onun arkasında kalmasın, defter sona kaysın
+        const nb = U.$('#notebook');
+        if (document.documentElement.classList.contains('phone-p') && nb && nb.scrollHeight > nb.clientHeight + 1) nb.scrollTop = nb.scrollHeight;
+      });
     }
   };
   T.Stage1 = Stage1;
