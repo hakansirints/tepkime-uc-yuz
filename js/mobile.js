@@ -268,6 +268,11 @@
         const isOn = html.classList.contains('m-p-' + n);
         if (n === 'nb') setCls(html, 'm-p-nb', !isOn);
         else { setCls(html, 'm-p-' + n, !isOn); if (!isOn) setCls(html, n === 'mat' ? 'm-p-graph' : 'm-p-mat', false); }
+        // dikeyde paneller aynı alttan sayfada açılır: Maddeler tek başına; Defter + Grafik birlikte (grafik üste çıkar)
+        if (!isOn && html.classList.contains('phone-p')) {
+          if (n === 'mat') { setCls(html, 'm-p-nb', false); setCls(html, 'm-p-graph', false); }
+          else setCls(html, 'm-p-mat', false);
+        }
         if (!isOn) b.classList.remove('pip');
         syncRail();
         // gizliyken çizilen grafik/panel ölçüleri yeniden hesaplansın

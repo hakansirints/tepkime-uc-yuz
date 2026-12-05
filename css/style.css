@@ -2188,3 +2188,6 @@ html.phone-p.phone-l.m-lab #btn-check-obs { position: sticky; bottom: -12px; z-i
   html.phone-p.phone-l.m-lab #btn-reset-exp .lbl-short { display: none; }
   html.phone-p.phone-l.m-lab #lab-dock .btn { padding: 0 10px; font-size: 12.5px; }
 }html.phone-p .modal-card.welcome .wl-cta .btn.ghost { background: var(--bg); }
+/* dikey laboratuvar: Defter + Grafik birlikte açıkken grafik üstte (süre çubuğunun altında), defter onun altından başlar */
+html.phone-p.phone-l.m-lab.m-p-nb.m-p-graph .temp-graph { top: calc(88px + var(--st)); bottom: auto; }
+html.phone-p.phone-l.m-lab.m-p-nb.m-p-graph #notebook { top: max(calc(205px + var(--st)), 36vh); }
