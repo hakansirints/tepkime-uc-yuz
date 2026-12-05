@@ -320,6 +320,17 @@
       this.setAsk('Doğru! ' + NM[TASKS[this.idx].miss] + ' tamam', all ? '<b>Son aşama: Bozuk modeli onar</b> düğmesiyle devam et.' : '<b>Sıradaki göreve geç</b> düğmesiyle devam et.', 'ok');
       this.renderLadder();
       fbEl.appendChild(this.nextBtn(true));
+      this.reveal(fbEl);
+    },
+    /** Dönüt dar ekranda kaydırılan kartın altında kalmasın: kaydırılabilir üst kapları sona kaydır */
+    reveal(el) {
+      requestAnimationFrame(() => {
+        let p = el && el.parentElement;
+        while (p && !p.classList.contains('s6-area')) {
+          if (p.scrollHeight > p.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(p).overflowY)) p.scrollTop = p.scrollHeight;
+          p = p.parentElement;
+        }
+      });
     },
 
     /* ---------- ortak sütunlar ---------- */
@@ -744,6 +755,7 @@
             : 'Katı oluştuğu doğru. Peki rengi ne? Tanecik modelinde kristali oluşturan iyonlara bak.';
         fb.appendChild(h('div.feedback.warn', { html: '<b>Tekrar düşün</b>' + msg }));
         if (rec.tries >= 2) alt.hidden = false;
+        this.reveal(fb);
       });
       // yedek: seçenekler (2 denemeden sonra)
       const opts = [correct, 'Karışımda gaz kabarcıkları oluşur.', 'Karışım berrak kalır; termometre sıcaklığın arttığını gösterir.', 'Hiçbir değişim olmaz; çözeltiler yalnızca birbirine karışır.'];
@@ -824,6 +836,7 @@
           if (coefBad) msgs.push('Kırmızı çerçeveli terimlerden bazılarının <b>katsayısını</b> tanecik modelindeki sayılarla karşılaştır. Örneğin bir taraftaki klor atomlarını say, öbür taraftakiyle eşit mi?');
           if (stBad) msgs.push('Bazı <b>fiziksel hâl</b> seçimlerini yeniden düşün: Kapta kabarcık olarak gördüğün madde hangi hâldedir? Suda iyonlarına ayrılmış madde nasıl gösterilir?');
           fb.appendChild(h('div.feedback.warn', { html: '<b>Henüz değil</b>' + msgs.join('<br>') }));
+          this.reveal(fb);
         }
       });
     },

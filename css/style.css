@@ -2084,3 +2084,25 @@ html.phone-p .s5-q .s5-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); 
   html.phone-p .trk-side:has(> div:not([class]) > .feedback) > .trk-keys { display: none; }
   html.phone-p .grid-track.track-a > .trk-side { padding: 6px 8px; }
 }
+
+/* ---- 6. aşama dikey: kutu merdiveni üstte yatay şerit, alt düğme tam genişlik ---- */
+html.phone-p .s6-k { display: flex; flex-direction: column; gap: 6px; }
+html.phone-p .s6-lad { flex: none; grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; height: 48px; }
+html.phone-p .s6-box { display: grid; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; justify-items: start; text-align: left; padding: 4px 16px 4px 6px; gap: 0 5px; }
+html.phone-p .s6-box .bd { grid-row: 1 / 3; }
+html.phone-p .s6-box > b, html.phone-p .s6-box > em { display: block; grid-column: 2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+html.phone-p .s6-box .bd { width: 22px; height: 22px; }
+html.phone-p .s6-box .bd svg { width: 12px; height: 12px; }
+html.phone-p .s6-box b { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.phone-p .s6-box em { font-size: 9.5px; white-space: nowrap; }
+html.phone-p .s6-main { flex: 1 1 auto; }
+html.phone-p .s6-ask { flex-wrap: wrap; gap: 0 8px; }
+html.phone-p .s6-rx { max-width: 100%; margin-left: 0; order: -1; flex: 1 1 100%; font-size: 11px; }
+html.phone-p .s6-foot { flex-wrap: wrap; row-gap: 4px; }
+html.phone-p .s6-foot .btn.primary { flex: 1 1 160px; min-width: 0; white-space: normal; justify-content: center; }html.phone-p .s6-ask h3 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; font-size: 13.5px; }
+html.phone-p .s6-box .bg { top: 3px; right: 3px; }
+html.phone-p .s6-foot .s6-msg:not(:empty) { flex: 1 1 100%; max-width: none; font-size: 12px; line-height: 1.35; padding: 6px 9px; }
+/* 6. aşama görev 2-3 dikey: verilen iki gösterim üstte yan yana, soru kartı altta tam genişlik */
+html.phone-p .s6-main .grid-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(max(130px, 26vh), 1fr) minmax(0, auto); gap: 6px; }
+html.phone-p .s6-main .grid-tasks > .rep-col { min-width: 0; min-height: 0; }
+html.phone-p .s6-main .grid-tasks > .rep-col:has(.qmark) { grid-column: 1 / -1; grid-row: 2; overflow-y: auto; }html.phone-p .s6-main .grid-tasks .s5-ms { transform: scale(.78); transform-origin: top left; }

@@ -408,7 +408,7 @@
   /* ---------- Aç / kapat ---------- */
   /* Dikey telefon: şimdilik yalnızca model kurma aşamalarında (PORTRAIT_OK) dikey düzen açılır;
      diğer aşamalarda "Telefonu yatay çevir" uyarısı kalır (html.p-ok bunu kapatır). */
-  const PORTRAIT_OK = [2, 3, 4, 5];
+  const PORTRAIT_OK = [2, 3, 4, 5, 6];
   function syncPortrait() {
     const ws = $('#workspace');
     const ok = html.classList.contains('phone-p') && !!ws && !ws.classList.contains('hidden') && !!T.App && PORTRAIT_OK.includes(T.App.current);
