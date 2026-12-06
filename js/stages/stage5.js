@@ -145,6 +145,14 @@
       this.renderProgress();
     },
 
+    /** Telefon dikeyde kartlar alt alta kayar: öğenin altı görünür alanda kalsın (yalnızca kartların kabı kayar) */
+    _reveal(el) {
+      const sc = el && el.closest('.grid-three');
+      if (!sc || sc.scrollHeight <= sc.clientHeight + 1) return;
+      const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
+      if (r.bottom > s.bottom - 4) sc.scrollTo({ top: sc.scrollTop + r.bottom - s.bottom + 8, behavior: 'smooth' });
+    },
+
     setMacroState(s) {
       this.macro.setState(s);
       this.macroBtns.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === s));
@@ -234,6 +242,7 @@
         qtxt.textContent = 'Aynı tepkimeyi üç farklı yolla gösterebiliyorsun.';
         fb.hidden = true;
         el.appendChild(next());
+        requestAnimationFrame(() => this._reveal(el));
       };
       list.forEach((s) => {
         const b = h('button.opt', { title: T.SPECIES[s].name }, h('b', { text: T.speciesLabel(s) }));
@@ -260,6 +269,7 @@
             requestAnimationFrame(() => {
               // yalnızca kartın kendisi (ya da telefonda sütunu) kayar; dış kaplar yerinde kalır
               [fb.closest('.sym-panel'), fb.closest('.rep-col')].forEach((sp) => { if (sp && sp.scrollHeight > sp.clientHeight + 1) sp.scrollTop = sp.scrollHeight; });
+              this._reveal(fb);
             });
             T.App.task({ target: el, step: [2, 2], text: phone() ? '✗ Tekrar düşün' : 'Gösterimleri birleştir', hint });
           }
@@ -275,6 +285,8 @@
           hint: 'Sembolik karttaki soruyu cevapla. Takılırsan ipucu kapta hangi bölgeye bakacağını söyler.' });
         // telefonda soru Sembolik sekmesinde: kullanıcı başka sekmedeyse oraya geç
         if (phone()) this.phoneTab('Sembolik');
+        // telefon dikeyde kartlar alt alta kayar: soru çıkınca görünür alana gelsin
+        requestAnimationFrame(() => this._reveal(el));
       }
       window.dispatchEvent(new Event('resize'));
     },

@@ -2621,3 +2621,42 @@ html.phone-p .s6-foot .s6-msg:empty { display: none; }
 /* telefonda yönerge kartın içinde: tekrar eden bilgi kutusu yerine adımlar ve renk anahtarı */
 html.phone-p .trk-side .feedback.info { display: none; }
 html.phone-p .trk-side:has(> div:not([class]) > .feedback.info) > .trk-keys { display: flex; }
+
+/* Telefonda kaydırma yardımı (js/scrollaid.js): kenar şeridi + "Devamı var" etiketi */
+#sa-rail { position: fixed; z-index: 70; width: 24px; touch-action: none; cursor: ns-resize; }
+#sa-rail[hidden], #sa-more[hidden] { display: none; }
+#sa-rail::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; transform: translateX(-50%); border-radius: 2px; background: rgba(0,0,0,.07); }
+#sa-rail i { position: absolute; left: 50%; top: 0; width: 8px; margin-left: -4px; border-radius: 5px; background: rgba(29,29,31,.38); transition: width .15s, margin .15s, background .15s; }
+#sa-rail.on i, #sa-rail:active i { width: 14px; margin-left: -7px; background: rgba(29,29,31,.62); }
+[data-theme=dark] #sa-rail::before { background: rgba(255,255,255,.1); }
+[data-theme=dark] #sa-rail i { background: rgba(255,255,255,.42); }
+#sa-more { position: fixed; z-index: 70; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(29,29,31,.76); color: #fff; font-size: 11.5px; font-weight: 700; pointer-events: none; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.18); animation: saMore 1.8s ease-in-out infinite; }
+@keyframes saMore { 0%, 100% { translate: 0 0; } 50% { translate: 0 3px; } }
+@media (prefers-reduced-motion: reduce) { #sa-more { animation: none; } }
+/* 7. aşama açıklama ekranı (telefon dikey): tüm sayfa kayar, model kartları rahat yükseklikte, düğme satırı altta sabit */
+html.phone-p .s7.ex { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 0; }
+html.phone-p .s7.ex > .s7-left { flex: none; max-height: none; }
+html.phone-p .s7.ex .s7-card.cmp { flex: none; min-height: 150px; }
+html.phone-p .s7.ex .s7-okrow { flex-direction: column; }
+html.phone-p .s7.ex .s7-okrow .s7-ok { padding: 8px 10px; }
+html.phone-p .s7.ex .s7-okrow .s7-mac { width: 100%; justify-content: center; }
+html.phone-p .s7.ex > .s7-panel.q { display: contents; }
+html.phone-p .s7.ex .s7-panel.q > .justify-box { flex: none !important; min-height: 120px; }
+html.phone-p .s7.ex .s7-panel.q.done > .justify-box { flex: none !important; min-height: 96px; }
+html.phone-p .s7.ex .s7-panel.q > .s7-row { margin: 0; padding: 7px 0 2px; }
+/* 6. aşama Görev 2/3 (telefon dikey): kartlar alt alta ve kayar; verilen 3B kartlar rahat yükseklikte; düğme satırı altta sabit */
+.s6-qfoot .s6-chk { min-width: 220px; }
+html.phone-p .s6-main .grid-tasks { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; gap: 8px; }
+html.phone-p .s6-main .grid-tasks > .rep-col { flex: none; overflow: visible; }
+html.phone-p .s6-main .grid-tasks > .rep-col:not(:has(.qmark)):has(.mpanel) { height: clamp(240px, 40svh, 330px); }
+html.phone-p .s6-main .grid-tasks .s5-ms { transform: none; }
+html.phone-p .s6-qfoot { flex-wrap: nowrap; }
+html.phone-p .s6-qfoot .s6-chk { flex: 1 1 auto; min-width: 0; }
+/* 5. aşama (telefon dikey): Makroskobik → Tanecik → Sembolik alt alta, tüm kartlar kayar */
+html.phone-p .grid-three.s5 { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; gap: 8px; }
+html.phone-p .grid-three.s5 > .rep-col { flex: none; }
+html.phone-p .grid-three.s5 > .rep-col:nth-child(1) { height: clamp(220px, 34svh, 300px); }
+html.phone-p .grid-three.s5 > .rep-col:nth-child(2) { height: clamp(270px, 42svh, 360px); }
+html.phone-p .grid-three.s5 > .rep-col:nth-child(3) { max-height: none; overflow: visible; }
+html.phone-p .grid-three.s5 > .rep-col:nth-child(3) > .sym-panel { min-height: 0; overflow: visible; }
+html.phone-p .s5 .equation { font-size: 18px; }

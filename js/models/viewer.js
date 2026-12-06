@@ -165,6 +165,13 @@
       if (down && down.id === e.pointerId) {
         const dx = e.clientX - down.x, dy = e.clientY - down.y;
         if (Math.abs(dx) + Math.abs(dy) > 5) down.moved = true;
+        // dokunmatikte yön kilidi: ilk 8 px yatay ise model yalnızca döner (yaw),
+        // dikey ise hiç dönmez; sayfa kayar (touch-action: pan-y)
+        if (e.pointerType === 'touch') {
+          if (!down.ax && Math.abs(dx) + Math.abs(dy) > 8) down.ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          if (down.ax === 'x' && p.opts.rotate !== false) p.gYaw = U.clamp(down.yaw + dx * 0.008, -1.2, 1.2);
+          return;
+        }
         if (down.moved && p.opts.rotate !== false) {
           p.gYaw = U.clamp(down.yaw + dx * 0.008, -1.2, 1.2);
           p.gPitch = U.clamp(down.pitch + dy * 0.006, -0.6, 0.8);
@@ -225,9 +232,9 @@
     el.addEventListener('wheel', onWheel, { passive: false });
     // yakınlaştırma düğmeleri kaldırıldı: tekerlek / iki parmak yakınlaştırır, çift tıklama görünümü sıfırlar
     const onDbl = (e) => { if (!zoomOn) return; e.preventDefault(); Viewer.resetView(p); };
+    el.style.touchAction = 'pan-y'; // dikey kaydırma sayfada kalır; yatay sürükleme döndürür; iki parmak yakınlaştırır
     if (zoomOn) {
       if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-      el.style.touchAction = 'pan-y'; // dikey kaydırma sayfada kalır; iki parmak panelde yakınlaştırır
       el.addEventListener('dblclick', onDbl);
     }
     p._unbind = () => {

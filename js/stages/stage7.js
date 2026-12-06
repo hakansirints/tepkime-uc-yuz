@@ -400,7 +400,13 @@
         nb.addEventListener('click', () => this.showSummary());
         actions.appendChild(nb);
         // scrollIntoView dış kapları da kaydırıp düzeni kaydırıyordu: yalnızca panelin kendisi kayar
-        requestAnimationFrame(() => { if (panel.scrollHeight > panel.clientHeight + 1) panel.scrollTop = panel.scrollHeight; });
+        // telefon dikeyde kayan öğe tüm sayfa (.s7): örnek yanıt görünsün diye oraya kaydır
+        requestAnimationFrame(() => {
+          const sc = panel.scrollHeight > panel.clientHeight + 1 ? panel : panel.closest('.s7');
+          if (!sc || sc.scrollHeight <= sc.clientHeight + 1) return;
+          if (sc === panel) sc.scrollTop = sc.scrollHeight;
+          else sc.scrollTo({ top: sc.scrollTop + panel.querySelector('.s7-sample').getBoundingClientRect().top - sc.getBoundingClientRect().top - 8, behavior: 'smooth' });
+        });
         T.App.task({ step: [3, 3], target: nb, text: 'Aşama tamamlandı!', hint: '<b>Öğrenme özetini gör</b> düğmesiyle tepkimeyi tamamla.' });
       });
     },

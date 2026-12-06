@@ -709,6 +709,7 @@
       };
       const success = (msg) => {
         T.Audio.success();
+        const qf = A.querySelector('.s6-qfoot'); if (qf) qf.remove();
         fb.innerHTML = '';
         fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Doğru tahmin</b>' + msg + ' İşte deneyin sonucu:' }));
         showResult();
@@ -752,7 +753,10 @@
       q.box.append(
         h('div.rep-h.macro.s6q', null, h('b', { text: 'Makroskobik' })),
         h('div.s6-qt', { text: 'Bu iki çözelti karışınca kapta ne görürsün?' }),
-        ta, crit, fb, optWrap, h('div.s6-row', null, chk, alt));
+        ta, crit, fb, optWrap);
+      // düğme satırı Görev 1'deki gibi ızgaranın altında: telefonda kartlar kayarken hep görünür
+      const qFoot = h('div.s6-foot.s6-qfoot', null, h('div.s6-msg'), alt, chk);
+      A.appendChild(qFoot);
       const KIND_HINT = {
         precipitate: 'Tanecik modelinde tepkime sonrası bir kristal var. Denklemde <b>(k)</b> ile yazılan madde kapta nasıl görünür?',
         gas: 'Tepkime sonrası modelde bir gaz molekülü var. Denklemde <b>(g)</b> ile yazılan madde kapta nasıl görünür?',
