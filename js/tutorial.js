@@ -193,7 +193,10 @@
 
   /* ---------- tercih: hangi aşamaların rehberi görüldü, kendiliğinden açılsın mı ---------- */
   const KEY = 'tuy-rehber-v1';
-  const pref = (() => { try { return Object.assign({ seen: {}, auto: true }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { seen: {}, auto: true }; } })();
+  // Rehber artık kendiliğinden açılmaz; öğrenci 🎓 ile açar ya da 🎓 menüsünden "kendiliğinden aç"ı seçer.
+  // autoV 2: eski kayıtlarda "auto: true" varsayılan olarak yazıldığından bir kez kapatılır; sonraki seçim korunur.
+  const pref = (() => { try { return Object.assign({ seen: {}, auto: false }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { seen: {}, auto: false }; } })();
+  if (pref.autoV !== 2) { pref.auto = false; pref.autoV = 2; }
   const savePref = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) { /* yok */ } };
   const modalOpen = () => { const m = $('#modal'); return document.documentElement.classList.contains('intro-on') || (!!m && !m.classList.contains('hidden')); };
 
@@ -478,7 +481,7 @@
     overview() {
       const box = h('div.tut-ov', null,
         h('h2', { text: '🧭 Aşamalar ve rehber adımları' }),
-        h('p.muted', { text: 'Her aşamaya ilk girişte kısa bir rehber açılır. Rehberi istediğin zaman üst bardaki 🎓 ile yeniden açabilirsin.' }),
+        h('p.muted', { text: 'Her aşamanın kısa bir rehberi var. İstediğin zaman üst bardaki 🎓 ile açabilirsin.' }),
         h('div.tut-ov-grid', null, Object.keys(GUIDES).map((k) => {
           const g = GUIDES[k], locked = +k > (d().maxStage || 1);
           return h('div.tut-ov-st' + (+k === cur() ? '.on' : '') + (locked ? '.lock' : ''), null,
