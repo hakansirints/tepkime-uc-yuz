@@ -2752,3 +2752,18 @@ html.phone-l:not(.phone-p) .s6-main:has(> .s6w) > .s6-foot .btn { justify-conten
 html.phone-l:not(.phone-p) .s6-main:has(> .s6w) > .s6-foot .btn.primary { flex: 1 1 0; min-width: 0; }
 /* canlandırma penceresi iki kartın üstünde açılır (sağ sütun açık kalır) */
 html.phone-l:not(.phone-p) .s6-main:has(> .s6w) .s6w-anim { grid-column: 1 / 4; grid-row: 1 / 3; position: relative; inset: auto; }
+/* başlık sarmalayıcısı: masaüstünde görünmez; dikey telefonda görev cümlesi zaten üst şeritte */
+.trk-hd { display: contents; }
+html.phone-p .trk-side > .trk-hd { display: none; }
+/* yatay telefon · 3. aşama: görev cümlesi ile "Görev 1/2" tek satırda */
+html.phone-l:not(.phone-p) .trk-side > .trk-hd { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+html.phone-l:not(.phone-p) .trk-hd > .trk-title { order: 1; flex: 0 1 auto; min-width: 0; }
+html.phone-l:not(.phone-p) .trk-hd > h3 { order: 2; flex: none; white-space: nowrap; }
+/* yatay telefon · 3. aşama: "Dokun…" yönergesi kart başlığıyla aynı satırda */
+html.phone-l:not(.phone-p) .track-a .mpanel .ptitle { flex-wrap: nowrap; }
+html.phone-l:not(.phone-p) .track-a .mpanel .ptitle > .psub { flex: none; white-space: nowrap; }
+html.phone-l:not(.phone-p) .track-a .mpanel .ptitle > .trk-call { flex: 0 1 auto; min-width: 0; margin-left: 4px; }
+/* yatay telefon · 4. aşama: "Üç gösterime geç" ile "Yeniden çalıştır" yan yana */
+html.phone-l:not(.phone-p) .t4-act { flex-direction: row; align-items: center; gap: 10px; }
+html.phone-l:not(.phone-p) .t4-act > .btn { flex: 1 1 0; min-width: 0; }
+html.phone-l:not(.phone-p) .t4-act > .t4-link { flex: none; align-self: center; white-space: nowrap; }

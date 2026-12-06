@@ -159,10 +159,12 @@
         'Son durumda aynı atomun hangi tanecikte olduğunu seç.'
       ];
       this.side.innerHTML = '';
-      this.side.appendChild(h('h3', { text: `🎯 Görev ${this.ti + 1}/${this.tasks.length}` }));
-      // renk noktası son kelimeyle aynı satırda kalsın
-      this.side.appendChild(h('div.trk-title', null, `${cap(t.name)} atomunun izini `,
-        h('span.nw', null, 'sür.', h('span.wt-dot', { style: { background: U.hex(T.ELEMENTS[t.el].color) } }))));
+      // başlık sarmalayıcısı masaüstünde görünmez (display: contents); yatay telefonda görev cümlesi ile "Görev 1/2" tek satırda
+      this.side.appendChild(h('div.trk-hd', null,
+        h('h3', { text: `🎯 Görev ${this.ti + 1}/${this.tasks.length}` }),
+        // renk noktası son kelimeyle aynı satırda kalsın
+        h('div.trk-title', null, `${cap(t.name)} atomunun izini `,
+          h('span.nw', null, 'sür.', h('span.wt-dot', { style: { background: U.hex(T.ELEMENTS[t.el].color) } })))));
       if (t.spectator) this.side.appendChild(h('p.small.muted', { style: { margin: '-4px 0 2px' }, text: 'Bu atom bir iyonun içinde: tepkimede değişip değişmediğine bak.' }));
       // Tek adım (B modeli): 3 parçalı ilerleme + yalnızca o anki adım büyük + hangi kartta + "Sıradaki"
       const cur = this.step - 1; // 0..2; 3 = bitti

@@ -313,13 +313,13 @@
         const d = h('button.hint-dot' + (i < lv ? '.on' : '') + (i === open ? '.cur' : ''), {
           type: 'button', title: (i + 1) + ' · ' + nm, 'aria-label': (i + 1) + '. ipucu: ' + nm,
           disabled: i < lv ? null : true, 'aria-pressed': String(i === open) });
-        d.addEventListener('click', () => { this.hintOpen[side] = this.hintOpen[side] === i ? -1 : i; this._renderHints(); });
+        d.addEventListener('click', () => { this.hintOpen[side] = this.hintOpen[side] === i ? -1 : i; this._renderHints(); this._showHint(); });
         dots.appendChild(d);
       });
       const done = lv >= names.length;
       const btn = h('button.btn.sm' + (done ? '.ghost' : ''), {
         text: lv === 0 ? 'İpucu al' : done ? 'İpuçları bitti' : `Sonraki ipucu (${lv + 1}/3)`, disabled: done ? true : null });
-      btn.addEventListener('click', () => { unlock(lv); this.hintOpen[side] = lv; this._renderHints(); });
+      btn.addEventListener('click', () => { unlock(lv); this.hintOpen[side] = lv; this._renderHints(); this._showHint(); });
       this.hintEl.appendChild(h('div.hint-head', null,
         h('span.hint-lbl', { html: '💡 İpucu · <span class="muted">' + (side === 'before' ? 'öncesi' : 'sonrası') + '</span>' }),
         dots, btn));
@@ -327,6 +327,26 @@
         this.hintEl.appendChild(h('div.feedback.info.hint-txt', null,
           h('div.hint-k', { text: (open + 1) + ' · ' + names[open] }), h('div', { html: texts[open] })));
       }
+    }
+    /** Açılan ipucu metni kaydırılan kutunun dışında kalmasın: yalnızca o kutu kaydırılır (sayfa yerinden oynamaz) */
+    _showHint() {
+      const t = this.hintEl.querySelector('.hint-txt');
+      if (!t) return;
+      requestAnimationFrame(() => {
+        for (let a = t.parentElement; a && a !== document.body; a = a.parentElement) {
+          const o = getComputedStyle(a).overflowY;
+          if ((o === 'auto' || o === 'scroll') && a.scrollHeight > a.clientHeight + 1) {
+            const ar = a.getBoundingClientRect(), tr = t.getBoundingClientRect(), hr = this.hintEl.getBoundingClientRect();
+            let dy = 0;
+            if (tr.bottom > ar.bottom - 6) dy = tr.bottom - ar.bottom + 6;
+            // sığıyorsa ipucu başlığı (düğme) da görünür kalsın; sığmıyorsa metnin başı görünür kalsın
+            const top = hr.bottom - hr.top <= ar.bottom - ar.top - 10 ? hr.top : tr.top;
+            if (top - dy < ar.top + 4) dy = top - ar.top - 4;
+            if (dy) a.scrollBy({ top: dy, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            return;
+          }
+        }
+      });
     }
     _resetMid() {
       if (this.two) return this._resetTwo();
