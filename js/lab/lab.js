@@ -930,6 +930,8 @@
       // yapılırsa o kare boş tuval olarak ekrana düşer (açık temada beyaz parlama).
       if (busy && renderedLast && !Lab.paused) adaptPixelRatio(dt);
       Lab.renderer.render(Lab.scene, Lab.camera);
+      // tuval hâlâ doluyken: kanıt anlarının küçük görüntüsü (göz atma kartı için)
+      if (T.PeekEv) T.PeekEv.afterRender();
       renderedLast = busy;
     };
     loop();

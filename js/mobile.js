@@ -1,4 +1,4 @@
-/* Telefon yatay düzeni (genişlik ≤ 900, yükseklik ≤ 500, yatay).
+/* Telefon yatay düzeni (dokunmatik, yükseklik ≤ 500, yatay; genişlik sınırı yok).
    Masaüstü ve tablette hiçbir şey değişmez: tüm kurallar html.phone-l altındadır.
    1) Görev şeridi ve "Laboratuvara dön" düğmesi üst bara taşınır (tek ince satır).
    2) Aşama gövdesindeki bölümler sekmelere ayrılır; her seferinde biri tam boy görünür.
@@ -9,7 +9,9 @@
   'use strict';
   const T = window.TUY || (window.TUY = {});
   const html = document.documentElement;
-  const mq = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (max-width: 932px)');
+  // genişlik sınırı yok: yeni büyük telefonlar (ör. Pro Max, yatayda 956 px ve üstü) de yakalansın.
+  // Dokunmatik ekran şartı, kısa bir masaüstü penceresinin telefon düzenine geçmesini önler; tabletler 500 px'ten yüksektir.
+  const mq = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
   const mqp = window.matchMedia('(orientation: portrait) and (max-width: 500px)'); // dikey telefon
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));

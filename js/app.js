@@ -435,7 +435,7 @@
     /** Çalışma kartından laboratuvara göz at */
     peekLab(on) {
       let btn = U.$('#peek-back');
-      if (!on) { if (btn) btn.remove(); if (this.current > 1) { U.$('#workspace').classList.remove('hidden'); U.$('#model-canvas').style.display = ''; T.Lab.setPaused(true); } return; }
+      if (!on) { if (T.PeekEv) T.PeekEv.hide(); if (btn) btn.remove(); if (this.current > 1) { U.$('#workspace').classList.remove('hidden'); U.$('#model-canvas').style.display = ''; T.Lab.setPaused(true); } return; }
       U.$('#workspace').classList.add('hidden');
       U.$('#model-canvas').style.display = 'none';
       T.Lab.setPaused(false);
@@ -443,6 +443,7 @@
       btn = U.h('button.btn.primary#peek-back', { text: '← Aşamaya dön', style: { position: 'fixed', left: '50%', bottom: '18px', transform: 'translateX(-50%)', zIndex: 70 } });
       btn.addEventListener('click', () => this.peekLab(false));
       document.body.appendChild(btn);
+      if (T.PeekEv) T.PeekEv.show();
     }
   };
   T.App = App;

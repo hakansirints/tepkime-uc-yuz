@@ -369,15 +369,22 @@
         p.camera.updateProjectionMatrix();
         const y = H - rect.bottom;
         r.setViewport(rect.left, y, rect.width, rect.height);
-        // kayan bir bölümün içindeyse (telefonda 2. aşama Kontrol) yalnızca görünen kısmı çiz:
-        // tuval kartların üstünde durur, kırpılmazsa model sekmelerin ve alt şeridin üzerine taşar
-        const clipEl = p.el.closest('.grid-build');
-        let cTop = rect.top, cBot = rect.bottom;
-        if (clipEl && clipEl.scrollHeight > clipEl.clientHeight + 1) {
-          const c = clipEl.getBoundingClientRect();
-          cTop = Math.max(cTop, c.top); cBot = Math.min(cBot, c.bottom);
-          if (cBot - cTop < 2) continue;
+        // kayan bölümlerin içindeyse (telefonda alt alta dizilen kartlar) yalnızca görünen kısmı çiz:
+        // tuval kartların üstünde durur, kırpılmazsa model başlıkların, sekmelerin ve alt şeridin üzerine taşar
+        if (!p._clipAt || time - p._clipAt > 0.5) {
+          p._clipAt = time; p._clips = [];
+          for (let a = p.el.parentElement; a && a !== document.body; a = a.parentElement) {
+            const o = getComputedStyle(a).overflowY;
+            if (o === 'auto' || o === 'scroll' || o === 'hidden') p._clips.push(a);
+          }
         }
+        let cTop = rect.top, cBot = rect.bottom;
+        for (const a of p._clips) {
+          if (a.scrollHeight <= a.clientHeight + 1) continue;
+          const c = a.getBoundingClientRect();
+          cTop = Math.max(cTop, c.top); cBot = Math.min(cBot, c.bottom);
+        }
+        if (cBot - cTop < 2) continue;
         r.setScissor(rect.left, H - cBot, rect.width, cBot - cTop);
         r.render(p.scene, p.camera);
         Viewer._maskPanel(p, rect, y);

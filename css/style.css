@@ -2660,3 +2660,50 @@ html.phone-p .grid-three.s5 > .rep-col:nth-child(2) { height: clamp(270px, 42svh
 html.phone-p .grid-three.s5 > .rep-col:nth-child(3) { max-height: none; overflow: visible; }
 html.phone-p .grid-three.s5 > .rep-col:nth-child(3) > .sym-panel { min-height: 0; overflow: visible; }
 html.phone-p .s5 .equation { font-size: 18px; }
+/* 7. aşama sonu (telefon dikey): sütunlar tek akışa açılır, öneri düğmeleri kayan alanın altına sabitlenir */
+html.phone-p .fin-grid, html.phone-p .fin-col { display: contents; }
+html.phone-p .fin-cta { order: 99; position: sticky; bottom: 0; z-index: 2; flex-shrink: 0; margin-top: -4px; padding: 10px 0 2px;
+  background: linear-gradient(transparent, var(--glass-solid) 10px), linear-gradient(transparent 10px, var(--glass-solid) 10px); }
+html.phone-p .fin-cta .btn.ghost { background: var(--glass-solid); }
+/* Laboratuvara göz at: "Bu kapta neler oldu?" kanıt kartı (peekev.js) */
+#peek-ev { position: fixed; z-index: 70; left: 12px; right: 12px; margin: 0 auto; max-width: 420px; display: flex; flex-direction: column;
+  border-radius: 16px; background: var(--glass-solid); color: var(--text); box-shadow: 0 8px 26px -10px rgba(10, 20, 40, .45), inset 0 0 0 1px var(--line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: peIn .35s var(--ease) both; overflow: hidden; }
+@keyframes peIn { from { opacity: 0; transform: translateY(-8px); } }
+#peek-ev .pe-bar { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 12px 6px 14px; cursor: pointer; font-size: 13.5px; }
+#peek-ev .pe-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 16px; }
+#peek-ev .pe-bar b { color: var(--ok); font-weight: 750; white-space: nowrap; }
+#peek-ev .pe-ics { font-size: 15px; letter-spacing: 1px; white-space: nowrap; }
+#peek-ev .pe-n { margin-left: auto; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+#peek-ev .pe-car { font-size: 13px; color: var(--muted); transition: transform .3s var(--ease); }
+#peek-ev.open .pe-car { transform: rotate(180deg); }
+#peek-ev.open .pe-ics { display: none; }
+#peek-ev .pe-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s var(--ease); min-height: 0; }
+#peek-ev.open .pe-body { grid-template-rows: 1fr; }
+#peek-ev .pe-list { min-height: 0; overflow: hidden auto; padding: 0 6px; }
+#peek-ev.open .pe-list { padding-bottom: 6px; }
+#peek-ev .pe-row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 6px; border-radius: 11px; cursor: pointer; }
+#peek-ev .pe-row + .pe-row { margin-top: 2px; }
+#peek-ev .pe-row:hover, #peek-ev .pe-row.on { background: color-mix(in srgb, var(--c) 13%, transparent); }
+#peek-ev .pe-row:focus-visible { outline: 2px solid var(--c); outline-offset: -2px; }
+#peek-ev .pe-th { position: relative; flex: none; width: 42px; height: 42px; border-radius: 10px; background: color-mix(in srgb, var(--c) 14%, transparent) center / cover no-repeat;
+  box-shadow: inset 0 0 0 1.5px var(--c); display: grid; place-items: center; font-size: 20px; overflow: hidden; }
+#peek-ev .pe-th em { position: absolute; right: 2px; bottom: 2px; font-style: normal; font-size: 10px; line-height: 1; padding: 2px 3px; border-radius: 5px; background: rgba(255, 255, 255, .88); }
+#peek-ev .pe-th.sp svg { width: 100%; height: 100%; }
+#peek-ev .pe-tx { min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+#peek-ev .pe-tx b { font-size: 13.5px; }
+#peek-ev .pe-tx small { font-size: 12px; color: var(--muted); }
+#peek-ev .pe-go { margin-left: auto; color: var(--c); font-weight: 800; font-size: 16px; padding: 0 4px; }
+#peek-ring { position: fixed; z-index: 69; pointer-events: none; border-radius: 50%; border: 3px solid var(--c);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 25%, transparent); animation: peRing 1.4s ease-out infinite; }
+@keyframes peRing { 0% { opacity: 1; transform: scale(.85); } 70% { opacity: .9; transform: scale(1.04); } 100% { opacity: 0; transform: scale(1.12); } }
+/* yatay telefon ve geniş ekran: kart sağ üstte dar sütun */
+@media (min-width: 700px) { #peek-ev { left: auto; right: 14px; width: 290px; margin: 0; } }
+@media (max-height: 600px) {
+  #peek-ev .pe-bar { min-height: 36px; padding: 4px 10px 4px 12px; font-size: 12.5px; }
+  #peek-ev .pe-th { width: 34px; height: 34px; font-size: 16px; }
+  #peek-ev .pe-tx b { font-size: 12.5px; } #peek-ev .pe-tx small { font-size: 11px; }
+  #peek-ev .pe-row { padding: 3px 5px; gap: 8px; }
+}
+@media (max-width: 359px) { #peek-ev .pe-n { display: none; } }
+@media (prefers-reduced-motion: reduce) { #peek-ev, #peek-ring { animation: none; } #peek-ev .pe-body, #peek-ev .pe-car { transition: none; } }
