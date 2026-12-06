@@ -23,7 +23,6 @@
         return;
       }
       S.load();
-      if (T.Home) T.Home.show(); // anasayfa açılışta; laboratuvar arkada yüklenir
       try {
         await T.Lab.init(U.$('#lab-canvas'), progress);
       } catch (err) {
@@ -41,7 +40,8 @@
       this.go(Math.min(d.stage || 1, d.maxStage || 1), true);
       // Açılış doğrudan masa görünümünde (tepkime seçiliyse yakın görünümde)
       if (this.current === 1 && S.data.reaction && T.Lab.viewName === 'bench') T.Lab.setView('close');
-      // karşılama kartı artık anasayfanın içinde (aşama balonları); ⚙ → Yardım ile tam kart açılır
+      // giriş sayfası: karşılama kartı her açılışta (ilerleme varsa "Devam et" düğmesiyle)
+      if (!this._welcomed) { this._welcomed = true; setTimeout(() => this.help(true), 350); }
     },
     bindTop() {
       // açık / koyu tema
@@ -103,14 +103,15 @@
       setBtn.addEventListener('click', (e) => { e.stopPropagation(); openMenu(menu.classList.contains('hidden')); });
       menu.addEventListener('click', (e) => {
         const it = e.target.closest('.sm-item');
-        if (it && (it.id === 'btn-help' || it.id === 'btn-restart' || it.id === 'btn-guide-sm' || it.id === 'btn-home')) openMenu(false);
+        if (it && (it.id === 'btn-help' || it.id === 'btn-restart' || it.id === 'btn-guide-sm')) openMenu(false);
       });
       document.addEventListener('pointerdown', (e) => { if (!menu.classList.contains('hidden') && !e.target.closest('.settings-wrap')) openMenu(false); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { openMenu(false); setBtn.focus(); } });
       U.$('#btn-help').addEventListener('click', () => this.help());
-      // 🏠 anasayfaya dönüş: ⚙ menüsü ve marka
-      U.$('#btn-home').addEventListener('click', () => T.Home.show());
-      U.$('#topbar .brand').addEventListener('click', () => T.Home.show());
+      // 🏠 ana sayfa: giriş sayfasını yeniden açar (üst bardaki düğme ve logo)
+      U.$('#btn-home').addEventListener('click', () => this.home());
+      const brand = U.$('#topbar .brand');
+      if (brand) { brand.style.cursor = 'pointer'; brand.title = 'Ana sayfa'; brand.addEventListener('click', () => this.home()); }
       U.$('#btn-tutorial').addEventListener('click', (e) => {
         e.preventDefault();
         T.Guide.toggleMenu();
@@ -130,27 +131,47 @@
       window.addEventListener('pointerdown', () => { T.Audio.init(); T.Audio.resume(); }, { once: true });
     },
     help(first) {
-      const cur = this.current || 1, done = S.data.done || {};
-      // 7 aşama, 4 durakta: öğrencinin bilişsel yükünü azaltır
-      const PHASES = [
-        { t: 'Keşfet', v: 'Deneyi yap, gördüğünü yaz', n: [1] },
-        { t: 'Modelle', v: 'Taneciklerle açıkla', n: [2, 3, 4] },
-        { t: 'Bağla', v: 'Üç yüzü birleştir', n: [5, 6] },
-        { t: 'Eleştir', v: 'Hatalı modeli onar', n: [7] }
-      ];
-      const stepLi = (n) => `<li class="${n === cur ? 'on' : done[n] ? 'done' : ''}"><span>${done[n] && n !== cur ? '✓' : n}</span>${S.STAGES[n - 1].short}</li>`;
-      const map = PHASES.map((p) => `<div class="wl-ph${p.n.includes(cur) ? ' on' : ''}"><span class="wl-ph-t">${p.t}</span><b>${p.v}</b><ol>${p.n.map(stepLi).join('')}</ol></div>`).join('');
-      const html = `
-        <div class="wl">
+      const d = S.data, done = d.done || {};
+      const cur = d.reaction ? (this.current || 1) : 0;
+      // yedi aşama: ilerleme halkası + ikonlu liste; renkler evreyi gösterir
+      // (Keşfet = makroskobik turuncu, Modelle = tanecik mavi, Bağla = sembolik mor, Eleştir = kırmızı)
+      const IC = {
+        1: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        2: '<circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
+        3: '<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0L5 7ZM19 7l-3 6a3 3 0 0 0 6 0l-3-6Z"/>',
+        4: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+        5: '<path d="M12 4 3.5 19h17L12 4Z"/><circle cx="12" cy="4" r="1.6"/><circle cx="3.5" cy="19" r="1.6"/><circle cx="20.5" cy="19" r="1.6"/>',
+        6: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+        7: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8Z"/>'
+      };
+      const PH = [0, 1, 2, 2, 2, 3, 3, 4];
+      const R = 62, L = 2 * Math.PI * R, GAP = 6, SEG = L / 7 - GAP;
+      const arcs = S.STAGES.map((s, i) => {
+        const n = s.n, on = done[n] || n === cur;
+        return `<circle class="wl-ph${PH[n]}${on ? ' on' : ''}${n === cur ? ' cur' : ''}" cx="75" cy="75" r="${R}" stroke-dasharray="${SEG.toFixed(2)} ${(L - SEG).toFixed(2)}" stroke-dashoffset="${(-i * (SEG + GAP)).toFixed(2)}"/>`;
+      }).join('');
+      const items = S.STAGES.map((s) => {
+        const n = s.n, c = n === cur, ok = done[n] && !c;
+        const ico = ok ? '✓' : `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+        return `<li class="wl-ph${PH[n]}${c ? ' cur' : ok ? ' done' : ''}"><span class="wl-ib">${ico}</span><span>${s.short}</span></li>`;
+      }).join('');
+      const mid = cur ? `<b>${cur}</b><span>/ 7 aşama</span>` : '<b>7</b><span>aşama</span>';
+      const sub = cur ? `Kaldığın yer: ${S.STAGES[cur - 1].short}` : 'Her tepkimede aynı yol';
+      const stepsHtml = `<div class="wl-sec"><b>Yolun · 7 aşama</b><span>${sub}</span></div>
+              <div class="wl-prog" aria-label="Yedi aşama${cur ? ', şu an ' + cur + '. aşama' : ''}">
+                <div class="wl-ring" aria-hidden="true"><svg viewBox="0 0 150 150">${arcs}</svg><div class="wl-ring-mid">${mid}</div></div>
+                <ol class="wl-plist">${items}</ol>
+              </div>`;
+      const head = `
           <header class="wl-head">
             <div class="wl-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div>
-              <div class="wl-kicker">${first ? 'Hoş geldin, araştırmacı' : 'Yardım'} · Sanal kimya laboratuvarı</div>
+            <div class="wl-tt">
+              <div class="wl-kicker">${first ? 'Hoş geldin, araştırmacı' : 'Yardım'} · Etkileşimli kimya laboratuvarı</div>
               <h2>Tepkimenin Üç Yüzü</h2>
             </div>
-          </header>
-          <div class="wl-grid">
-            <div class="wl-col">
+            ${first ? '<button class="btn primary wl-start" id="help-ok" type="button"></button>' : ''}
+          </header>`;
+      const left = `
               <div class="wl-hook">
                 <h3 class="wl-q">İki madde karışınca <em>gerçekte ne olur?</em></h3>
                 <p class="wl-lead">Kimyacılar bir tepkimeye üç farklı gözle bakar. Sen de aynı tepkimeyi önce gözlemleyecek, sonra taneciklerle modelleyecek, en sonunda sembollerle yazacaksın.</p>
@@ -160,33 +181,89 @@
                 <div class="wl-lv micro"><em>Neden oluyor?</em><i>⚛</i><b>Tanecik</b><small>Atom, iyon, molekül</small></div>
                 <div class="wl-lv sym"><em>Nasıl yazarım?</em><i>✎</i><b>Sembolik</b><small>Formül ve denklem</small></div>
               </div>
-              <div class="wl-note"><i aria-hidden="true">⚖️</i><span><b>Tek büyük fikir:</b> Tepkimede atomlar yok olmaz, yoktan var olmaz; yalnızca <b>yeniden düzenlenir</b>.</span></div>
-            </div>
-            <div class="wl-col">
-              <div class="wl-sec"><b>Yol haritan</b><span>Her tepkime 7 aşama · 4 durak</span></div>
-              <div class="wl-map">${map}</div>
-              <div class="wl-sec"><b>Her aşamada nasıl çalışırsın?</b></div>
-              <ol class="wl-cycle">
-                <li><b>Düşün</b><span>Önce kendi tahminini yap.</span></li>
-                <li><b>Dene</b><span>Modeli kur, deneyi çalıştır.</span></li>
-                <li><b>Açıkla</b><span>Gördüğünü kendi cümlenle yaz.</span></li>
-              </ol>
-              <ul class="wl-tips">
-                <li>🧪 Küçük beheri büyük kaba <b>sürükle</b></li>
-                <li>🖱 Sürükle: <b>döndür</b> · tekerlek: <b>yakınlaştır</b></li>
-                <li>💡 Dönütler cevabı değil, <b>ipucu</b> verir</li>
-                <li>🔁 Yanılmak serbest, istediğin kadar dene</li>
-              </ul>
-            </div>
-          </div>
-          <div class="wl-cta">
-            <button class="btn primary wl-go" id="help-ok"><span>${first ? '🧪' : '✓'}</span><span><b>${first ? 'Başla' : 'Tamam'}</b><small>Her aşamada kısa bir rehber açılır · 🎓 ile yeniden açabilirsin</small></span></button>
-          </div>
-        </div>`;
-      const close = U.modal(html, { cls: 'welcome' });
-      U.$('#help-ok').onclick = close;
+              <div class="wl-note"><i aria-hidden="true">⚖️</i><span><b>Tek büyük fikir:</b> Tepkimede atomlar yok olmaz, yoktan var olmaz; yalnızca <b>yeniden düzenlenir</b>.</span></div>`;
+      // ⚙ Yardım: aynı içerik kart olarak (liste yok, aşamalar sağda)
+      if (!first) {
+        U.modal(`<div class="wl">${head}<div class="wl-grid"><div class="wl-col">${left}</div><div class="wl-col">${stepsHtml}</div></div></div>`, { cls: 'welcome' });
+        return;
+      }
+      // giriş sayfası: sağda madde çifti (tepkime) seçimi
+      const comp = d.completedReactions || {};
+      const list = T.REACTION_LIST.map((r, i) => `
+                <li data-id="${r.id}" class="${r.id === d.reaction ? 'on' : ''}${comp[r.id] ? ' done-mark' : ''}" tabindex="0" role="button" style="--i:${i}">
+                  <span class="r-no">${String(r.no).padStart(2, '0')}</span>
+                  <div class="r-main"><div class="r-name">${r.name}</div>
+                    <div class="r-pair"><span class="r-chip">${r.fixed.solid ? 'katı' : 'çözelti'}</span><span class="r-plus">+</span><span class="r-chip">çözelti</span>${r.id === d.reaction ? `<span class="wl-badge">Devam ediyor · Aşama ${cur}</span>` : ''}</div></div>
+                  <span class="r-go" aria-hidden="true">›</span></li>`).join('');
+      const nDone = Object.keys(comp).filter((k) => comp[k]).length;
+      const right = `
+              <div class="wl-pick">
+                <h3>Hangi iki maddeyi karıştıracaksın?</h3>
+                <p>Bir madde çifti seç; laboratuvarda deneyi sen yapacaksın.</p>
+                <label class="rp-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Madde ara… (ör. asit, karbonat)" aria-label="Madde ara"></label>
+                <ul class="wl-rlist">${list}</ul>
+                <p class="wl-rempty" hidden>Bu aramayla eşleşen tepkime yok.</p>
+                <div class="wl-pnote">${T.REACTION_LIST.length} tepkime · ${nDone ? `<b>${nDone} tamamlandı</b>` : 'Seçimi sonra laboratuvarda da değiştirebilirsin'}</div>
+              </div>`;
+      // giriş sayfası: kart değil, tam ekran sayfa (laboratuvar arkada hazır bekler)
+      const old = document.getElementById('intro');
+      if (old) old.remove();
+      const page = document.createElement('section');
+      page.id = 'intro';
+      page.setAttribute('aria-label', 'Giriş');
+      page.innerHTML = `${head}<div class="wl wl-page"><div class="wl-body"><div class="wl-grid"><div class="wl-col">${left}${stepsHtml}</div><div class="wl-col">${right}</div></div></div></div>`;
+      document.body.appendChild(page);
+      document.documentElement.classList.add('intro-on');
+      const ok = U.$('#help-ok', page);
+      let sel = d.reaction || null;
+      const paint = () => {
+        U.$$('.wl-rlist li', page).forEach((li) => li.classList.toggle('on', li.dataset.id === sel));
+        ok.innerHTML = sel && sel === d.reaction ? `<span aria-hidden="true">▶</span> <span class="wl-sl">Devam et · </span>Aşama ${cur}`
+          : sel ? '<span aria-hidden="true">🧪</span> <span class="wl-sl">Bu tepkimeyle </span>Başla' : '<span aria-hidden="true">🧪</span> Başla';
+      };
+      const pick = (li) => { sel = li.dataset.id; paint(); try { T.Audio.click(); } catch (e) { /* ses yok */ } };
+      U.$$('.wl-rlist li', page).forEach((li) => {
+        li.addEventListener('click', () => pick(li));
+        li.addEventListener('dblclick', () => ok.click());
+        li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (li.dataset.id === sel) ok.click(); else pick(li); } });
+      });
+      const q = U.$('.rp-search input', page);
+      q.addEventListener('input', () => {
+        const v = U.normTR(q.value.trim());
+        let n = 0;
+        U.$$('.wl-rlist li', page).forEach((li) => {
+          const r = T.REACTIONS[li.dataset.id];
+          const hit = !v || U.normTR(r.name + ' ' + r.fixed.name + ' ' + r.added.name).includes(v);
+          li.hidden = !hit; if (hit) n++;
+        });
+        U.$('.wl-rempty', page).hidden = n > 0;
+      });
+      paint();
+      const onLi = U.$('.wl-rlist li.on', page);
+      // seçili tepkime listede görünsün (yalnızca liste kendi içinde kayıyorsa; sayfayı kaydırma)
+      const rl = U.$('.wl-rlist', page);
+      if (onLi && rl.scrollHeight > rl.clientHeight + 2) {
+        const off = onLi.getBoundingClientRect().top - rl.getBoundingClientRect().top;
+        if (off + onLi.offsetHeight > rl.clientHeight) rl.scrollTop = off - 8;
+      }
+      ok.focus({ preventScroll: true });
+      ok.onclick = () => {
+        document.documentElement.classList.remove('intro-on');
+        page.classList.add('out');
+        setTimeout(() => page.remove(), 360);
+        try { T.Audio.init(); T.Audio.resume(); } catch (e) { /* ses yok */ }
+        // başka bir tepkime seçildiyse 1. aşamada o tepkimeyi kur (ilerleme varsa onay sorulur)
+        if (sel && sel !== d.reaction) {
+          if (this.current !== 1) this.go(1, true);
+          T.Stage1.choose(sel);
+        }
+      };
     },
-    renderStepper() {
+    /** 🏠 Ana sayfa: giriş sayfasını yeniden aç (ilerleme korunur) */
+    home() {
+      U.closeModal();
+      this.help(true);
+    },    renderStepper() {
       const nav = U.$('#stepper');
       nav.innerHTML = '';
       const d = S.data;

@@ -195,7 +195,7 @@
   const KEY = 'tuy-rehber-v1';
   const pref = (() => { try { return Object.assign({ seen: {}, auto: true }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { seen: {}, auto: true }; } })();
   const savePref = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) { /* yok */ } };
-  const modalOpen = () => { const m = $('#modal'); return document.documentElement.classList.contains('home-on') || (!!m && !m.classList.contains('hidden')); };
+  const modalOpen = () => { const m = $('#modal'); return document.documentElement.classList.contains('intro-on') || (!!m && !m.classList.contains('hidden')); };
 
   const Guide = {
     active: false,

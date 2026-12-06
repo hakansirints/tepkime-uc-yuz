@@ -1,0 +1,18 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <!-- Tepkimenin Üç Yüzü · "Üç köşe": makroskobik (turuncu), tanecik (mavi), sembolik (mor) -->
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2a52"/><stop offset="1" stop-color="#0b1024"/></linearGradient>
+    <linearGradient id="a" x1="32" y1="15" x2="15" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff9f0a"/><stop offset="1" stop-color="#0a84ff"/></linearGradient>
+    <linearGradient id="b" x1="15" y1="46" x2="49" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient>
+    <linearGradient id="c" x1="49" y1="46" x2="32" y2="15" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#bf5af2"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#t)"/>
+  <g stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M32 15 L15 46" stroke="url(#a)"/><path d="M15 46 L49 46" stroke="url(#b)"/><path d="M49 46 L32 15" stroke="url(#c)"/>
+  </g>
+  <circle cx="32" cy="35.5" r="6.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/>
+  <circle cx="32" cy="35.5" r="3" fill="#fff"/>
+  <circle cx="32" cy="15" r="7" fill="#ff9f0a" stroke="#0b1024" stroke-width="2"/>
+  <circle cx="15" cy="46" r="7" fill="#0a84ff" stroke="#0b1024" stroke-width="2"/>
+  <circle cx="49" cy="46" r="7" fill="#bf5af2" stroke="#0b1024" stroke-width="2"/>
+</svg>
