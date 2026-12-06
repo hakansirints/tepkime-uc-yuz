@@ -565,7 +565,8 @@
         if (over()) { wrapEl.classList.add('sm'); if (over()) { wrapEl.classList.remove('sm'); wrapEl.classList.add('xs'); } }
       };
       const ro = new ResizeObserver(() => fitSize());
-      ro.observe(wrapEl);
+      // yatay telefonda .s6w kutusuz (display: contents) olur: boyut değişimi kapsayıcıdan izlenir
+      ro.observe(M);
       const paint0 = paint; paint = () => { paint0(); fitSize(); };
       paint();
       if (done) success();
