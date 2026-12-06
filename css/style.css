@@ -2561,3 +2561,63 @@ html.phone-l #btn-to-lab { display: none !important; }/* yatay telefonda üstte 
 html.phone-l:not(.phone-p) #ws-card > .ws-rx { min-height: 26px; padding-top: 1px; padding-bottom: 1px; }
 html.phone-l:not(.phone-p) #ws-card > .ws-rx .rx-tx { font-size: 12px; }
 html.phone-l:not(.phone-p) #ws-card > .ws-rx .rx-lab { width: 22px; height: 22px; }
+/* 6. aşama Görev 1 — iyon kaynağı: şerit hedefle aynı çerçeve, soldaki kart durgun, hedef yönlendirir */
+.s6w-card.bf { background: color-mix(in srgb, var(--fill) 85%, transparent); }
+.s6w-card.bf > h4 { color: var(--muted); }
+.s6w-card.bf .s6w-g { background: color-mix(in srgb, var(--fill-2) 45%, transparent); border-color: transparent; }
+.s6w-card.bf .s6i { filter: saturate(.55); opacity: .82; }
+.s6w-ro { margin: -4px 0 0; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.s6w-pool { border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent-soft) 55%, transparent); flex-wrap: wrap; }
+.s6w-pool > b { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.s6w-pool > b small { font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.s6w-pc:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.s6w-g.nw.wait { border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent-soft) 70%, transparent); animation: s6wWait 1.8s ease-in-out infinite; }
+.s6w-g.nw.wait > span b { color: var(--accent); }
+.s6w-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 18em; text-align: center; }
+.s6w-g.nw.wait .s6w-slot { color: var(--accent); font-weight: 650; font-size: 13.5px; }
+.s6w-slot i { font-style: normal; font-size: 18px; line-height: 1; animation: s6wDown 1.4s ease-in-out infinite; }
+@keyframes s6wWait { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent); } }
+@keyframes s6wDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+.s6w-fly { position: fixed; z-index: 400; pointer-events: none; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
+html.phone-l .s6w-ro { font-size: 9.5px; margin: -2px 0 0; }
+html.phone-l .s6w-pool { border-width: 1.5px; }
+html.phone-l .s6w-pool > b { display: inline; font-size: 10.5px; }
+html.phone-l .s6w-pool > b small { display: none; }
+html.phone-p .s6w-pool > b { flex-basis: 100%; }
+html.phone-p .s6w-pool > b small { display: inline; font-size: 10.5px; }
+html.phone-l .s6w-g.nw.wait .s6w-slot { font-size: 11px; }
+html.phone-l .s6w-slot i { font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .s6w-g.nw.wait, .s6w-slot i { animation: none; } }html.phone-l:not(.phone-p) .s6w-ro { display: none; }
+
+/* 3. aşama — tek yönerge kartın başlığında, Sonra kartı sırası gelince açılır, aranan atom anahtarda */
+.track-a .mpanel .ptitle { flex-wrap: wrap; row-gap: 5px; }
+.trk-call { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 5px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 80%, var(--glass-strong)); border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); }
+.trk-call:empty { display: none; }
+.trk-call b { color: inherit; }
+.trk-call.warn { color: var(--warn); background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+.trk-call.good { color: var(--ok); background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+.trk-call.good .ev { color: inherit; }
+.trk-call.lock { color: var(--muted); background: var(--fill); border: 1px solid var(--line); font-weight: 650; }
+.trk-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 3px; border-radius: 999px; background: var(--glass-strong); color: var(--text); border: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+.trk-chip i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset -2px -3px 4px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.12); }
+.track-a .mpanel.trk-lock { opacity: .78; }
+.track-a .mpanel.trk-lock .ptitle .n { background: var(--fill-2); color: var(--muted); }
+.trk-keys span.hl { padding: 1px 8px 1px 3px; border-radius: 999px; background: color-mix(in srgb, #ffd84a 28%, var(--glass-strong)); box-shadow: 0 0 0 1.5px #ffd84a; color: var(--text); }
+.trk-keys span.hl::after { content: "aranan"; font-size: 10px; font-weight: 800; color: #9a6b00; margin-left: 3px; }
+[data-theme=dark] .trk-keys span.hl::after { color: #ffd84a; }
+.trk-steps { display: none; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.trk-steps span { display: flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px; border-radius: 999px; background: var(--fill); }
+.trk-steps span i { width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 10px; background: var(--glass-strong); }
+.trk-steps span.on { background: var(--accent-soft); color: var(--text); box-shadow: 0 0 0 1.5px var(--accent); }
+.trk-steps span.on i { background: var(--accent); color: #fff; }
+.trk-steps span.ok { color: var(--ok); } .trk-steps span.ok i { background: var(--ok); color: #fff; }
+.trk-steps em { font-style: normal; opacity: .5; }
+html.phone-p .trk-side > .trk-now { display: none; }
+html.phone-p .trk-side > .trk-steps { display: flex; order: 2; }
+html.phone-l .trk-call { font-size: 11.5px; padding: 3px 8px; }
+html.phone-l .trk-chip { font-size: 10.5px; }/* 6. aşama: boş mesaj alanı düğmeden yer çalmasın (düğme tek satır, tam genişlik) */
+html.phone-p .s6-foot .s6-msg:empty { display: none; }
+/* telefonda yönerge kartın içinde: tekrar eden bilgi kutusu yerine adımlar ve renk anahtarı */
+html.phone-p .trk-side .feedback.info { display: none; }
+html.phone-p .trk-side:has(> div:not([class]) > .feedback.info) > .trk-keys { display: flex; }

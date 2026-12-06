@@ -32,6 +32,10 @@
       this.capA = h('div.pnote.trk-cap');
       this.pBefore.appendChild(this.capB);
       this.pAfter.appendChild(this.capA);
+      // tek yönerge: dokunulacak kartın başlığında (kadraj başlıkla birlikte ona yer açar)
+      this.callB = h('div.trk-call'); this.callA = h('div.trk-call');
+      this.pBefore.querySelector('.ptitle').appendChild(this.callB);
+      this.pAfter.querySelector('.ptitle').appendChild(this.callA);
       // Önce → Sonra oku: canlandırma sırasında sarı, görev bitince yeşil
       this.arrow = U.trkArrow();
       this.side = h('div.side-card.trk-side');
@@ -42,6 +46,9 @@
       this.vb = V().addPanel(this.pBefore, { fitPad: 1.2, onPick: (hit) => this.pickBefore(hit) });
       this.va = V().addPanel(this.pAfter, { fitPad: 1.2, onPick: (hit) => this.pickAfter(hit) });
       this.vb.onUpdate((dt) => this._tick(dt));
+      this._tt = 0; this._warnA = this._warnB = null;
+      this._rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.va.onUpdate((dt) => { this._tt += dt; this._wave(); });
       this.playBtn.addEventListener('click', () => this.play());
       this.slider.addEventListener('input', () => {
         if (!this.rearr) return;
@@ -125,6 +132,7 @@
       this.step = 1;
       this.chosenB = null;
       this.mapInfo = null;
+      this._warnA = this._warnB = null;
       this.rewinding = false;
       if (this.rearr) { this.rearr.pause(); this.rearr.untrack(); this.rearr.seek(0); this.showAnim(false); this.slider.value = 0; }
       this._phase();
@@ -176,12 +184,60 @@
       this.side.appendChild(this.fbEl);
       const leg = h('div.legend.trk-keys');
       const els = new Set(); this.bIds.concat(this.aIds).forEach((sid) => T.SPECIES[sid].atoms.forEach((a) => els.add(a.el)));
-      T.EL_ORDER.filter((e) => els.has(e)).forEach((e) => leg.appendChild(h('span', null, h('i', { style: { background: U.hex(T.ELEMENTS[e].color) } }), h('b', { text: e }), ' ' + T.ELEMENTS[e].name)));
+      // telefonda alttaki kutu: cümle yerine kısa adım şeridi (yönerge kartın içinde)
+      if (cur <= 2) {
+        const L = ['Dokun', 'İzle', 'Bul'], sw = h('div.trk-steps');
+        L.forEach((x, i) => { if (i) sw.appendChild(h('em', { text: '→' })); sw.appendChild(h('span' + (i < cur ? '.ok' : i === cur ? '.on' : ''), null, h('i', { text: i < cur ? '✓' : String(i + 1) }), x)); });
+        this.side.appendChild(sw);
+      }
+      T.EL_ORDER.filter((e) => els.has(e)).forEach((e) => leg.appendChild(h('span' + (e === t.el && cur <= 2 ? '.hl' : ''), null,h('i', { style: { background: U.hex(T.ELEMENTS[e].color) } }), h('b', { text: e }), ' ' + T.ELEMENTS[e].name)));
       leg.appendChild(h('span.tk', null, h('i'), 'Takip edilen atom'));
       this.side.appendChild(leg);
       this.fbState = null;
       this.paintCaps();
       this.strip();
+    },
+    /** Dokunma zemini: tanecik düğme gibi görünür (kameraya dönük açık disk + ince kenar + sırayla yayılan halka).
+        Disk dokunulabilir: taneciğin çevresine dokunmak da onu seçer. */
+    _plates(groups, on) {
+      (groups || []).forEach((g, i) => {
+        let p = g.userData.tapPl;
+        if (on && !p) {
+          const R = g.userData.radius + 0.32, face = function () {
+            this.parent.getWorldQuaternion(_q3); this.quaternion.copy(_q3.invert().multiply(_cam3)); this.updateMatrixWorld(true);
+          };
+          const mat = (o) => new THREE.MeshBasicMaterial(Object.assign({ color: 0x0a84ff, transparent: true, depthWrite: false }, o));
+          const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 48), mat({ opacity: 0.09 }));
+          const edge = new THREE.Mesh(new THREE.TorusGeometry(R, 0.022, 6, 72), mat({ opacity: 0.5 }));
+          const wave = new THREE.Mesh(new THREE.TorusGeometry(R, 0.045, 6, 72), mat({ opacity: 0, depthTest: false }));
+          disc.userData.noFit = true;
+          [edge, wave].forEach((m) => { m.userData.ghost = true; m.userData.noPick = true; m.userData.noFit = true; });
+          wave.renderOrder = 30;
+          p = new THREE.Group(); p.add(disc, edge, wave);
+          p.position.y = -0.22;
+          [disc, edge, wave].forEach((m) => { m.onBeforeRender = function (r, s, c) { _cam3.copy(c.quaternion); face.call(this); }; });
+          p.userData.wave = wave; p.userData.ph = i * 0.45;
+          g.add(p); g.userData.tapPl = p;
+        }
+        if (p) p.visible = !!on;
+      });
+    },
+    _wave() {
+      const k = (gs) => (gs || []).forEach((g) => {
+        const p = g.userData.tapPl; if (!p || !p.visible) return;
+        const t = ((this._tt - p.userData.ph) % 2.4 + 2.4) % 2.4 / 2.4, w = p.userData.wave;
+        const s = t < 0.6 ? t / 0.6 : 1;
+        w.scale.setScalar(0.97 + s * 0.16); w.material.opacity = t < 0.6 ? 0.75 * (1 - s) : 0;
+      });
+      if (this._rm) return;
+      k(this.bGroups); k(this.aGroups);
+    },
+    _warn(side, html) {
+      const o = { html, until: Date.now() + 3200 };
+      if (side === 'b') this._warnB = o; else this._warnA = o;
+      this.paintCaps();
+      clearTimeout(this._warnTmr);
+      this._warnTmr = setTimeout(() => this.paintCaps(), 3300);
     },
     /** Kartların altındaki kısa yönlendirme yazıları */
     paintCaps() {
@@ -199,6 +255,32 @@
           : R.t >= 0.98 && !R.playing && !this.rewinding ? '<span class="ev">✓ Atomlar yeniden düzenlendi. Sarı halkalı atom nerede?</span>' : 'Sarı halkalı atomu gözünle takip et…';
         a = `Aynı ${t.name} atomu şimdi hangi tanecikte? <b>Dokun.</b>`;
       } else { b = ''; a = this._doneCap || ''; }
+      // tek yönerge kartın başlığında; alttaki yazı yalnızca canlandırma sırasında kalır
+      const chip = `<span class="trk-chip"><i style="background:${U.hex(T.ELEMENTS[t.el].color)}"></i>${t.el} ${t.name}</span>`;
+      const moving = R && (R.playing || (R.t > 0 && R.t < 0.98) || this.rewinding);
+      let cb = ['', ''], ca = ['', ''];
+      if (this.step === 1) { cb = ['', `👆 Dokun: ${chip} içeren tanecik`]; ca = ['lock', '🔒 3. adımda burada seçeceksin']; b = ''; a = ''; }
+      else if (this.step === 2) {
+        cb = moving ? ['', 'Sarı halkalı atomu gözünle takip et…'] : ['', `▶ <b>Oynat</b>'a bas, sarı halkalı atomu izle`];
+        ca = ['lock', '🔒 İzledikten sonra burada seçeceksin']; b = ''; a = '';
+      } else if (this.step === 3) {
+        cb = moving ? ['', 'Sarı halkalı atomu gözünle takip et…'] : ['good', '✓ İzledin. Sıra <b>Sonra</b> kartında ↓'];
+        ca = ['', `👆 Dokun: sarı halkalı <span class="trk-chip"><i style="background:${U.hex(T.ELEMENTS[t.el].color)}"></i>${t.el}</span> hangi tanecikte?`]; b = ''; a = '';
+      } else if (this.step >= 4 && this._doneCap) { ca = ['good', this._doneCap]; a = ''; }
+      const now = Date.now();
+      if (this._warnB && this._warnB.until > now && this.step === 1) cb = ['warn', this._warnB.html];
+      if (this._warnA && this._warnA.until > now && this.step === 3) ca = ['warn', this._warnA.html];
+      const setCall = (el, v, vw) => {
+        const cls = 'trk-call' + (v[0] ? ' ' + v[0] : '');
+        if (el.className === cls && el.innerHTML === v[1]) return;
+        el.className = cls; el.innerHTML = v[1];
+        if (vw) requestAnimationFrame(() => vw.fit(false, vw === this.vb && this.rearr ? this.rearr.fitBoth() : undefined));
+      };
+      setCall(this.callB, cb, this.vb); setCall(this.callA, ca, this.va);
+      this.pAfter.classList.toggle('trk-lock', this.step < 3);
+      this._plates(this.bGroups, this.step === 1);
+      this._plates(this.aGroups, this.step === 3);
+      (this.aGroups || []).forEach((g) => Mol.setDim(g, this.step < 3));
       this.capB.innerHTML = b;
       // Sonra kartının yazısı değişince kadraj yazıya yer açsın (dar ekranda tanecikle çakışmasın)
       if (this.capA.innerHTML !== a) { this.capA.innerHTML = a; if (this.va) requestAnimationFrame(() => this.va && this.va.fit(false)); }
@@ -257,6 +339,7 @@
       if (idx < 0) {
         T.Audio.error();
         this.fb('warn', 'Bu tanecikte yok', `<b>${T.speciesLabel(g.userData.sid)}</b> taneciğinde ${t.name} atomu yok. Renk anahtarına bak ve ${t.name} atomu içeren taneciği bul.`);
+        this._warn('b', `✗ ${T.speciesLabel(g.userData.sid)} içinde ${t.name} yok. Renk anahtarına bak.`);
         return;
       }
       T.Audio.click();
@@ -331,6 +414,7 @@
         this.fb('warn', 'Tekrar izle', has
           ? `<b>${T.speciesLabel(g.userData.sid)}</b> taneciğinde de ${t.name} var ama işaretli atom buraya gitmedi. <b>▶ Tekrar izle</b> ile sarı halkayı takip et.`
           : `<b>${T.speciesLabel(g.userData.sid)}</b> taneciğinde hiç ${t.name} atomu yok. İşaretli atomun nereye gittiğini tekrar izle.`);
+        this._warn('a', has ? `✗ İşaretli atom ${T.speciesLabel(g.userData.sid)} taneciğine gitmedi. ▶ Tekrar izle.` : `✗ ${T.speciesLabel(g.userData.sid)} içinde ${t.name} yok. ▶ Tekrar izle.`);
       }
     },
     finishTask(ok) {
@@ -356,6 +440,7 @@
     },
     leave() { clearTimeout(this._backTmr); if (this.rearr) { this.rearr.dispose(); this.rearr = null; } }
   };
+  const _q3 = new THREE.Quaternion(), _cam3 = new THREE.Quaternion();
   function cap(s) { return s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1); }
   T.Stage3 = Stage3;
 })(window.TUY);

@@ -231,7 +231,7 @@
       this.taskBar(null, `${i + 1}. verilen · ${NM[k]}: ${focus(t, k)}`,
         k === 'mac' ? '<b>Önce / Sonra</b> düğmeleriyle kabın iki hâline bak. Bitince alttaki düğmeye bas.' : 'İnceleyince alttaki düğmeye bas.');
       const oth = g.find((x) => x !== k && x !== t.miss && !this.seen[x]);
-      const btn = h('button.btn.primary.pulse', { type: 'button', text: oth ? `İnceledim · sıradaki: ${NM[oth]} →` : done ? 'Ürettiğine dön →' : 'İnceledim · “?” kutusuna geç →' });
+      const btn = h('button.btn.primary.pulse', { type: 'button', text: oth ? `İnceledim · sıradaki: ${NM[oth]}\u00a0→` : done ? 'Ürettiğine dön →' : 'İnceledim · “?” kutusuna geç →' });
       btn.addEventListener('click', () => { this.solo = null; this.markSeen(k); });
       // alan yetiyorsa ikili görünüme dönüş
       const back = this.solo && this.isPair(true) ? h('button.btn.ghost', { type: 'button', text: '⇆ İkisini yan yana göster' }) : null;
@@ -412,6 +412,7 @@
       const groups = r.eq && r.eq.r ? r.eq.r.map((it) => ({ name: (r[it.m] && r[it.m].name) || it.f, list: it.sp.flatMap((sid) => Array(r.before[sid] || 0).fill(sid)) }))
         : [{ name: '', list: rep(r.before) }];
       const bf = h('div.s6w-card.bf', null, h('h4', { text: 'Karıştırmadan önce' }),
+        h('p.s6w-ro', { text: '👁 Kaplarda olanlar · yalnızca gösterim' }),
         ...groups.map((g) => h('div.s6w-g', null, g.name ? h('span', { text: g.name }) : null, h('div.s6w-ions', null, ...g.list.map((sid) => ion(sid))))));
       const nwIons = h('div.s6w-ions'), nwLbl = h('span'), nw = h('div.s6w-g.nw', null, nwLbl, nwIons);
       const okTag = h('small');
@@ -425,11 +426,29 @@
       const chips = T.shuffleSeed(poolIds, r.no + 7).map((sid) => {
         const b = h('button.s6w-pc', { type: 'button', title: T.SPECIES[sid].name + ' — yeni oluşan katıya ekle' },
           h('img', { alt: '', src: V().thumb(sid) }), h('span', null, h('b', { text: T.speciesLabel(sid) }), h('small', { text: T.SPECIES[sid].name })));
-        b.addEventListener('click', () => { if (st.add.length >= 8) { U.toast('En fazla 8 iyon ekleyebilirsin.'); return; } st.add.push(sid); changed(); });
+        b.addEventListener('click', () => { if (st.add.length >= 8) { U.toast('En fazla 8 iyon ekleyebilirsin.'); return; } st.add.push(sid); changed(); fly(b); });
         return b;
       });
+      // eklenen iyon şeritten hedef kutuya uçar
+      const fly = (b) => {
+        const to = nwIons.lastElementChild, src = b.querySelector('img');
+        if (!to || !src || !to.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const ti = to.querySelector('img') || to, a = src.getBoundingClientRect(), z = ti.getBoundingClientRect();
+        if (!z.width || !a.width) return;
+        const f = h('img.s6w-fly', { alt: '', src: src.src });
+        Object.assign(f.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+        document.body.appendChild(f);
+        to.style.visibility = 'hidden';
+        const dx = z.left - a.left, dy = z.top - a.top, s = z.width / a.width;
+        f.style.transformOrigin = '0 0';
+        const an = f.animate([{ transform: 'translate(0,0) scale(1)' },
+          { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(${(1 + s) / 2 * 1.1})`, offset: .55 },
+          { transform: `translate(${dx}px,${dy}px) scale(${s})` }], { duration: 480, easing: 'cubic-bezier(.3,.7,.3,1)' });
+        const end = () => { f.remove(); to.style.visibility = ''; };
+        an.onfinish = end; an.oncancel = end;
+      };
       const cryBtn = h('button.btn.s6w-cry', { type: 'button', text: '⬚ Kristal yap' });
-      const pool = h('div.s6w-pool', null, h('b', { text: 'Ekle' }), ...chips, cryBtn);
+      const pool = h('div.s6w-pool', null, h('b', null, '↑ Ekle', h('small', { text: ' · dokun, yeni oluşan katıya gider' })), ...chips, cryBtn);
       const cnt = h('div.s6w-cnt');
       const chk = h('button.btn.primary', { type: 'button', text: 'Kontrol et' });
       const tip = h('button.btn.ghost.s6w-tip', { type: 'button', text: '💡 İpucu' });
@@ -448,8 +467,10 @@
         nwIons.innerHTML = '';
         for (let i = 0; i < st.made; i++) nwIons.appendChild(ion(crys, done ? null : { title: 'Kristali iyonlarına ayırmak için dokun', onClick: () => { st.made--; Object.keys(need).forEach((s) => { for (let k = 0; k < need[s]; k++) st.add.push(s); }); changed(); } }));
         st.add.forEach((sid, i) => nwIons.appendChild(ion(sid, done ? null : { onClick: () => { st.add.splice(i, 1); changed(); } })));
-        if (!st.made && !st.add.length) nwIons.appendChild(h('span.s6w-slot', { text: 'Henüz iyon eklemedin' }));
-        nwLbl.innerHTML = '<b>Yeni oluşan katı</b>' + (st.made ? '' : ' · iyonlarını alttan ekle');
+        const empty = !st.made && !st.add.length;
+        if (empty) nwIons.appendChild(h('span.s6w-slot', null, h('i', { text: '↓', 'aria-hidden': 'true' }), 'Alttaki iyonlara dokun, katıyı oluşturanları ekle'));
+        nwLbl.innerHTML = '<b>Yeni oluşan katı</b>';
+        nw.classList.toggle('wait', empty && !done);
         nw.classList.toggle('cr', st.made > 0);
         af.classList.toggle('made', done);
         okTag.textContent = done ? '✓ Model doğru' : '';
