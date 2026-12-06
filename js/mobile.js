@@ -417,7 +417,8 @@
   function syncPortrait() {
     const ws = $('#workspace');
     // 1. aşama çalışma alanı yerine 3B laboratuvarda geçer (html.m-lab)
-    const view = (!!ws && !ws.classList.contains('hidden')) || html.classList.contains('m-lab');
+    // "laboratuvara bak" (⚗) görünümü de dikeyde açık kalır: çalışma kartı gizli, 3B laboratuvar ve "Aşamaya dön" düğmesi var
+    const view = (!!ws && !ws.classList.contains('hidden')) || html.classList.contains('m-lab') || !!document.getElementById('peek-back');
     const ok = html.classList.contains('phone-p') && view && !!T.App && PORTRAIT_OK.includes(T.App.current);
     setCls(html, 'p-ok', ok);
   }
