@@ -17,7 +17,16 @@
     stages: {},
     async start() {
       const fill = U.$('#loader-fill');
-      const progress = (p) => { fill.style.width = p + '%'; };
+      // Çubuk transform ile ilerler (tarayıcının ayrı katmanında, JS meşgulken de akar).
+      // Her adımda bildirilen yüzdeye hızla gelir, sonra bir sonraki adıma doğru yavaşça sürünür;
+      // hedefler hep artar, böylece çubuk geri gitmez.
+      const progress = (p) => {
+        const end = p >= 100;
+        const target = end ? 100 : Math.min(96, p + (100 - p) * 0.35);
+        fill.style.transition = end ? 'transform .35s ease-out' : 'transform 6s cubic-bezier(.15,.75,.25,1)';
+        fill.style.transform = `scaleX(${target / 100})`;
+      };
+      progress(4);
       if (typeof THREE === 'undefined') {
         U.$('#loader .loader-card p').innerHTML = '3B kütüphane yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';
         return;
@@ -127,6 +136,13 @@
             U.h('button.btn.primary', { text: 'Baştan başla', onclick: () => { close(); S.reset(); T.Lab.resetSafety(); T.Lab.setReaction(null); T.Stage1.passed = false; U.$('#obs-feedback').classList.add('hidden'); this.renderStepper(); this.go(1, true); } }))));
       });
       U.$('#btn-to-lab').addEventListener('click', () => this.peekLab(true));
+      // deney şeridindeki ⚗ (üstteki ve alt şeritteki kopyası)
+      document.addEventListener('click', (e) => { if (e.target.closest('.ws-rx .rx-lab')) this.peekLab(true); });
+      // yatayda şerit alt düğme şeridine girer: aşama içeriği ya da yön değişince yeniden yerleştir
+      let rxT = 0;
+      const rxLater = () => { clearTimeout(rxT); rxT = setTimeout(() => this.placeRx(), 60); };
+      new MutationObserver(rxLater).observe(U.$('#ws-body'), { childList: true, subtree: true });
+      window.addEventListener('resize', rxLater);
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') U.closeModal(); });
       window.addEventListener('pointerdown', () => { T.Audio.init(); T.Audio.resume(); }, { once: true });
     },
@@ -218,7 +234,11 @@
       let sel = d.reaction || null;
       const paint = () => {
         U.$$('.wl-rlist li', page).forEach((li) => li.classList.toggle('on', li.dataset.id === sel));
-        ok.innerHTML = sel && sel === d.reaction ? `<span aria-hidden="true">▶</span> <span class="wl-sl">Devam et · </span>Aşama ${cur}`
+        const cont = !!sel && sel === d.reaction;
+        // başlangıç mavi, devam yeşil: turuncu yalnızca güvenlik uyarısına kalır
+        ok.classList.toggle('is-cont', cont);
+        ok.classList.toggle('is-new', !cont);
+        ok.innerHTML = cont ? `<span aria-hidden="true">▶</span> <span class="wl-sl">Devam et · </span>Aşama ${cur}`
           : sel ? '<span aria-hidden="true">🧪</span> <span class="wl-sl">Bu tepkimeyle </span>Başla' : '<span aria-hidden="true">🧪</span> Başla';
       };
       const pick = (li) => { sel = li.dataset.id; paint(); try { T.Audio.click(); } catch (e) { /* ses yok */ } };
@@ -322,6 +342,36 @@
       const el = U.$('#ws-reaction');
       el.textContent = r ? r.name : '';
       el.title = r ? (title || 'Seçtiğin tepkime') : '';
+      this.rxStrip(r, title);
+    },
+    /** Telefonda deney şeridi: kap simgeli madde adları + laboratuvara bak düğmesi.
+        Dikeyde kartın tepesinde; yatayda yükseklik dar olduğundan alt düğme şeridinin boş sol yanına bir kopyası konur. */
+    rxStrip(r, title) {
+      const top = U.$('#ws-rx');
+      if (!top) return;
+      const hex = (c) => '#' + ((c == null ? 0xeef3f8 : c) >>> 0).toString(16).padStart(6, '0');
+      const parts = r ? r.name.split(' + ') : [];
+      const cols = r ? [r.fixed && r.fixed.color, r.added && r.added.color] : [];
+      this._rxHtml = r ? `<span class="rx-tx" title="${title || 'Seçtiğin tepkime'}">${parts.map((p, i) =>
+        `<span class="rx-nm"><i class="rx-kp" style="--c:${hex(cols[i])}"></i>${p}${i < parts.length - 1 ? ' <span class="rx-pl">+</span>' : ''}</span>`).join('')}</span>` +
+        '<button type="button" class="rx-lab" title="Laboratuvara bak" aria-label="Laboratuvara bak"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 2.8h6M10 2.8v6.4L4.5 18.6A1.7 1.7 0 0 0 6 21.2h12a1.7 1.7 0 0 0 1.5-2.6L14 9.2V2.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '';
+      top.innerHTML = this._rxHtml;
+      top.hidden = !r;
+      U.$$('#ws-body .ws-rx-foot').forEach((x) => x.remove());
+      this.placeRx();
+    },
+    placeRx() {
+      if (!this._rxHtml) return;
+      const html = document.documentElement;
+      const land = html.classList.contains('phone-l') && !html.classList.contains('phone-p');
+      const foot = land && U.$('#ws-body .ws-footer');
+      html.classList.toggle('rx-in-foot', !!foot);
+      if (foot && !U.$('.ws-rx-foot', foot)) {
+        const el = document.createElement('div');
+        el.className = 'ws-rx ws-rx-foot';
+        el.innerHTML = this._rxHtml;
+        foot.insertBefore(el, foot.firstChild);
+      }
     },
     /** Aşama tamamlandı: bir sonrakini aç */
     complete(n) {

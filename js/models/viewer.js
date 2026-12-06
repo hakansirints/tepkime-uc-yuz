@@ -362,7 +362,16 @@
         p.camera.updateProjectionMatrix();
         const y = H - rect.bottom;
         r.setViewport(rect.left, y, rect.width, rect.height);
-        r.setScissor(rect.left, y, rect.width, rect.height);
+        // kayan bir bölümün içindeyse (telefonda 2. aşama Kontrol) yalnızca görünen kısmı çiz:
+        // tuval kartların üstünde durur, kırpılmazsa model sekmelerin ve alt şeridin üzerine taşar
+        const clipEl = p.el.closest('.grid-build');
+        let cTop = rect.top, cBot = rect.bottom;
+        if (clipEl && clipEl.scrollHeight > clipEl.clientHeight + 1) {
+          const c = clipEl.getBoundingClientRect();
+          cTop = Math.max(cTop, c.top); cBot = Math.min(cBot, c.bottom);
+          if (cBot - cTop < 2) continue;
+        }
+        r.setScissor(rect.left, H - cBot, rect.width, cBot - cTop);
         r.render(p.scene, p.camera);
         Viewer._maskPanel(p, rect, y);
       }

@@ -140,6 +140,7 @@
     Lab.stream = new FX.Stream(scene);
     Lab.bubbles.onPop = () => { if (Math.random() < 0.04) T.Audio.pop(); };
     say(85);
+    await tick(); // derlemeden önce çubuğun yeni hedefi ekrana işlensin
 
     // Kamera
     Lab.controls = new T.OrbitLite(camera, canvas);
@@ -320,7 +321,10 @@
     });
     // çok daralırsa (ör. iki panel birden açık) panelleri yok say
     if (f.r - f.l < W * 0.3) { f.l = 0; f.r = W; }
-    if (f.b - f.t < H * 0.35) { f.t = 0; f.b = H; }
+    // dikey telefonda defter ekranın alt yarısını kaplar: üstte kalan dar şerit de kullanılır,
+    // böylece beher defterin üstündeki boşluğa kayar (defter kapanınca eski yerine döner)
+    const minH = document.documentElement.classList.contains('phone-p') ? 0.16 : 0.35;
+    if (f.b - f.t < H * minH) { f.t = 0; f.b = H; }
     return { x: (f.l + f.r) / 2, y: (f.t + f.b) / 2, w: f.r - f.l, h: f.b - f.t, W, H };
   };
   Lab._vo = null; // şu anki görüş merkezi (yumuşak geçiş için)
