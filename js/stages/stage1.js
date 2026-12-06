@@ -66,16 +66,25 @@
       // güvenlik: ilk dökümden önce tek dokunuşla gözlük + eldiven
       T.Lab.beforePour = () => {
         if (T.Lab.safetyWorn()) return true;
+        if (this.wide()) {
+          // geniş ekranda kart yok: çubuktaki "Tak" düğmesi dikkat çeker, takınca döküm başlar
+          this._pourAfterWear = true;
+          const w = U.$('#btn-wear-dock');
+          w.classList.remove('pulse'); void w.offsetWidth; w.classList.add('pulse');
+          U.toast('🥽🧤 Önce gözlük ve eldiveni tak.');
+          return false;
+        }
         this.safetyCard(true, true);
         return false;
       };
       U.$('#btn-wear').addEventListener('click', () => this.wear());
+      U.$('#btn-wear-dock').addEventListener('click', () => this.wear());
       T.Lab.on('safetyTap', () => this.wear());
       T.Lab.on('safety', () => this.syncSafety());
       if (T.Lab.safetyWorn() && T.Lab.safetyGear) T.Lab.safetyGear.visible = false;
       this.syncSafety();
       let rz;
-      window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { this.graph('draw'); this.placeSafety(); }, 120); });
+      window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { this.graph('draw'); this.syncSafety(); this.placeSafety(); }, 120); });
       new MutationObserver(() => this.graph('draw')).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     },
     /* ---------- Güvenlik adımı ----------
@@ -92,7 +101,9 @@
       const c = U.$('#safety-card'), dock = U.$('#lab-dock');
       if (c.classList.contains('hidden')) return;
       const top = dock.getBoundingClientRect().top;
-      if (top > 0) c.style.bottom = Math.round(window.innerHeight - top + 8) + 'px';
+      // çubuk yalnızca ekranın altındaysa üstüne otur (yatay telefonda çubuk sağ üstte: kart CSS'teki yerinde kalır)
+      if (top > window.innerHeight / 2) c.style.bottom = Math.round(window.innerHeight - top + 8) + 'px';
+      else c.style.bottom = '';
     },
     wear() {
       const go = this._pourAfterWear;
@@ -101,12 +112,40 @@
       this.safetyCard(false);
       if (go && T.Lab.state === 'ready') setTimeout(() => { if (T.Lab.pour()) T.Audio.click(); }, 450);
     },
+    /** Geniş ekran (masaüstü / tablet): güvenlik ayrı kart değil, deney akışının ilk adımı */
+    wide() { return matchMedia('(min-width: 901px) and (min-height: 561px)').matches; },
     syncSafety() {
       const worn = T.Lab.safetyWorn();
       U.$('#safety-badge').hidden = !worn;
       const want = !worn && !!S.reaction && T.Lab.state === 'ready' && !U.$('#lab-ui').classList.contains('hidden');
-      if (want && U.$('#safety-card').classList.contains('hidden')) this.safetyCard(true);
-      else if (!want) this.safetyCard(false);
+      const wide = this.wide();
+      U.$('#btn-wear-dock').hidden = !(want && wide);
+      U.$('#btn-pour').hidden = want && wide;
+      if (want && !wide && U.$('#safety-card').classList.contains('hidden')) this.safetyCard(true);
+      else if (!want || wide) this.safetyCard(false);
+      this.flow();
+    },
+    /** Deney akışı: Güvenlik → Dök ve karıştır → İzle → Yaz (adım şeridi + çubuktaki açıklama) */
+    flow() {
+      const d = S.data, st = T.Lab.state, r = S.reaction;
+      const worn = T.Lab.safetyWorn() || !!d.done[1];
+      const done = [worn, ['reacting', 'done'].includes(st) || !!d.done[1], st === 'done' || !!d.done[1], !!d.done[1]];
+      const cur = r ? done.indexOf(false) : -1;
+      U.$$('#dock-flow li').forEach((li, i) => {
+        li.classList.toggle('done', done[i]);
+        li.classList.toggle('cur', i === cur);
+        li.querySelector('i').textContent = done[i] ? '✓' : ['🥽', '⤵', '👀', '✍️'][i];
+      });
+      const hint = U.$('#dock-hint');
+      let h;
+      if (!r) h = '<b>Tepkime seç.</b> Soldaki listeden bir madde çifti seç.';
+      else if (!worn && st === 'ready') h = '<b>Önce güvenlik.</b> Deneye başlamadan gözlüğünü ve eldivenini tak.';
+      else if (st === 'ready') h = '<b>Hazırsın.</b> Beheri sabit kabın üzerine sürükle ya da otomatik dök.';
+      else if (st === 'pouring') h = '<b>Dökülüyor…</b> Kabın içini ve termometreyi izle.';
+      else if (st === 'reacting') h = '<b>Dikkatle izle.</b> Kabın içi ve termometre değişiyor mu?';
+      else if (st === 'done') h = '<b>Gözlemini yaz.</b> Gördüklerini sağdaki deftere yaz. Tekrar izlemek için ↺.';
+      else h = '<b>Hazırlanıyor…</b>';
+      if (hint.innerHTML !== h) hint.innerHTML = h;
     },
     /* ---------- Canlı sıcaklık–zaman grafiği ----------
        Termometredeki sayıyı eğriye çevirir: "ısındı" gözlemi nicel kanıta dönüşür.
@@ -344,12 +383,7 @@
       const ta = U.$('#obs-text');
       ta.disabled = !this.canCheck();
       ta.placeholder = ta.disabled ? 'Önce deneyi yap, sonra gördüklerini buraya yaz…' : 'Örnek başlangıç: “Maddeler karıştırıldığında…”';
-      const hint = U.$('#dock-hint');
-      if (!r) hint.textContent = '💡 Önce soldan bir tepkime seç.';
-      else if (st === 'ready') hint.textContent = '💡 Sağdaki beheri tutup sabit kabın üzerine sürükle ya da “Otomatik dök ve karıştır” düğmesine bas.';
-      else if (st === 'pouring') hint.textContent = '👀 Dökülüyor… Kabın içini ve termometreyi izle.';
-      else if (st === 'reacting') hint.textContent = '👀 Kabın içini dikkatle izle; termometreyi de unutma. Yakınlaştırmak için tekerleği ya da iki parmağını kullan.';
-      else if (st === 'done') hint.textContent = '✍️ Gördüklerini sağdaki deftere yaz. Deneyi tekrar izlemek için “Deneyi yenile”.';
+      this.flow();
       this.setMainButton();
     },
     setMainButton() {

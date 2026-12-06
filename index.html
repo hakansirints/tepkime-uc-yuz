@@ -33,7 +33,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=giris-sayfa-4">
+  <link rel="stylesheet" href="css/style.css?v=deney-akisi-1">
   <script>
     /* Güvenli alan payları (çentik / dinamik ada). Paylar düşüldükten sonra kalan genişlik
        dar yatay telefon düzenine iniyorsa html'e .narrow-l sınıfı eklenir. TUY_SA = {l,r,t,b} piksel. */
@@ -85,7 +85,7 @@
     </div>
     <nav id="stepper" aria-label="Aşamalar"></nav>
     <div class="top-actions">
-      <button class="icon-btn" id="btn-home" type="button" title="Ana sayfa" aria-label="Ana sayfa"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 3.2a1.4 1.4 0 0 0-.9.33L3.5 10a1 1 0 0 0 1.3 1.53l.7-.6V19a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4.5h1V20a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-8.07l.7.6A1 1 0 0 0 20.5 10l-7.6-6.47a1.4 1.4 0 0 0-.9-.33Z"/></svg></button>
+      <button class="icon-btn" id="btn-home" type="button" title="Ana sayfa" aria-label="Ana sayfa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 20.5v-5.5h4v5.5"/></svg></button>
       <button id="btn-tutorial" class="tut-link" type="button" title="Aşama rehberi" aria-haspopup="menu" aria-expanded="false">🎓 <span>Rehber</span></button>
       <span id="stage-counter" class="stage-counter">Aşama 1/7</span>
       <div class="settings-wrap">
@@ -163,9 +163,11 @@
     </div>
 
     <div id="lab-dock" class="glass-panel">
-      <div id="dock-hint" class="dock-hint">💡 Önce soldan bir tepkime seç.</div>
+      <ol id="dock-flow" class="dock-flow" aria-label="Deney adımları"><li><i aria-hidden="true">🥽</i><span>Güvenlik</span></li><li><i aria-hidden="true">⤵</i><span>Dök ve karıştır</span></li><li><i aria-hidden="true">👀</i><span>İzle</span></li><li><i aria-hidden="true">✍️</i><span>Yaz</span></li></ol>
+      <div id="dock-hint" class="dock-hint"><b>Tepkime seç.</b> Soldaki listeden bir madde çifti seç.</div>
       <div class="dock-row">
         <span id="safety-badge" class="safety-badge" title="Gözlük ve eldiven takılı" aria-label="Gözlük ve eldiven takılı" hidden>🥽🧤</span>
+        <button id="btn-wear-dock" class="btn warn" type="button" hidden>🥽🧤 <span class="lbl-long">Gözlük ve eldiveni tak</span><span class="lbl-short">Tak</span></button>
         <button id="btn-pour" class="btn primary" disabled>⤵ <span class="lbl-long">Otomatik dök ve karıştır</span><span class="lbl-short">Dök ve karıştır</span></button>
         <button id="btn-reset-exp" class="btn ghost" disabled>↺ <span class="lbl-long">Deneyi yenile</span><span class="lbl-short">Yenile</span></button>
         <button id="btn-cam-reset" class="btn ghost cam-reset" type="button" title="Görünümü sıfırla" aria-label="Görünümü sıfırla">🎯</button>
@@ -244,15 +246,15 @@
   <script src="js/models/builder.js"></script>
   <script src="js/models/macro.js"></script>
 
-  <script src="js/stages/stage1.js"></script>
+  <script src="js/stages/stage1.js?v=deney-akisi-1"></script>
   <script src="js/stages/stage2.js"></script>
   <script src="js/stages/stage3.js"></script>
   <script src="js/stages/stage4.js"></script>
   <script src="js/stages/stage5.js"></script>
   <script src="js/stages/stage6.js"></script>
-  <script src="js/stages/stage7.js?v=giris-sayfa-4"></script>
-  <script src="js/tutorial.js?v=giris-sayfa-4"></script>
-  <script src="js/app.js?v=giris-sayfa-4"></script>
+  <script src="js/stages/stage7.js?v=deney-akisi-1"></script>
+  <script src="js/tutorial.js?v=deney-akisi-1"></script>
+  <script src="js/app.js?v=deney-akisi-1"></script>
 <script src="js/mobile.js?v=rehber-a2"></script>
 <script src="js/fullscreen.js"></script>
 <script src="js/dev.js"></script><!-- TEST MODU: yayından önce bu satırı ve js/dev.js'i sil -->

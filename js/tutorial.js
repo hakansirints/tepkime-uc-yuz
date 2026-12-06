@@ -48,7 +48,7 @@
       { short: 'Gözlük ve eldiveni tak', skip: true,
         key: 'Önce <b>gözlük ve eldiveni tak</b>.',
         text: 'Gerçek laboratuvarda olduğu gibi deneyden önce koruyucu ekipman.',
-        target: first(() => $('#safety-card')),
+        target: first(() => $('#safety-card'), () => $('#btn-wear-dock')),
         check: () => T.Lab.safetyWorn() || ['pouring', 'reacting', 'done'].includes(T.Lab.state) || !!d().done[1] },
       { short: 'Dök ve karıştır', skip: true,
         key: '<b>⤵ Dök ve karıştır</b>’a bas.',
