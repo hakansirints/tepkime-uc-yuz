@@ -13,6 +13,7 @@
   /* ---------------- GAZ ÇIKIŞI ---------------- */
   def({
     id: 'nahco3_hcl',
+    safety: 'Hidroklorik asit seyreltik olsa da göz ve cildi tahriş eder. Gözlük takılır, kabın ağzına yüz yaklaştırılmaz.',
     name: 'Sodyum hidrojen karbonat + Hidroklorik asit',
     fixed: { name: 'Sodyum hidrojen karbonat çözeltisi', state: 'sulu çözelti', vol: 110, color: 0xeef6fb, opacity: 0.2 },
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xf2f8fc, opacity: 0.18 },
@@ -33,6 +34,7 @@
 
   def({
     id: 'caco3_hcl',
+    safety: 'Hidroklorik asit göz ve cildi tahriş eder. Gaz çıkışı sırasında kabın ağzına yüz yaklaştırılmaz.',
     name: 'Kalsiyum karbonat + Hidroklorik asit',
     fixed: { name: 'Kalsiyum karbonat (mermer parçaları)', state: 'katı', vol: 0, solid: { color: 0xf3f1ea, kind: 'marble' } },
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 70, color: 0xf2f8fc, opacity: 0.18 },
@@ -54,6 +56,7 @@
 
   def({
     id: 'na2co3_hcl',
+    safety: 'Hidroklorik asit göz ve cildi tahriş eder. Köpüklenme olabileceği için kap yarıdan fazla doldurulmaz.',
     name: 'Sodyum karbonat + Hidroklorik asit',
     fixed: { name: 'Sodyum karbonat çözeltisi', state: 'sulu çözelti', vol: 110, color: 0xeef6fb, opacity: 0.2 },
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 60, color: 0xf2f8fc, opacity: 0.18 },
@@ -74,6 +77,7 @@
 
   def({
     id: 'h2o2_ki',
+    safety: 'Hidrojen peroksit göz ve cildi tahriş eder. Köpük taşabilir; geniş bir kap kullanılır ve yüz kaba yaklaştırılmaz.',
     name: 'Hidrojen peroksit + Potasyum iyodür',
     fixed: { name: 'Hidrojen peroksit çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f9f4, opacity: 0.18 },
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 35, color: 0xf6f4ea, opacity: 0.2 },
@@ -82,8 +86,9 @@
     okText: 'Yoğun gaz kabarcıkları ve köpük oluştu, karışım ısındı. Potasyum iyodür tepkimeyi hızlandırır ama kendisi harcanmaz.',
     before: { 'H2O2': 2, 'K+': 1, 'I-': 1 },
     after: { 'H2O': 2, 'O2': 1, 'K+': 1, 'I-': 1 },
-    distractors: ['H2', 'KNO3(k)', 'CO2', 'O2'],
+    distractors: ['H2', 'KNO3(k)', 'CO2', 'H+'],
     catalyst: 'KI',
+    notes: { 'I-': 'Kaptaki sarımsı renk, iyodür iyonlarının çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir. Bu yan değişim çok azdır; ana tepkime hidrojen peroksitin su ve oksijene ayrışmasıdır.' },
     afterHint: 'Köpük ve kabarcıklar bir gaz oluştuğunu gösterir. Hidrojen peroksit moleküllerindeki atomlar hangi gazı ve hangi sıvıyı oluşturabilir? Potasyum ve iyodür iyonları tepkimede harcanmaz.',
     eq: {
       cat: { f: 'KI', sp: ['K+', 'I-'], m: 'added' },
@@ -97,6 +102,7 @@
   /* ---------------- ISI DEĞİŞİMİ / DUMAN ---------------- */
   def({
     id: 'hcl_naoh',
+    safety: 'Sodyum hidroksit yakıcıdır, hidroklorik asit tahriş edicidir. Cilde değerse bol suyla yıkanır.',
     name: 'Hidroklorik asit + Sodyum hidroksit',
     fixed: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 90, color: 0xf2f8fc, opacity: 0.18 },
     added: { name: 'Sodyum hidroksit çözeltisi', state: 'sulu çözelti', vol: 70, color: 0xf3f6f8, opacity: 0.18 },
@@ -118,6 +124,7 @@
 
   def({
     id: 'nh3_hcl',
+    safety: 'Derişik amonyak ve derişik hidroklorik asidin buharları solunmamalıdır. Çeker ocakta ve öğretmen gözetiminde çalışılır.',
     name: 'Amonyak + Hidroklorik asit',
     fixed: { name: 'Amonyak çözeltisi', state: 'sulu çözelti', vol: 90, color: 0xf3f6f8, opacity: 0.18 },
     added: { name: 'Hidroklorik asit çözeltisi (derişik)', state: 'sulu çözelti', vol: 50, color: 0xf2f8fc, opacity: 0.18 },
@@ -126,10 +133,15 @@
     okText: 'Kabın ağzında beyaz bir duman oluştu ve karışım ısındı. Bu beyaz duman, havada oluşan çok küçük katı tanecikler (amonyum klorür) içerir.',
     // Model gözlenen BEYAZ DUMANI anlatır: derişik çözeltilerden buharlaşan NH₃ ve HCl gazları kabın ağzında
     // birleşip katı NH₄Cl oluşturur. Gaz hâlinde HCl iyonlaşmaz, molekül olarak kalır (sulu HCl tepkimelerinin tersine).
+    why: { q: 'Duman neden kabın ağzında oluşuyor?', a: 'Derişik amonyak ve hidroklorik asit çözeltilerinden sürekli <b>gaz</b> buharlaşır. NH₃ ve HCl gazları kabın ağzında, havada buluşur ve katı amonyum klorür oluşturur. Bu yüzden modelde tanecikler gaz hâlinde (g) gösterilir.' },
+    notes: {
+      'NH3': 'Derişik amonyak çözeltisinden NH₃ gazı buharlaşır. Duman kabın ağzında, gazlar havada buluşunca oluştuğu için NH₃ burada gaz (g) olarak yazılır.',
+      'HCl': 'Derişik hidroklorik asitten HCl gazı buharlaşır. Gaz hâlinde HCl iyonlarına ayrılmaz, molekül olarak kalır; bu yüzden burada HCl(g) yazılır.'
+    },
     before: { 'NH3': 1, 'HCl': 1 },
     after: { 'NH4Cl(k)': 1 },
     distractors: ['NH4+', 'Cl-', 'H+', 'H2O'],
-    afterHint: 'Kabın ağzındaki beyaz duman, havada asılı çok küçük katı taneciklerdir. Amonyak ve hidrojen klorür gazlarının molekülleri birleşince hangi katı oluşur?',
+    afterHint: 'Kabın ağzındaki beyaz duman, havada asılı çok küçük katı taneciklerdir. Derişik çözeltilerden buharlaşan amonyak ve hidrojen klorür gazlarının molekülleri kabın ağzında birleşince hangi katı oluşur?',
     eq: {
       r: [{ c: 1, f: 'NH₃', s: 'g', sp: ['NH3'], m: 'fixed' }, { c: 1, f: 'HCl', s: 'g', sp: ['HCl'], m: 'added' }],
       p: [{ c: 1, f: 'NH₄Cl', s: 'k', sp: ['NH4Cl(k)'], m: 'smoke' }]
@@ -141,6 +153,7 @@
   /* ---------------- ÇÖKELTİ ---------------- */
   def({
     id: 'pbno32_ki',
+    safety: 'Kurşun bileşikleri zehirlidir. Eldivenle ve öğretmen gözetiminde çalışılır; atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Kurşun(II) nitrat + Potasyum iyodür',
     fixed: { name: 'Kurşun(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xf3f6f8, opacity: 0.17 },
@@ -161,6 +174,7 @@
 
   def({
     id: 'agno3_hcl',
+    safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır.',
     name: 'Gümüş nitrat + Hidroklorik asit',
     fixed: { name: 'Gümüş nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 50, color: 0xf2f8fc, opacity: 0.18 },
@@ -181,6 +195,7 @@
 
   def({
     id: 'cuno32_naoh',
+    safety: 'Bakır bileşikleri zararlıdır, sodyum hidroksit yakıcıdır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Bakır(II) nitrat + Sodyum hidroksit',
     fixed: { name: 'Bakır(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0x3aa0e0, opacity: 0.42 },
     added: { name: 'Sodyum hidroksit çözeltisi', state: 'sulu çözelti', vol: 60, color: 0xf3f6f8, opacity: 0.17 },
@@ -201,6 +216,7 @@
 
   def({
     id: 'cacl2_na2co3',
+    safety: 'Maddeler göz ve cildi tahriş edebilir. Deneyden sonra eller yıkanır.',
     name: 'Kalsiyum klorür + Sodyum karbonat',
     fixed: { name: 'Kalsiyum klorür çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Sodyum karbonat çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xeef6fb, opacity: 0.18 },
@@ -221,6 +237,7 @@
 
   def({
     id: 'agno3_ki',
+    safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır.',
     name: 'Gümüş nitrat + Potasyum iyodür',
     fixed: { name: 'Gümüş nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 50, color: 0xf3f6f8, opacity: 0.17 },
@@ -241,6 +258,7 @@
 
   def({
     id: 'cuno32_na2co3',
+    safety: 'Bakır bileşikleri zararlıdır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Bakır(II) nitrat + Sodyum karbonat',
     fixed: { name: 'Bakır(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0x3aa0e0, opacity: 0.42 },
     added: { name: 'Sodyum karbonat çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xeef6fb, opacity: 0.18 },

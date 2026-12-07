@@ -182,14 +182,23 @@
       if (t.onlyMicro) return one ? pill([`<b>${T.speciesLabel(t.sp[0])}</b>`, 'denklemde ayrı terim yok'])
         : `<div class="s5-nm">${T.speciesLabel(t.sp[0])} <span>${T.SPECIES[t.sp[0]].name}</span></div><div class="s5-ln">Bu tanecik denklemde ayrı bir terim olarak yazılmaz.</div>`;
       const name = `${t.c > 1 ? t.c + ' ' : ''}${t.f}`;
-      if (t.cat) return one ? pill([`<b>${name}</b>`, 'katalizör'])
-        : `<div class="s5-nm">${name}</div><div class="s5-ln"><b>Katalizör:</b> tepkimeyi hızlandırır ama harcanmaz; bu yüzden okun üstüne yazılır.</div>`;
+      // bilimsel dipnot (tepkimeye özel ya da tanecik türüne bağlı): yalnızca ayrıntılı görünümde
+      const nt = this.noteFor(t), note = nt ? `<div class="s5-note"><span aria-hidden="true">ℹ️</span> <b>Bilgi notu:</b> ${nt}</div>` : '';
+      if (t.cat) return one ? pill([`<b>${name}</b>`, 'katalizör']) + note
+        :`<div class="s5-nm">${name}</div><div class="s5-ln"><b>Katalizör:</b> tepkimeyi hızlandırır ama harcanmaz; bu yüzden okun üstüne yazılır.</div>${note}`;
       const kap = t.m ? (MT[t.m] || t.m) : null;
-      if (one) return pill([`<b>${name} (${t.s})</b>`, t.s === 'suda' ? 'sulu çözelti' : STATE_TEXT[t.s]].concat(kap ? [`Kapta: <b>${kap}</b>`] : []));
+      if (one) return pill([`<b>${name} (${t.s})</b>`, t.s === 'suda' ? 'sulu çözelti' : STATE_TEXT[t.s]].concat(kap ? [`Kapta: <b>${kap}</b>`] : [])) + note;
       let txt = `<div class="s5-nm">${name} <span>(${t.s})</span></div>`;
       txt += `<div class="s5-ln">Hâl: <b>${STATE_TEXT[t.s]}</b> · ${t.side === 'r' ? 'tepkimeye giren' : 'tepkimede oluşan / ortamda kalan'} madde</div>`;
       if (kap) txt += `<div class="s5-ln">👁 Kapta: <b>${kap}</b></div>`;
-      return txt;
+      return txt + note;
+    },
+    /** Terimin bilgi notu: önce tepkimenin kendi notu (r.notes[sid]), sonra tanecik türünün notu (SPECIES[sid].note) */
+    noteFor(t) {
+      const r = S.reaction, sp = t.sp || [];
+      for (const id of sp) if (r && r.notes && r.notes[id]) return r.notes[id];
+      for (const id of sp) if (T.SPECIES[id] && T.SPECIES[id].note) return T.SPECIES[id].note;
+      return '';
     },
 
     renderProgress() {

@@ -31,7 +31,6 @@
 
   const V = () => T.Viewer;
   /* Öğretmen şablonundaki dört doğrulama ölçütü (checkModel anahtarlarıyla) */
-  const CRIT = [['types', 'Atom türleri korunur'], ['counts', 'Atom sayıları korunur'], ['rep', 'Kimyasal türler doğru kurulur'], ['species', 'Katsayı–tanecik sayısı uyumludur']];
   const QUESTION = 'Modelde yaptığınız düzeltmelerin, kimyasal tepkimelerde atom türlerinin ve atom sayılarının korunması açısından neden gerekli olduğunu açıklayınız.';
   const SIDES = ['before', 'after'];
   const clone = (m) => ({ before: Object.assign({}, m.before), after: Object.assign({}, m.after) });
@@ -222,9 +221,9 @@
           });
         });
         critEl.innerHTML = '';
-        CRIT.forEach(([k, t]) => {
+        T.Eval.CRITERIA.forEach(({ key: k, short: t, full }) => {
           const c = this.res && this.res.criteria.find((x) => x.key === k);
-          critEl.appendChild(h('li' + (c ? (c.pass ? '.pass' : '.fail') : ''), null, h('i', { text: c ? (c.pass ? '✓' : '✕') : '?' }), h('span', { text: t })));
+          critEl.appendChild(h('li' + (c ? (c.pass ? '.pass' : '.fail') : ''), { title: full }, h('i', { text: c ? (c.pass ? '✓' : '✕') : '?' }), h('span', { text: t })));
         });
         runBtn.textContent = this.busy ? 'Model çalışıyor…' : ph === 'inspect' ? '▶ Çalıştır ve kontrol et' : '▶ Yeniden çalıştır';
         runBtn.disabled = this.busy;
@@ -548,6 +547,8 @@
         side.appendChild(h('div.fin-next', null, h('i', { text: '🏆' }), h('div', null, h('b', { text: 'Tüm tepkimeleri tamamladın!' }), h('span', { text: 'İstediğin tepkimeyi yeniden inceleyebilirsin.' }))));
       }
       if (!tut) {
+        // öğrenci raporu: yazdırılır ya da PDF olarak kaydedilir; hiçbir veri internete gönderilmez
+        side.appendChild(h('button.btn.ghost.fin-print', { type: 'button', text: '📄 Cevaplarımı yazdır / PDF', onclick: () => this.askPrint({ rec, microTxt, CAN, LV }) }));
         const cta = h('div.fin-cta');
         if (next) cta.appendChild(h('button.btn.primary', { text: 'Önerilen tepkimeye geç →', onclick: () => startWith(next.id) }));
         cta.appendChild(h('button.btn' + (next ? '.ghost' : '.primary'), { text: next ? 'Başka seç' : '🧪 Tepkime seç', onclick: () => startWith(null) }));
@@ -586,6 +587,52 @@
       main.appendChild(det);
 
       body.appendChild(wrap);
+    },
+
+    /* ---------- Öğrenci raporu (8c) ----------
+       Ad ve sınıf yalnızca bu pencerede yazılır, kaydedilmez. Rapor ayrı bir #print-report öğesine kurulur;
+       yazdırırken sayfanın geri kalanı gizlenir (@media print). */
+    askPrint(ctx) {
+      const name = h('input', { type: 'text', maxlength: 60, placeholder: 'Ad Soyad', 'aria-label': 'Ad Soyad', autocomplete: 'off' });
+      const cls = h('input', { type: 'text', maxlength: 20, placeholder: 'Sınıf / şube', 'aria-label': 'Sınıf', autocomplete: 'off' });
+      const go = h('button.btn.primary', { type: 'button', text: '🖨 Yazdır / PDF olarak kaydet' });
+      const box = h('div.pr-ask', null,
+        h('h2', { text: '📄 Öğrenci raporu' }),
+        h('p.muted', { text: 'Raporu yazdırabilir ya da yazdırma penceresinde “PDF olarak kaydet”i seçip öğretmenine gönderebilirsin. Adın ve sınıfın yalnızca bu raporda görünür; kaydedilmez, internete gönderilmez.' }),
+        h('div.pr-fields', null, name, cls), go);
+      const close = U.modal(box);
+      go.addEventListener('click', () => {
+        this.buildReport(ctx, name.value.trim(), cls.value.trim());
+        close();
+        setTimeout(() => window.print(), 120);
+      });
+      setTimeout(() => name.focus(), 50);
+    },
+    buildReport({ rec, microTxt, CAN, LV }, who, cls) {
+      const d = S.data, r = S.reaction, esc = T.escapeHtml, lbl = (id) => T.speciesLabel(id);
+      const side = (o) => Object.keys(o || {}).map((id) => (o[id] > 1 ? o[id] + ' ' : '') + lbl(id)).join(' + ') || '—';
+      const term = (t) => (t.c > 1 ? t.c + ' ' : '') + t.f + '(' + t.s + ')';
+      const eq = r.eq ? r.eq.r.map(term).join(' + ') + (r.eq.cat ? ' —' + r.eq.cat.f + '→ ' : ' → ') + r.eq.p.map(term).join(' + ') : '';
+      const t6 = d.tasks6 || {}, tries = (k) => (t6[k] ? t6[k].tries : 0);
+      const hints = Math.max(d.hintsUsed.before || 0, d.hintsUsed.after || 0);
+      const m = d.model || {};
+      const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+      const self = CAN.map((c, i) => `<li>${c} — <b>${rec.self && rec.self[i] != null ? LV[rec.self[i]] : 'işaretlenmedi'}</b></li>`).join('');
+      let el = document.getElementById('print-report');
+      if (!el) { el = h('div#print-report', { 'aria-hidden': 'true' }); document.body.appendChild(el); }
+      el.innerHTML = `
+        <h1>Tepkimenin Üç Yüzü · Öğrenci raporu</h1>
+        <table class="pr-id">${row('Ad Soyad', esc(who) || '&nbsp;')}${row('Sınıf', esc(cls) || '&nbsp;')}${row('Tarih', new Date().toLocaleDateString('tr-TR'))}${row('Tepkime', esc(r.name))}</table>
+        <h2>1 · Gözlemim</h2><p>“${esc(d.observation || '')}”</p><p class="pr-m">${d.obsTries || 1}. denemede kabul edildi.</p>
+        <h2>2 · Modelim</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
+        <h2>3 · Atom takibi</h2><p>${microTxt}</p>
+        <h2>4 · Model testi</h2><p>Dört ölçüt sağlandı: ${T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ')}.</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>
+        <h2>5 · Denklem</h2><p class="pr-eq">${eq}</p>
+        <h2>6 · Temsil değiştirme</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>
+        <h2>7 · Bozuk model: gerekçem</h2><p>${esc(d.justification || '')}</p>
+        <h2>Öz değerlendirme</h2><ul>${self}</ul>
+        ${rec.reflect ? `<h2>Kendine sor</h2><p>${esc(rec.reflect)}</p>` : ''}
+        <p class="pr-foot">Bu rapor öğrencinin kendi cihazında oluşturuldu. Puan değil, öğrenme sürecinin kaydıdır.</p>`;
     },
     cleanup() {
       this.closeMacro();

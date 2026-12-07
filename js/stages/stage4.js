@@ -66,8 +66,7 @@
     },
     /** res: null (boş), 'run' (çalışıyor: daireler döner) ya da checkModel sonucu */
     renderCriteria(res) {
-      const names = ['Atom türleri', 'Atom sayıları', 'İyon / kristal gösterimi', 'Türler ve sayılar'];
-      const full = ['Atom türleri korunuyor.', 'Atom sayıları korunuyor.', 'Sulu iyonlar ayrı, katı çökeltiler kristal olarak gösteriliyor.', 'Kimyasal türler ve tanecik sayıları tepkimeye uygun.'];
+      const names = T.Eval.CRITERIA.map((c) => c.short), full = T.Eval.CRITERIA.map((c) => c.full);
       const done = res && res !== 'run' && res.fb && res.fb.title !== 'Model eksik';
       this.critEl.innerHTML = '';
       names.forEach((nm, i) => {

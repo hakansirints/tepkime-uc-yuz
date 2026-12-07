@@ -8,7 +8,7 @@
      1) GÖZLEM DEĞERLENDİRME
      ---------------------------------------------------------- */
   const KW = {
-    GAS: ['kabarcık', 'kabarcik', 'baloncuk', 'gaz', 'köpür', 'fokurda', 'fışırda', 'fışır', 'hava kabarc', 'kaynar gibi', 'kaynadı', 'kaynıyor'],
+    GAS: ['kabarcık', 'kabarcik', 'baloncuk', 'gaz', 'köpük', 'köpür', 'fokurda', 'fışırda', 'fışır', 'hava kabarc', 'kaynar gibi', 'kaynadı', 'kaynıyor'],
     FOAM: ['köpük', 'köpür'],
     PRECIP: ['çökelti', 'çöktü', 'çökel', 'çöker', 'çökme', 'tortu', 'dibe', 'dipte', 'bulanık', 'bulanıklaş', 'bulandı', 'topak', 'katı oluş', 'katı madde oluş', 'katı oluş', 'jel', 'pelte', 'süt gibi', 'sütümsü'],
     WARM: ['ısın', 'ısıt', 'sıcaklık art', 'sıcaklığı art', 'sıcaklık yüksel', 'sıcaklığı yüksel', 'sıcaklık çık', 'ısı açığa', 'ısı çık', 'ısı ver', 'sıcak oldu', 'sıcaklaştı', 'derece art', 'derece yüksel', 'termometre yüksel', 'termometre art', 'ekzoterm', 'sıcaklık değiş', 'sıcaklığı değiş'],
@@ -32,8 +32,22 @@
     // olumsuz fiil eki (sonraki kelime veya kendisi)
     return toks.some((t) => NEG_RE.test(t) && t.length > 4 && !/^(az|kaz|yaz|maz)/.test(t));
   }
+  /** Termometreden okunan sayılar: "sıcaklık 22'den 29,5 °C'ye çıktı" → 'up'.
+      Yalnızca sıcaklıkla ilgili bir sözcük varsa; ilk ve son sayı karşılaştırılır (en az 1 °C fark). */
+  function tempTrend(text) {
+    const n = U.normTR(text);
+    if (!/sıcaklı|derece|°|termometre|santigrat/.test(n)) return null;
+    const nums = (n.match(/\d+(?:[.,]\d+)?/g) || []).map((x) => parseFloat(x.replace(',', '.'))).filter((x) => x > -50 && x < 150);
+    if (nums.length < 2) return null;
+    const d = nums[nums.length - 1] - nums[0];
+    return d >= 1 ? 'up' : d <= -1 ? 'down' : null;
+  }
   /** Gruptaki kavram metinde OLUMLU geçiyor mu? 'pos' | 'neg' | null */
   function mention(text, group) {
+    if (group === 'WARM' || group === 'COOL') {
+      const tt = tempTrend(text);
+      if ((tt === 'up' && group === 'WARM') || (tt === 'down' && group === 'COOL')) return 'pos';
+    }
     const keys = KW[group];
     let res = null;
     for (const cl of clauses(text)) {
@@ -110,7 +124,9 @@
       let extra = '';
       if (sup.length) extra = ' Destekleyici bir kanıtı da fark ettin; çok iyi.';
       else if (type !== 'heat' && reaction.obs.temp && Math.abs(reaction.obs.temp - 22) > 1) extra = ' Termometreye de baktın mı? Sıcaklık değişimi destekleyici bir kanıt olabilir.';
-      return { kind: 'ok', title: 'Doğru gözlem', text: reaction.okText + extra + '<br><br>Şimdi bu değişimi tanecik düzeyinde modelleyelim.' };
+      // tepkimeye özel "neden?" açıklaması: gözlemle modeli birbirine bağlar (cevap değil, bilimsel arka plan)
+      const why = reaction.why ? `<details class="obs-why"><summary>🔍 ${reaction.why.q}</summary>${reaction.why.a}</details>` : '';
+      return { kind: 'ok', title: 'Doğru gözlem', text: reaction.okText + extra + why + '<br>Şimdi bu değişimi tanecik düzeyinde modelleyelim.' };
     }
     // Kanıt olumsuz söylenmişse
     const negSaid = ev.need.some((g) => g.split('|').some((x) => mention(text, x) === 'neg'));
@@ -141,6 +157,14 @@
     return k;
   }
 
+  /** Dört model ölçütü: tek yerde tanımlı; 4. aşama, 7. aşama ve dönütler aynı adları kullanır */
+  const CRITERIA = [
+    { key: 'types', short: 'Atom türleri', full: 'Atom türleri korunur.' },
+    { key: 'counts', short: 'Atom sayıları', full: 'Atom sayıları korunur.' },
+    { key: 'rep', short: 'İyon / kristal gösterimi', full: 'Sulu iyonlar ayrı, katılar kristal olarak gösterilir.' },
+    { key: 'species', short: 'Tanecik türleri ve sayıları', full: 'Oluşan tanecikler ve sayıları tepkimeye uygundur.' }
+  ];
+
   /**
    * model: {before:{id:n}, after:{id:n}}, ref: {before, after}
    */
@@ -151,12 +175,7 @@
     const els = T.EL_ORDER.filter((e) => cb[e] || ca[e]);
     const res = {
       pass: false, counts: { before: cb, after: ca, els },
-      criteria: [
-        { key: 'types', label: 'Atom türleri korunuyor.', pass: false },
-        { key: 'counts', label: 'Atom sayıları korunuyor.', pass: false },
-        { key: 'rep', label: 'Sulu iyonlar ayrı, katı çökeltiler kristal olarak gösteriliyor.', pass: false },
-        { key: 'species', label: 'Kimyasal türler ve tanecik sayıları tepkimeye uygun.', pass: false }
-      ],
+      criteria: CRITERIA.map((c) => ({ key: c.key, label: c.full, pass: false })),
       fb: null, focusEl: null
     };
     const C = (k) => res.criteria.find((c) => c.key === k);
@@ -294,5 +313,5 @@
     return { words, hits, missing: IDEAS.filter((i) => !hits.includes(i)) };
   }
 
-  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, mention, scaleOf };
+  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, mention, scaleOf, CRITERIA, tempTrend };
 })(window.TUY);

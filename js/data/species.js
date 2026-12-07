@@ -42,7 +42,8 @@
   def('Na+',  { f: 'Na⁺',  name: 'Sodyum iyonu',      kind: 'ion', charge: +1, atoms: [at('Na')] });
   def('K+',   { f: 'K⁺',   name: 'Potasyum iyonu',    kind: 'ion', charge: +1, atoms: [at('K')] });
   def('Ag+',  { f: 'Ag⁺',  name: 'Gümüş iyonu',       kind: 'ion', charge: +1, atoms: [at('Ag')] });
-  def('H+',   { f: 'H⁺',   name: 'Hidrojen iyonu',    kind: 'ion', charge: +1, atoms: [at('H')] });
+  def('H+',   { f: 'H⁺',   name: 'Hidrojen iyonu',    kind: 'ion', charge: +1, atoms: [at('H')],
+    note: 'Suda H⁺ iyonu bir su molekülüne bağlanır ve H₃O⁺ (hidronyum) iyonu oluşur. Modelde sadelik için H⁺ gösterilir.' });
   def('Ca2+', { f: 'Ca²⁺', name: 'Kalsiyum iyonu',    kind: 'ion', charge: +2, atoms: [at('Ca')] });
   def('Cu2+', { f: 'Cu²⁺', name: 'Bakır(II) iyonu',   kind: 'ion', charge: +2, atoms: [at('Cu')] });
   def('Pb2+', { f: 'Pb²⁺', name: 'Kurşun(II) iyonu',  kind: 'ion', charge: +2, atoms: [at('Pb')] });
@@ -103,7 +104,8 @@
   crystal('AgCl(k)', 'AgCl', 'Gümüş klorür (katı)', [['Ag+', [-A / 2, 0, 0]], ['Cl-', [A / 2, 0, 0]]], 'Ag', 'Cl', { precip: true });
   crystal('AgI(k)', 'AgI', 'Gümüş iyodür (katı)', [['Ag+', [-A / 2, 0, 0]], ['I-', [A / 2, 0, 0]]], 'Ag', 'I', { precip: true });
   crystal('Cu(OH)2(k)', 'Cu(OH)₂', 'Bakır(II) hidroksit (katı)', [['Cu2+', [0, 0, 0]], ['OH-', [-A, 0, 0]], ['OH-', [A, 0, 0]]], 'Cu', 'O', { precip: true });
-  crystal('CuCO3(k)', 'CuCO₃', 'Bakır(II) karbonat (katı)', [['Cu2+', [-A / 2, 0, 0]], ['CO3 2-', [A / 2, 0, 0]]], 'Cu', 'O', { precip: true });
+  crystal('CuCO3(k)', 'CuCO₃', 'Bakır(II) karbonat (katı)', [['Cu2+', [-A / 2, 0, 0]], ['CO3 2-', [A / 2, 0, 0]]], 'Cu', 'O', { precip: true,
+    note: 'Gerçekte oluşan katı bazik bakır karbonattır, Cu₂(OH)₂CO₃. Lise düzeyinde sadeleştirilerek CuCO₃ yazılır.' });
   // Suda çözünen tuzların kristal hâlleri (yanılgı seçenekleri)
   crystal('NaCl(k)', 'NaCl', 'Sodyum klorür kristali', [['Na+', [-A / 2, 0, 0]], ['Cl-', [A / 2, 0, 0]]], 'Na', 'Cl', { soluble: true });
   crystal('KNO3(k)', 'KNO₃', 'Potasyum nitrat kristali', [['K+', [-A / 2, 0, 0]], ['NO3-', [A / 2, 0, 0]]], 'K', 'O', { soluble: true });

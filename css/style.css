@@ -441,6 +441,11 @@ html.lab-busy #lab-dock .dock-hint { display: none; }
 .sc-txt b { font-size: 14px; }
 .sc-txt span { color: var(--muted); }
 .safety-card .btn { flex: none; }
+/* tepkimeye özel gerçek laboratuvar güvenlik notu (deney çubuğu açıklamasında / güvenlik kartında) */
+.dock-safe, .sc-safe { display: block; margin-top: 4px; padding: 4px 8px; border-left: 3px solid #e6a100; border-radius: 6px;
+  background: color-mix(in srgb, #ffb340 14%, transparent); color: var(--text); font-size: 12px; line-height: 1.35; }
+.dock-hint .dock-safe b, .sc-safe b { color: #a86a00; font-size: inherit; }
+[data-theme="dark"] .dock-hint .dock-safe b, [data-theme="dark"] .sc-safe b { color: #ffc861; }
 .safety-badge { display: inline-grid; place-items: center; height: 34px; padding: 0 9px; border-radius: 999px; font-size: 15px; letter-spacing: -2px;
   background: var(--fill); border: 1px solid var(--line); white-space: nowrap; flex: none; }
 .safety-badge[hidden] { display: none; }
@@ -828,6 +833,13 @@ html.phone-l .s6-giv.one .s6l > .s5-ms { top: 6px; right: 6px; left: auto; }
 .s5-nm span { color: var(--muted); font-weight: 600; font-size: .85em; }
 .s5-ln { color: var(--muted); margin-top: 2px; }
 .s5-ln b { color: var(--text); }
+.s5-note { margin: 8px auto 0; max-width: 440px; padding: 6px 10px; border-radius: 10px; text-align: left; font-size: 12.5px; line-height: 1.4;
+  background: color-mix(in srgb, var(--accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
+.s5-note b { color: var(--accent); }
+/* gözlem geri bildirimindeki "neden?" açıklaması (örn. NH₃ + HCl dumanı) */
+.obs-why { margin: 8px 0 2px; padding: 6px 10px; border-radius: 10px; background: var(--fill); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); }
+.obs-why summary { cursor: pointer; font-weight: 700; color: var(--ok); }
+.obs-why[open] summary { margin-bottom: 3px; }
 .s5-info1 { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 6px; padding: 4px 12px; border-radius: var(--pill);
   background: var(--fill); font-size: 12.5px; color: var(--muted); line-height: 1.35; }
 .s5-info1 b { color: var(--text); }
@@ -1230,6 +1242,31 @@ html.phone-l #btn-to-lab.icon-lab { width: 34px; height: 34px; padding: 0; }
 .fin-next div b { font-size: 13.5px; }
 .fin-cta { display: flex; gap: 8px; }
 .fin-cta .btn.primary { flex: 1; }
+/* öğrenci raporu (yazdır / PDF) */
+.fin-print { align-self: stretch; justify-content: center; }
+.pr-ask { display: flex; flex-direction: column; gap: 10px; }
+.pr-ask h2 { margin: 0; font-size: 18px; }
+.pr-ask p { margin: 0; font-size: 13px; line-height: 1.45; }
+.pr-fields { display: flex; gap: 8px; flex-wrap: wrap; }
+.pr-fields input { flex: 1 1 140px; min-width: 0; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--fill); color: var(--text); font: inherit; font-size: 14px; }
+.pr-fields input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+#print-report { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  body > *:not(#print-report) { display: none !important; }
+  #print-report { display: block !important; color: #111; font: 11.5pt/1.45 -apple-system, "Segoe UI", Arial, sans-serif; }
+  #print-report h1 { font-size: 16pt; margin: 0 0 8pt; }
+  #print-report h2 { font-size: 12pt; margin: 12pt 0 3pt; padding-bottom: 2pt; border-bottom: 1px solid #ccc; break-after: avoid; }
+  #print-report p { margin: 2pt 0; }
+  #print-report .pr-m { color: #555; font-size: 10pt; }
+  #print-report .pr-eq { font-size: 13pt; }
+  #print-report table.pr-id { border-collapse: collapse; width: 100%; }
+  #print-report table.pr-id th { text-align: left; width: 28%; padding: 3pt 6pt; color: #444; font-weight: 600; }
+  #print-report table.pr-id td { padding: 3pt 6pt; border-bottom: 1px solid #999; }
+  #print-report ul { margin: 2pt 0; padding-left: 16pt; }
+  #print-report .pr-foot { margin-top: 14pt; color: #666; font-size: 9pt; }
+}
 .fin-more { border-radius: var(--radius-sm); border: 1px solid var(--line); padding: 2px 12px; margin-top: 4px; }
 .fin-more summary { cursor: pointer; font-size: 13px; font-weight: 650; color: var(--accent-text); padding: 8px 0; }
 .fin-more[open] { padding-bottom: 10px; }
@@ -1292,6 +1329,8 @@ ol.track-steps li::before { content: counter(ts); }
   font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: .3s var(--ease); max-width: 90vw; text-align: center;
   background: var(--glass-sheen), var(--glass-solid); }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* çok satırlı bildirim (güvenlik notu): hap değil, köşeleri yuvarlak kart */
+#toast:has(br), #toast.long { border-radius: 18px; width: max-content; max-width: min(460px, calc(100vw - 24px)); text-align: left; font-weight: 500; font-size: 13.5px; line-height: 1.4; }
 
 /* ---------- Öğretici ---------- */
 .tut-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--pill); font-size: 13px; font-weight: 650;
@@ -2499,6 +2538,9 @@ html.phone-p #tut-card, html.phone-l #tut-card { background: linear-gradient(180
   #lab-dock .dock-row { flex-wrap: nowrap; }
   #lab-dock .safety-badge { display: none; }
   html.lab-busy #lab-dock .dock-hint { display: block; }
+  /* güvenlik notu varken açıklama tam genişlik, düğmeler altında sağda (çubuk dar bir sütunda uzamasın) */
+  #lab-dock:has(.dock-safe) .dock-hint, #lab-dock:has(.dock-safe) .dock-row { grid-column: 1 / -1; }
+  #lab-dock:has(.dock-safe) .dock-row { justify-content: flex-end; }
 }
 @media (min-width: 901px) and (min-height: 561px) and (max-width: 1300px) {
   #lab-dock .lbl-long { display: none; }

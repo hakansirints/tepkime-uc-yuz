@@ -108,7 +108,13 @@
     wear() {
       const go = this._pourAfterWear;
       this._pourAfterWear = false;
-      if (!T.Lab.safetyWorn()) { T.Lab.wearSafety(); T.Audio.click(); U.toast('🥽🧤 Gözlük ve eldiven takıldı. İyi deneyler!'); }
+      if (!T.Lab.safetyWorn()) {
+        // dar ekranda kart kısa: tepkimeye özel güvenlik notu "takıldı" bildirimine eklenir
+        const r = S.reaction, safe = r && r.safety && !this.wide() ? r.safety : '';
+        if (safe) this._safeToast = r.id;
+        T.Lab.wearSafety(); T.Audio.click();
+        U.toast('🥽🧤 Gözlük ve eldiven takıldı. İyi deneyler!' + (safe ? `<br>⚠️ <b>Gerçek laboratuvarda:</b> ${safe}` : ''), safe ? 7000 : 2600);
+      }
       this.safetyCard(false);
       if (go && T.Lab.state === 'ready') setTimeout(() => { if (T.Lab.pour()) T.Audio.click(); }, 450);
     },
@@ -145,7 +151,15 @@
       else if (st === 'reacting') h = '<b>Dikkatle izle.</b> Kabın içi ve termometre değişiyor mu?';
       else if (st === 'done') h = '<b>Gözlemini yaz.</b> Gördüklerini sağdaki deftere yaz. Tekrar izlemek için ↺.';
       else h = '<b>Hazırlanıyor…</b>';
+      // gerçek laboratuvar güvenlik notu (tepkimeye özel): dökmeden önce görünür
+      const safe = r && r.safety && st === 'ready' ? r.safety : '';
+      if (safe) h += `<span class="dock-safe"><b>⚠️ Gerçek laboratuvarda:</b> ${safe}</span>`;
       if (hint.innerHTML !== h) hint.innerHTML = h;
+      // dar ekranda açıklama satırı yok: not güvenlik kartında, kart yoksa (gözlük takılıysa) bir kez bildirim olarak çıkar
+      const scTxt = U.$('#safety-card .sc-txt span');
+      const scH = 'Deneye başlamadan gözlüğünü ve eldivenini tak.' + (safe ? `<small class="sc-safe">⚠️ <b>Gerçek laboratuvarda:</b> ${safe}</small>` : '');
+      if (scTxt.innerHTML !== scH) scTxt.innerHTML = scH;
+      if (safe && worn && !this.wide() && this._safeToast !== r.id) { this._safeToast = r.id; U.toast(`⚠️ <b>Gerçek laboratuvarda:</b><br>${safe}`, 6500); }
     },
     /* ---------- Canlı sıcaklık–zaman grafiği ----------
        Termometredeki sayıyı eğriye çevirir: "ısındı" gözlemi nicel kanıta dönüşür.
