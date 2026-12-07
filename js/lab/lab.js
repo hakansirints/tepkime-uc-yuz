@@ -200,7 +200,9 @@
       try {
         if (!T.Surround) await new Promise((ok, no) => {
           const s = document.createElement('script');
-          s.src = 'js/lab/surround.js'; s.onload = ok; s.onerror = () => no(new Error('surround.js yüklenemedi'));
+          // index.html'deki ortak sürüm etiketini (lab.js?v=…) oda dosyasına da ver: eski sürüm önbellekten gelmesin
+          const own = document.querySelector('script[src*="js/lab/lab.js"]'), m = own && own.getAttribute('src').match(/\?v=([^&#]+)/);
+          s.src = 'js/lab/surround.js' + (m ? '?v=' + m[1] : ''); s.onload = ok; s.onerror = () => no(new Error('surround.js yüklenemedi'));
           document.head.appendChild(s);
         });
         if (!Lab.surround) { Lab.surround = T.Surround.build(); Lab.scene.add(Lab.surround); }

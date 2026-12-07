@@ -10,7 +10,9 @@ Kurulum gerekmez. Proje klasöründe basit bir sunucu başlatıp tarayıcıda a�
 python -m http.server 8765
 ```
 
-Ardından tarayıcıda `http://localhost:8765` adresini açın. Site ayrıca GitHub Pages üzerinde yayındadır: <https://hakansirints.github.io/tepkime-uc-yuz/>. three.js CDN'den yüklendiği için internet bağlantısı gerekir.
+Ardından tarayıcıda `http://localhost:8765` adresini açın. Site ayrıca GitHub Pages üzerinde yayındadır: <https://hakansirints.github.io/tepkime-uc-yuz/>. three.js (r158) site dosyalarıyla birlikte `js/vendor/three.min.js` içinde gelir; site hiçbir dış adrese bağlı değildir.
+
+Her yüklemede `index.html` içindeki ortak sürüm etiketi (`?v=…`) yenilenir; böylece tarayıcılar eski dosyaları önbellekten kullanmaz.
 
 İlerleme tarayıcıda (localStorage) saklanır. Sağ üstteki ⚙️ menüsünde **Baştan başla** ilerlemeyi sıfırlar, 🏠 düğmesi ana sayfaya döner.
 
@@ -80,5 +82,6 @@ js/models/            Tanecik modelleri, çok panelli görüntüleyici, yeniden 
 js/stages/stage1-7.js Her aşamanın akışı
 js/tutorial.js        Aşama rehberleri
 js/app.js             Aşama geçişleri, üst menü
+js/vendor/            three.js r158 (MIT lisansı, yerel kopya)
 manifest.webmanifest  Ana ekrana ekleme bilgileri, icons/ simgeleri
 ```
