@@ -220,7 +220,7 @@
         const p = log[log.length - 1];
         g.fillStyle = cText; g.beginPath(); g.arc(px(Math.min(xMax, p[0] * SPEED)), py(p[1]), 3, 0, Math.PI * 2); g.fill();
       }
-      U.$('#tg-canvas').setAttribute('aria-label', `Sıcaklık ${T0} °C'den ${now.toFixed(1)} °C'ye`);
+      U.$('#tg-canvas').setAttribute('aria-label', `Sıcaklık ${T0} °C'den ${now.toFixed(1).replace('.', ',')} °C'ye`);
     },
     enter() {
       this.build();

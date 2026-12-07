@@ -114,7 +114,7 @@
           mkHit('smoke', new THREE.SphereGeometry(0.045, 12, 8), new THREE.Vector3(0, f.H + 0.05, 0));
         }
         // termometre okuması
-        const tl = Mol.label('🌡 ' + (o.temp || 22).toFixed(1) + ' °C', { h: 0.022, bg: 'rgba(12,30,50,0.85)' });
+        const tl = Mol.label('🌡 ' + (o.temp || 22).toFixed(1).replace('.', ',') + ' °C', { h: 0.022, bg: 'rgba(12,30,50,0.85)' });
         tl.position.set(0.075, 0.075, 0); tl.userData.noFit = true;
         g.add(tl);
         this.items.tempLabel = tl;

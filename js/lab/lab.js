@@ -405,7 +405,7 @@
       let html = '';
       if (k === 'fixed') html = r ? `Sabit kap<small>${r.fixed.name}</small>` : 'Sabit kap<small>boş</small>';
       if (k === 'added') html = r ? (Lab.state === 'ready' ? `Eklenen beher<small>${r.added.name}</small>` : `Eklenen beher<small>${r.added.name}</small>`) : '';
-      if (k === 'temp') html = `🌡 ${Lab.thermo.temp.toFixed(1)} °C`;
+      if (k === 'temp') html = `🌡 ${Lab.thermo.temp.toFixed(1).replace('.', ',')} °C`;
       if (t.html !== html) { t.el.innerHTML = html; t.html = html; }
       t.el.classList.toggle('drag', k === 'added' && Lab.state === 'ready');
       v.copy(t.at()).project(Lab.camera);

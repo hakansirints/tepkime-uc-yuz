@@ -103,7 +103,7 @@
     obs: { type: 'heat', temp: 29.8 },
     evidence: { need: ['WARM'], support: ['CLEAR'], wrong: ['GAS', 'PRECIP', 'SMOKE'],
       custom: [{ keys: ['hiçbir şey olmadı', 'değişim olmadı', 'bir şey olmadı', 'değişmedi', 'olmadı'], fb: 'Gözle görülen bir değişim olmayabilir. Ölçüm aracına, yani termometreye bak: karıştırmadan önce ve sonra ne gösteriyor?' }] },
-    okText: 'Karışım berrak kaldı ama sıcaklık belirgin biçimde arttı. Isı açığa çıkması da kimyasal değişimin bir kanıtıdır.',
+    okText: 'Karışım berrak kaldı ama sıcaklık belirgin biçimde arttı. Isı açığa çıkması bir kimyasal değişime işaret edebilir; ancak tek başına kesin kanıt değildir, çünkü bazı maddeler suda çözünürken de ısı verir.',
     before: { 'H+': 1, 'Cl-': 1, 'Na+': 1, 'OH-': 1 },
     after: { 'Na+': 1, 'Cl-': 1, 'H2O': 1 },
     distractors: ['NaCl(k)', 'HCl', 'H2', 'O2'],

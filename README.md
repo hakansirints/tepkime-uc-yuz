@@ -10,23 +10,13 @@ Kurulum gerekmez. Proje klasöründe basit bir sunucu başlatıp tarayıcıda a�
 python -m http.server 8765
 ```
 
-Ardından tarayıcıda `http://localhost:8765` adresini açın. `index.html` dosyasına çift tıklayarak da açılabilir. three.js CDN'den yüklendiği için ilk açılışta internet bağlantısı gerekir.
+Ardından tarayıcıda `http://localhost:8765` adresini açın. Site ayrıca GitHub Pages üzerinde yayındadır: <https://hakansirints.github.io/tepkime-uc-yuz/>. three.js CDN'den yüklendiği için internet bağlantısı gerekir.
 
-İlerleme tarayıcıda (localStorage) saklanır. Sağ üstteki ↺ düğmesi ilerlemeyi sıfırlar.
+İlerleme tarayıcıda (localStorage) saklanır. Sağ üstteki ⚙️ menüsünde **Baştan başla** ilerlemeyi sıfırlar, 🏠 düğmesi ana sayfaya döner.
 
-Arayüz Apple'ın "Liquid Glass" tasarım dilinden esinlenir: yarı saydam, bulanık cam yüzeyler ve hap biçimli denetimler. Açık ve koyu tema vardır. İlk açılışta sistem tercihi uygulanır, sağ üstteki ☀️ / 🌙 düğmesiyle değiştirilebilir.
+Arayüz Apple'ın "Liquid Glass" tasarım dilinden esinlenir: yarı saydam, bulanık cam yüzeyler ve hap biçimli denetimler. Açık ve koyu tema vardır. İlk açılışta sistem tercihi uygulanır, ⚙️ menüsündeki **Tema** seçeneğiyle değiştirilebilir. Aynı menüde **Ses**, **Rehber** ve **Yardım ve aşama haritası** da bulunur.
 
 Masaüstünde deney masasının çevresinde bir laboratuvar odası görünür. Telefon ve tablette yalnızca masa yüklenir. Masaüstünde ⚙️ menüsündeki **Ortam** seçeneğiyle "Oda" ve "Yalnızca masa" arasında geçilir. Windows ya da Pardus/Linux yüklü etkileşimli tahtalarda da bu seçenek vardır; orada varsayılan "Yalnızca masa"dır.
-
-## Güvenlik ekipmanının Blender kaynak dosyası
-
-Sıçrama gözlüğü ve iki nitril eldiven [safety-gear.blend](assets/blender/safety-gear.blend) dosyasında ayrı parçalar olarak düzenlenebilir. Modelleri değiştirdikten sonra web sürümünü proje kökünden yeniden dışa aktarın.
-
-```bash
-blender --background assets/blender/safety-gear.blend --python assets/blender/safety-gear.py -- --export-only
-```
-
-Komut `js/lab/safety-gear-data.js` dosyasını günceller. Site yalnızca web için paketlenmiş geometriyi yükler.
 
 ## 7 aşama
 
@@ -40,14 +30,14 @@ Komut `js/lab/safety-gear-data.js` dosyasını günceller. Site yalnızca web i�
 | 6 | **Temsil değiştir** | Üç görevde iki gösterim verilir, eksik olanı öğrenci oluşturur: makro + denklem → tanecik modeli, model + denklem → gözlem tahmini, makro + model → katsayı ve hâl. |
 | 7 | **Bozuk model** | Başka bir öğrencinin hatalı modeli verilir; hatalar baştan söylenmez. Öğrenci modeli çalıştırır, düzeltir ve düzeltmesini açık uçlu bir metinle gerekçelendirir. Sonunda öğrenme özeti gösterilir. |
 
-## Öğretici
+## Aşama rehberi
 
-Üst bardaki **🎓 Öğretici** bağlantısı (ya da `index.html#ogretici` adresi) rehberli bir tur başlatır. Tur, listede olmayan örnek bir tepkimeyle (**gümüş nitrat + sodyum klorür → AgCl çökeltisi**) 7 aşamanın hepsini 49 adımda yaptırır.
+Her aşamanın 3–6 adımlık kısa bir rehberi vardır.
 
-- Her adımda ilgili öğe vurgulanır. Öğrenci işlemi kendisi yapar ya da **🪄 Benim yerime yap** ile işlemi izler.
-- 6. ve 7. aşamada yalnızca öğreticiye ayrılmış tepkimeler ve bozuk model kullanılır, böylece öğretici gerçek görevlerin cevabını vermez.
-- Öğrencinin ilerlemesi yedeklenir, öğretici boyunca kaydedilmez ve çıkışta aynen geri yüklenir.
-- Kod `js/tutorial.js` dosyasında. Öğretici tepkimeleri `js/data/reactions.js` dosyasındaki `T.TUTORIAL` bölümünde.
+- Öğrenci bir aşamaya ilk kez girdiğinde tanıtım kartı açılır. **Başla** rehberi başlatır, **Kendim keşfederim** kartı kapatır.
+- Rehber öğrencinin kendi tepkimesinde, gerçek ekranda çalışır. Her adımda ilgili öğe vurgulanır, cevap söylenmez.
+- Rehber istendiğinde aşama adının yanındaki **?** düğmesiyle ya da ⚙️ menüsündeki **Rehber** ile yeniden açılır.
+- Kod `js/tutorial.js` dosyasındadır.
 
 ## Kazanımlar
 
@@ -88,5 +78,7 @@ js/data/              Tanecik (tür) verisi ve 12 tepkime
 js/lab/               3B laboratuvar: deney masası, oda (surround.js, yalnızca masaüstü), cam malzemeler, sıvı ve efektler (kabarcık, köpük, çökelti, duman, akış)
 js/models/            Tanecik modelleri, çok panelli görüntüleyici, yeniden düzenlenme animasyonu, model kurucu, makro mini sahne
 js/stages/stage1-7.js Her aşamanın akışı
+js/tutorial.js        Aşama rehberleri
 js/app.js             Aşama geçişleri, üst menü
+manifest.webmanifest  Ana ekrana ekleme bilgileri, icons/ simgeleri
 ```
