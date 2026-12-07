@@ -81,8 +81,11 @@
       termEls.cat = cb;
       arrow.insertBefore(cb, arrow.firstChild);
     }
-    el.appendChild(arrow);
-    ps.forEach((t, i) => { if (i) el.appendChild(h('span.eq-op', { text: '+' })); el.appendChild(term(t)); });
+    // ok ilk ürünle tek parça: satır kırılırsa alt satır okla başlar, ok satır sonunda yalnız kalmaz
+    ps.forEach((t, i) => {
+      if (i) { el.appendChild(h('span.eq-op', { text: '+' })); el.appendChild(term(t)); }
+      else el.appendChild(h('span.eq-glue', null, arrow, term(t)));
+    });
     return termEls;
   }
 

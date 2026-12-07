@@ -130,9 +130,13 @@
     atoms.forEach((m) => { rad = Math.max(rad, m.position.length() + m.scale.x); });
     if (S.kind === 'crystal') rad = Math.max(rad, S.lattice.a * 1.6);
     g.userData.radius = rad;
+    // etiket en alttaki atomun hemen altında (CO₂ gibi yatay moleküllerde boşlukta asılı kalmasın); kristaller kutunun altında
+    let low = -rad;
+    if (S.kind !== 'crystal' && atoms.length) low = Math.min(...atoms.map((m) => m.position.y - m.scale.x));
+    g.userData.low = low; // canlandırma (rearrange.js) etiketleri de bunu kullanır
     if (opts.label !== false) {
       const lbl = Mol.label(T.speciesLabel(sid), { h: opts.labelH || 0.5 });
-      lbl.position.set(0, -rad - 0.38, 0.4);
+      lbl.position.set(0, low - 0.38, 0.4);
       g.add(lbl);
       g.userData.label = lbl;
       g.userData.labelH = opts.labelH || 0.5;

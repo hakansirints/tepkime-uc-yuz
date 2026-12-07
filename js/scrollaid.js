@@ -1,6 +1,6 @@
 /* Telefonda kaydırma yardımı:
    B · kenar kaydırma şeridi: kayan alanın sağ kenarında ince tutamak; 3B panellerin üstünde de her zaman kaydırır.
-   C · "↓ Devamı var" etiketi: alanın altında görünmeyen içerik varsa kısa etiket; en alta gelince kaybolur.
+   C · "↓" köşe düğmesi: alanın altında görünmeyen içerik varsa alt köşede yuvarlak ok; dokununca bir ekran aşağı kayar, en alta gelince kaybolur.
    Kayan alan sayfadan sayfaya değiştiği için o an ekrandaki en büyük kayan öğe kendiliğinden bulunur. */
 (function (T) {
   'use strict';
@@ -11,8 +11,10 @@
     rail = document.createElement('div');
     rail.id = 'sa-rail'; rail.setAttribute('aria-hidden', 'true'); rail.hidden = true;
     knob = document.createElement('i'); rail.appendChild(knob);
-    more = document.createElement('div');
-    more.id = 'sa-more'; more.textContent = '↓ Devamı var'; more.hidden = true;
+    more = document.createElement('button');
+    more.type = 'button'; more.id = 'sa-more'; more.textContent = '↓'; more.hidden = true;
+    more.title = 'Devamı var: aşağı kaydır'; more.setAttribute('aria-label', 'Devamı var, aşağı kaydır');
+    more.addEventListener('click', () => { if (sc) sc.scrollBy({ top: sc.clientHeight * 0.8, behavior: 'smooth' }); });
     document.body.append(rail, more);
     rail.addEventListener('pointerdown', (e) => {
       if (!sc) return;
@@ -83,7 +85,34 @@
     knob.style.transform = `translateY(${(sc.scrollTop / m) * (h - kh)}px)`;
     const left = m - sc.scrollTop;
     more.hidden = left < 16 || sc.scrollTop > 60; // öğrenci kaydırmaya başlayınca gerek kalmaz
-    if (!more.hidden) Object.assign(more.style, { left: (r.left + r.width / 2) + 'px', top: (r.bottom - stickH - 34) + 'px' });
+    // köşe düğmesi: kaydırma şeridinin alt ucunda, şeritle aynı sütunda; altında yazı/düğme varsa boş bir yere kadar yukarı kayar
+    if (!more.hidden) {
+      const x = r.right - 12 - 15, yb = r.bottom - stickH - 36;
+      let y = yb;
+      for (let k = 0; k <= 20; k++) { const yy = yb - k * 8; if (yy < r.top + 8) break; if (free(x, yy)) { y = yy; break; } }
+      Object.assign(more.style, { left: x + 'px', top: y + 'px' });
+    }
+  }
+  /** Düğmenin konacağı 30×30 alanın altında okunacak bir şey (yazı, düğme, görsel) yok mu? */
+  const TAGS = /^(BUTTON|INPUT|TEXTAREA|SELECT|IMG|SVG|A|LABEL)$/;
+  function free(x, y) {
+    const box = { l: x - 2, t: y - 2, r: x + 32, b: y + 32 };
+    const hit = (q) => q.left < box.r && q.right > box.l && q.top < box.b && q.bottom > box.t;
+    const rng = document.createRange();
+    for (const [dx, dy] of [[15, 15], [3, 3], [27, 3], [3, 27], [27, 27]]) {
+      const el = document.elementsFromPoint(x + dx, y + dy).find((e) => e !== more && e !== rail && !rail.contains(e));
+      if (!el) continue;
+      if (TAGS.test(el.tagName.toUpperCase()) || el.closest('button, a, label, svg')) return false;
+      // bu öğenin içindeki yazıların gerçek satır kutuları düğmenin alanına giriyor mu?
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(), c = 0; n && c < 60; n = tw.nextNode(), c++) {
+        if (!n.textContent.trim()) continue;
+        rng.selectNodeContents(n);
+        for (const q of rng.getClientRects()) if (hit(q)) return false;
+      }
+      for (const b of el.querySelectorAll('button, img, svg, input')) if (b.offsetParent && hit(b.getBoundingClientRect())) return false;
+    }
+    return true;
   }
   const queuePlace = () => { if (!raf) raf = requestAnimationFrame(place); };
 

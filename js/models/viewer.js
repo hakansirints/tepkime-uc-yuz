@@ -124,7 +124,7 @@
       const tEl = p.el.querySelector(':scope > .ptitle');
       if (tEl && tEl.offsetParent) hTop = Math.max(0, tEl.getBoundingClientRect().bottom - rect.top - 8);
       p.el.querySelectorAll(':scope > .pnote, :scope > .pbtns').forEach((b) => {
-        if (b.offsetParent && b.textContent.trim()) hBot = Math.max(hBot, rect.bottom - b.getBoundingClientRect().top - 8);
+        if (b.offsetParent && (b.textContent.trim() || b.classList.contains('cap-band'))) hBot = Math.max(hBot, rect.bottom - b.getBoundingClientRect().top - 8);
       });
       const maxCut = rect.height * 0.4;
       hTop = Math.min(hTop, maxCut); hBot = Math.min(hBot, maxCut);

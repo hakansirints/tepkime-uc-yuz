@@ -799,6 +799,7 @@ html.phone-l .trk-arrow, html.phone-l #ws-task .wt-steps, html.phone-l #ws-task 
 .eq-term .c { margin-right: 3px; color: var(--macro-ink); }
 .eq-term:disabled { cursor: default; opacity: 1; color: inherit; }
 .eq-op { color: var(--muted); padding: 0 2px; }
+.eq-glue { display: inline-flex; align-items: center; white-space: nowrap; gap: inherit; }
 .eq-arrow { color: var(--muted); padding: 0 6px; font-size: 1.1em; display: inline-flex; flex-direction: column; align-items: center; }
 .eq-cat { font-size: 12px; color: var(--muted); display: block; text-align: center; margin-bottom: -4px; padding: 1px 6px; }
 .sel-info { min-height: 58px; text-align: center; font-size: 14px; max-width: 420px; line-height: 1.45; }
@@ -2664,6 +2665,15 @@ html.phone-p .s6-foot .s6-msg:empty { display: none; }
 html.phone-p .trk-side .feedback.info { display: none; }
 html.phone-p .trk-side:has(> div:not([class]) > .feedback.info) > .trk-keys { display: flex; }
 
+/* 2. aşama canlandırma yazısı (telefon): 3B sahnenin üstüne binmesin; düğmelerin üstünde kendi şeridi.
+   Kamera bu şeridi (boşken de) dolu alan sayar, tanecikler şeridin üstünde kalır (viewer.js fit). */
+html.phone-p .two-regions .mpanel .trk-cap.cap-band, html.phone-l .two-regions .mpanel .trk-cap.cap-band {
+  display: flex; align-items: center; justify-content: center; left: 0; right: 0; bottom: 52px; min-height: 34px; padding: 2px 12px;
+  background: var(--glass-strong); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  font-size: 12px; line-height: 1.25; }
+html.phone-p .two-regions .mpanel .trk-cap.cap-band:empty::before, html.phone-l .two-regions .mpanel .trk-cap.cap-band:empty::before { content: "▶ Canlandır'a dokun, atomların yeniden düzenlenişini izle."; opacity: .8; }
+html.phone-p .two-regions .mpanel .pbtns[hidden] + .trk-cap.cap-band, html.phone-l .two-regions .mpanel .pbtns[hidden] + .trk-cap.cap-band { display: none; }
+
 /* Telefonda kaydırma yardımı (js/scrollaid.js): kenar şeridi + "Devamı var" etiketi */
 #sa-rail { position: fixed; z-index: 70; width: 24px; touch-action: none; cursor: ns-resize; }
 #sa-rail[hidden], #sa-more[hidden] { display: none; }
@@ -2672,7 +2682,10 @@ html.phone-p .trk-side:has(> div:not([class]) > .feedback.info) > .trk-keys { di
 #sa-rail.on i, #sa-rail:active i { width: 14px; margin-left: -7px; background: rgba(29,29,31,.62); }
 [data-theme=dark] #sa-rail::before { background: rgba(255,255,255,.1); }
 [data-theme=dark] #sa-rail i { background: rgba(255,255,255,.42); }
-#sa-more { position: fixed; z-index: 70; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(29,29,31,.76); color: #fff; font-size: 11.5px; font-weight: 700; pointer-events: none; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.18); animation: saMore 1.8s ease-in-out infinite; }
+/* "↓" köşe düğmesi: içeriğin ortasını örtmesin diye kaydırma şeridinin solunda, alt köşede; dokununca bir ekran aşağı */
+#sa-more { position: fixed; z-index: 71; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(29,29,31,.72); color: #fff; font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.2); animation: saMore 1.8s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+#sa-more::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; } /* dokunma alanı 44 px */
+[data-theme=dark] #sa-more { background: rgba(240,244,250,.86); color: #1d1d1f; }
 @keyframes saMore { 0%, 100% { translate: 0 0; } 50% { translate: 0 3px; } }
 @media (prefers-reduced-motion: reduce) { #sa-more { animation: none; } }
 /* 7. aşama açıklama ekranı (telefon dikey): tüm sayfa kayar, model kartları rahat yükseklikte, düğme satırı altta sabit */

@@ -11,10 +11,10 @@
     // Metaller sitede yalnızca katyon olarak bulunur: yarıçapları iyon yarıçapıdır ve anyondan küçüktür
     // (gerçek oranlar, Cl⁻ = 1: Cu²⁺ 0,40 · Na⁺ 0,56 · Ca²⁺ 0,55 · Ag⁺ 0,64 · Pb²⁺ 0,66 · K⁺ 0,76 · I⁻ 1,22;
     //  en küçükler görünür/dokunulabilir kalsın diye biraz büyütüldü, sıralama korunur)
-    Na: { name: 'Sodyum',   color: 0x9b4fe0, r: 0.49 },
+    Na: { name: 'Sodyum',   color: 0xc39af5, r: 0.49 },
     K:  { name: 'Potasyum', color: 0x7c3aed, r: 0.59 },
     Cl: { name: 'Klor',     color: 0x3fc04a, r: 0.70 },
-    I:  { name: 'İyot',     color: 0x5b1a8f, r: 0.88 },
+    I:  { name: 'İyot',     color: 0x8e30c0, r: 0.88 },
     Ca: { name: 'Kalsiyum', color: 0x1e6b2c, r: 0.49 },
     Pb: { name: 'Kurşun',   color: 0xdb6fbf, r: 0.55 },
     Ag: { name: 'Gümüş',    color: 0xcfc8a6, r: 0.54 },

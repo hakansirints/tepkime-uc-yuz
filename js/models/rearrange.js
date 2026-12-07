@@ -1,4 +1,4 @@
-﻿/* Tepkime canlandırması: tepkime öncesi tanecikler ayrışır, atomlar yer değiştirir, ürünler oluşur.
+/* Tepkime canlandırması: tepkime öncesi tanecikler ayrışır, atomlar yer değiştirir, ürünler oluşur.
    Atomlar korunur: her atom bir "oyuncu" küredir ve önceki konumundan sonraki konumuna taşınır. */
 (function (T) {
   'use strict';
@@ -33,8 +33,8 @@
       const aInst = this.afterIds.map((sid) => Mol.build(sid, { label: false }));
       const lay = { gap: 0.9, jitter: false, aspect: 1.6 };
       const bPos = Mol.layout(bInst, lay), aPos = Mol.layout(aInst, lay);
-      this.bInst = bInst.map((m, i) => ({ sid: this.beforeIds[i], pos: bPos[i], atoms: T.SPECIES[this.beforeIds[i]].atoms.map((a) => ({ el: a.el, p: new THREE.Vector3(...a.p) })), radius: m.userData.radius }));
-      this.aInst = aInst.map((m, i) => ({ sid: this.afterIds[i], pos: aPos[i], atoms: T.SPECIES[this.afterIds[i]].atoms.map((a) => ({ el: a.el, p: new THREE.Vector3(...a.p) })), radius: m.userData.radius }));
+      this.bInst = bInst.map((m, i) => ({ sid: this.beforeIds[i], pos: bPos[i], atoms: T.SPECIES[this.beforeIds[i]].atoms.map((a) => ({ el: a.el, p: new THREE.Vector3(...a.p) })), radius: m.userData.radius, low: m.userData.low }));
+      this.aInst = aInst.map((m, i) => ({ sid: this.afterIds[i], pos: aPos[i], atoms: T.SPECIES[this.afterIds[i]].atoms.map((a) => ({ el: a.el, p: new THREE.Vector3(...a.p) })), radius: m.userData.radius, low: m.userData.low }));
       this.map = T.Eval.mapAtoms(this.bInst, this.aInst);
       // oyuncular
       const sg = new THREE.SphereGeometry(1, 32, 24);
@@ -76,8 +76,8 @@
         this.actors.push({ mesh: m, kind: 'new', warn: flag(m), a: [i, j], p1: ai.pos.clone().add(ai.atoms[j].p), c1: ai.pos.clone(), seed: Math.random() * 6.28 });
       });
       // etiketler
-      this.bLabels = this.bInst.map((bi) => { const l = Mol.label(T.speciesLabel(bi.sid), { h: 0.5 }); l.position.copy(bi.pos).add(new THREE.Vector3(0, -bi.radius - 0.35, 0.6)); g.add(l); return l; });
-      this.aLabels = this.aInst.map((ai) => { const l = Mol.label(T.speciesLabel(ai.sid), { h: 0.5 }); l.position.copy(ai.pos).add(new THREE.Vector3(0, -ai.radius - 0.35, 0.6)); g.add(l); return l; });
+      this.bLabels = this.bInst.map((bi) => { const l = Mol.label(T.speciesLabel(bi.sid), { h: 0.5 }); l.position.copy(bi.pos).add(new THREE.Vector3(0, (bi.low != null ? bi.low : -bi.radius) - 0.35, 0.6)); g.add(l); return l; });
+      this.aLabels = this.aInst.map((ai) => { const l = Mol.label(T.speciesLabel(ai.sid), { h: 0.5 }); l.position.copy(ai.pos).add(new THREE.Vector3(0, (ai.low != null ? ai.low : -ai.radius) - 0.35, 0.6)); g.add(l); return l; });
       // kristal örgüler
       this.bLat = []; this.aLat = [];
       bInst.forEach((m, i) => { if (m.userData.lattice) { const l = m.userData.lattice; l.position.copy(this.bInst[i].pos); g.add(l); this.bLat.push(l); } });

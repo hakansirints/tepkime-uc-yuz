@@ -94,7 +94,7 @@
         out.push({ k: 'GAS', ic: '💨', c: '#1d8fe0', t: foam ? 'Gaz ve köpük' : 'Gaz kabarcıkları',
           s: o.gas && o.gas.fromSolid ? 'Katının yüzeyinden çıktı · sonra bitti' : 'Karışınca çıktı · sonra bitti', on: 'beaker' });
       } else if (k === 'PRECIP' && o.precip) {
-        out.push({ k: 'PRECIP', ic: '🧊', c: '#0f9b8e', t: cap(hueName(o.precip.color)) + ' çökelti', s: 'Bulanıklaştı · dibe çöktü', on: 'bottom' });
+        out.push({ k: 'PRECIP', ic: '🧊', c: '#0f9b8e', t: cap(o.precip.name || hueName(o.precip.color)) + ' çökelti', s: 'Bulanıklaştı · dibe çöktü', on: 'bottom' });
       } else if (k === 'SMOKE') {
         out.push({ k: 'SMOKE', ic: '🌫', c: '#6b7685', t: 'Beyaz duman', s: 'Kabın ağzından yükseldi', on: 'top' });
       } else if (k === 'COLOR' && o.tint) {

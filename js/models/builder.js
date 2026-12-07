@@ -91,7 +91,7 @@
         this.backBtn.hidden = true;
         this.backBtn.addEventListener('click', () => { if (this.rearr && this.rearr.t > 0) { this.rearr.pause(); this.rewinding = true; } });
         this.pbtns = h('div.pbtns', null, this.slider, this.backBtn, this.playBtn);
-        this.cap = h('div.pnote.trk-cap');
+        this.cap = h('div.pnote.trk-cap.cap-band'); // telefonda 3B alanın altında kendi şeridi (CSS); kamera bu şeridi boş alan saymaz
         this.regEl.before.append(this.pbtns, this.cap);
         this.arrow = U.trkArrow();
         this.regionsEl = h('div.three-regions.two-regions', null, this.regEl.before, this.arrow, this.regEl.after);
