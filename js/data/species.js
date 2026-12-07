@@ -8,14 +8,17 @@
     C:  { name: 'Karbon',   color: 0x2a2d31, r: 0.50 },
     N:  { name: 'Azot',     color: 0x2f5fe0, r: 0.48 },
     O:  { name: 'Oksijen',  color: 0xe32630, r: 0.46 },
-    Na: { name: 'Sodyum',   color: 0x9b4fe0, r: 0.74 },
-    K:  { name: 'Potasyum', color: 0x7c3aed, r: 0.86 },
+    // Metaller sitede yalnızca katyon olarak bulunur: yarıçapları iyon yarıçapıdır ve anyondan küçüktür
+    // (gerçek oranlar, Cl⁻ = 1: Cu²⁺ 0,40 · Na⁺ 0,56 · Ca²⁺ 0,55 · Ag⁺ 0,64 · Pb²⁺ 0,66 · K⁺ 0,76 · I⁻ 1,22;
+    //  en küçükler görünür/dokunulabilir kalsın diye biraz büyütüldü, sıralama korunur)
+    Na: { name: 'Sodyum',   color: 0x9b4fe0, r: 0.49 },
+    K:  { name: 'Potasyum', color: 0x7c3aed, r: 0.59 },
     Cl: { name: 'Klor',     color: 0x3fc04a, r: 0.70 },
     I:  { name: 'İyot',     color: 0x5b1a8f, r: 0.88 },
-    Ca: { name: 'Kalsiyum', color: 0x1e6b2c, r: 0.78 },
-    Pb: { name: 'Kurşun',   color: 0xdb6fbf, r: 0.86 },
-    Ag: { name: 'Gümüş',    color: 0xcfc8a6, r: 0.76 },
-    Cu: { name: 'Bakır',    color: 0xc4794a, r: 0.66 }
+    Ca: { name: 'Kalsiyum', color: 0x1e6b2c, r: 0.49 },
+    Pb: { name: 'Kurşun',   color: 0xdb6fbf, r: 0.55 },
+    Ag: { name: 'Gümüş',    color: 0xcfc8a6, r: 0.54 },
+    Cu: { name: 'Bakır',    color: 0xc4794a, r: 0.40 }
   };
   // Sayaçlarda gösterim sırası
   const EL_ORDER = ['H', 'C', 'N', 'O', 'Na', 'K', 'Ca', 'Cu', 'Ag', 'Pb', 'Cl', 'I'];
@@ -106,7 +109,8 @@
   crystal('KNO3(k)', 'KNO₃', 'Potasyum nitrat kristali', [['K+', [-A / 2, 0, 0]], ['NO3-', [A / 2, 0, 0]]], 'K', 'O', { soluble: true });
   crystal('NaNO3(k)', 'NaNO₃', 'Sodyum nitrat kristali', [['Na+', [-A / 2, 0, 0]], ['NO3-', [A / 2, 0, 0]]], 'Na', 'O', { soluble: true });
   crystal('CaCl2(k)', 'CaCl₂', 'Kalsiyum klorür kristali', [['Ca2+', [0, 0, 0]], ['Cl-', [-A, 0, 0]], ['Cl-', [A, 0, 0]]], 'Ca', 'Cl', { soluble: true });
-  crystal('NH4Cl(k)', 'NH₄Cl', 'Amonyum klorür kristali', [['NH4+', [-A / 2, 0, 0]], ['Cl-', [A / 2, 0, 0]]], 'N', 'Cl', { soluble: true });
+  // Amonyak + HCl tepkimesinde beyaz dumanı oluşturan katı (doğru cevap; çözünen tuz yanılgısı olarak işaretlenmez)
+  crystal('NH4Cl(k)', 'NH₄Cl', 'Amonyum klorür (katı, beyaz duman)', [['NH4+', [-A / 2, 0, 0]], ['Cl-', [A / 2, 0, 0]]], 'N', 'Cl');
 
   /** Bir türün atom sayımı: {H:2, O:1} */
   function atomCount(id) {

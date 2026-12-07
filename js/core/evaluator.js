@@ -177,7 +177,8 @@
     // 3) Temsil
     const all = Object.keys(b).concat(Object.keys(a));
     const solubleUsed = all.find((id) => S()[id].soluble);
-    const hclUsed = all.find((id) => id === 'HCl');
+    // sulu çözeltide HCl iyonlarına ayrılır; molekül yalnızca doğru modelde de varsa (gaz hâli: NH₃ + HCl dumanı) kabul edilir
+    const hclUsed = all.find((id) => id === 'HCl') && !ref.before.HCl && !ref.after.HCl;
     const refPrecip = Object.keys(ref.after).find((id) => S()[id].precip);
     const precipMissing = refPrecip && !a[refPrecip] && !Object.keys(a).some((id) => S()[id].precip);
     const precipInBefore = Object.keys(b).find((id) => S()[id].precip && !ref.before[id]);

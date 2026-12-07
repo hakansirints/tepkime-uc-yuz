@@ -2,6 +2,7 @@
 (function (T) {
   'use strict';
   const Mol = {};
+  Mol.HIT_R = 0.72; // küçük katyonların dokunma yarıçapı (eski çizim boyutu)
   let sphereGeo = null;
   const matCache = {};
 
@@ -72,13 +73,25 @@
       g.add(m);
       atoms.push(m);
     });
+    // Tek atomlu metal iyonları gerçek orana göre küçük çizilir; dokunma hedefi küçülmesin diye
+    // görünmez bir dokunma küresi (eski boyut) eklenir. Görüntüyü ve kadrajı etkilemez (noFit).
+    if (S.kind === 'ion' && S.atoms.length === 1 && S.charge > 0 && S.atoms[0].el !== 'H') {
+      const hit = new THREE.Mesh(geo(), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
+      hit.scale.setScalar(Mol.HIT_R);
+      hit.userData = { noFit: true, hitArea: true, sid };
+      g.add(hit);
+    }
     // kristal örgü (soluk komşular + çerçeve)
     if (S.kind === 'crystal') {
       const lat = new THREE.Group();
       const A = S.lattice.a;
       const occupied = S.comps.map((c) => c[1]);
       const o0 = occupied[0];
-      const cat = S.lattice.cation, an = S.lattice.anion;
+      // soluk komşular formüldeki gerçek iyonlarla (çok atomlu iyonlar tam şekliyle) ve formüldeki oranla çizilir
+      const catId = S.comps.find((c) => T.SPECIES[c[0]].charge > 0)[0];
+      const anId = S.comps.find((c) => T.SPECIES[c[0]].charge < 0)[0];
+      const nCat = S.comps.filter((c) => c[0] === catId).length, nAn = S.comps.filter((c) => c[0] === anId).length;
+      const mod = (a, n) => ((a % n) + n) % n;
       const xs = occupied.map((o) => Math.round((o[0] - o0[0]) / A));
       const gmat = {};
       const ghostMat = (el) => (gmat[el] = gmat[el] || Mol.atomMaterial(el, { ghost: true }).clone());
@@ -87,12 +100,19 @@
       for (let i = iMin; i <= iMax; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 0; k++) {
         const p = [o0[0] + i * A, o0[1] + j * A, o0[2] + k * A];
         if (occupied.some((o) => Math.abs(o[0] - p[0]) < 0.3 && Math.abs(o[1] - p[1]) < 0.3 && Math.abs(o[2] - p[2]) < 0.3)) continue;
-        const el = (Math.abs(i + j + k) % 2 === 0) ? cat : an;
-        const m = new THREE.Mesh(geo(), ghostMat(el));
-        m.scale.setScalar(T.ELEMENTS[el].r * 0.85);
-        m.position.set(p[0], p[1], p[2]);
-        m.userData.ghost = true;
-        lat.add(m);
+        // 1:2 tuzlarda (PbI₂, Cu(OH)₂, CaCl₂) her sırada 1 katyon + 2 anyon; diğerlerinde dama düzeni (1:1)
+        const isCat = nAn === 2 * nCat ? mod(i + j + 2 * k, 3) === 0 : mod(i + j + k, 2) === 0;
+        const ion = new THREE.Group();
+        T.SPECIES[isCat ? catId : anId].atoms.forEach((a) => {
+          const m = new THREE.Mesh(geo(), ghostMat(a.el));
+          m.scale.setScalar(T.ELEMENTS[a.el].r * 0.85);
+          m.position.set(a.p[0] * 0.85, a.p[1] * 0.85, a.p[2] * 0.85);
+          m.userData.ghost = true;
+          ion.add(m);
+        });
+        ion.position.set(p[0], p[1], p[2]);
+        ion.userData.ghost = true;
+        lat.add(ion);
       }
       const bw = (iMax - iMin + 1) * A, cxm = o0[0] + ((iMin + iMax) / 2) * A;
       const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(bw, A * 3, A * 2)),

@@ -124,16 +124,18 @@
     obs: { type: 'smoke', smoke: { amount: 1.0, dur: 10 }, temp: 28.4 },
     evidence: { need: ['SMOKE|WARM'], support: ['WARM', 'SMOKE'], wrong: ['PRECIP', 'GAS'] },
     okText: 'Kabın ağzında beyaz bir duman oluştu ve karışım ısındı. Bu beyaz duman, havada oluşan çok küçük katı tanecikler (amonyum klorür) içerir.',
-    before: { 'NH3': 1, 'H+': 1, 'Cl-': 1 },
-    after: { 'NH4+': 1, 'Cl-': 1 },
-    distractors: ['NH4Cl(k)', 'HCl', 'H2', 'H2O'],
-    afterHint: 'Amonyak molekülü bir hidrojen iyonu alabilir. Yeni oluşan iyon hangisidir? Klorür iyonu çözeltide ne olur?',
+    // Model gözlenen BEYAZ DUMANI anlatır: derişik çözeltilerden buharlaşan NH₃ ve HCl gazları kabın ağzında
+    // birleşip katı NH₄Cl oluşturur. Gaz hâlinde HCl iyonlaşmaz, molekül olarak kalır (sulu HCl tepkimelerinin tersine).
+    before: { 'NH3': 1, 'HCl': 1 },
+    after: { 'NH4Cl(k)': 1 },
+    distractors: ['NH4+', 'Cl-', 'H+', 'H2O'],
+    afterHint: 'Kabın ağzındaki beyaz duman, havada asılı çok küçük katı taneciklerdir. Amonyak ve hidrojen klorür gazlarının molekülleri birleşince hangi katı oluşur?',
     eq: {
-      r: [{ c: 1, f: 'NH₃', s: 'suda', sp: ['NH3'], m: 'fixed' }, { c: 1, f: 'HCl', s: 'suda', sp: ['H+', 'Cl-'], m: 'added' }],
-      p: [{ c: 1, f: 'NH₄Cl', s: 'suda', sp: ['NH4+', 'Cl-'], m: 'solution' }]
+      r: [{ c: 1, f: 'NH₃', s: 'g', sp: ['NH3'], m: 'fixed' }, { c: 1, f: 'HCl', s: 'g', sp: ['HCl'], m: 'added' }],
+      p: [{ c: 1, f: 'NH₄Cl', s: 'k', sp: ['NH4Cl(k)'], m: 'smoke' }]
     },
-    track: [{ el: 'H', from: 'H+', name: 'hidrojen (H⁺ iyonundaki)' }, { el: 'Cl', from: 'Cl-', name: 'klor', spectator: true }],
-    quiz: { q: 'Bu tepkimede oluşan yeni iyon hangisidir?', ans: 'NH4+' }
+    track: [{ el: 'H', from: 'HCl', name: 'hidrojen (HCl molekülündeki)' }, { el: 'N', from: 'NH3', name: 'azot' }],
+    quiz: { q: 'Kabın ağzındaki beyaz dumanı hangi tanecik oluşturur?', ans: 'NH4Cl(k)' }
   });
 
   /* ---------------- ÇÖKELTİ ---------------- */
@@ -405,11 +407,11 @@
     },
     nh3_hcl: {
       reaction: 'nh3_hcl',
-      before: { 'NH3': 1, 'H+': 1, 'Cl-': 1 },
-      after: { 'NH3': 1, 'H+': 1, 'Cl-': 1 },
+      before: { 'NH3': 1, 'HCl': 1 },
+      after: { 'NH3': 1, 'HCl': 1 },
       story: 'Bir öğrenci <b>amonyak + hidroklorik asit</b> tepkimesi için bu modeli kurmuş. Deneyde kabın ağzında beyaz bir duman oluşmuş, karışım ısınmıştı.',
-      // yanılgı: duman yalnızca karışımdır, yeni madde oluşmaz (korunum var ama tepkime yok)
-      fix: 'NH₃ ile H⁺’nın birleşip NH₄⁺ iyonu oluşturduğunu gösterince atomlar korunarak yeniden düzenlendi; böylece gözlenen dumanı açıklayan yeni madde de modelde yer aldı.'
+      // yanılgı: duman yalnızca gazların karışımıdır, yeni madde oluşmaz (korunum var ama tepkime yok)
+      fix: 'NH₃ ve HCl moleküllerinin birleşip katı NH₄Cl oluşturduğunu gösterince atomlar korunarak yeniden düzenlendi; böylece gözlenen beyaz dumanı oluşturan yeni madde de modelde yer aldı.'
     },
     hcl_naoh: {
       reaction: 'hcl_naoh',
