@@ -2,7 +2,7 @@
    Öğrenci bir aşamaya ilk kez girince tanıtım kartı açılır (Başla / Kendim keşfederim);
    rehber öğrencinin KENDİ tepkimesinde, gerçek ekranda çalışır ve cevap vermez.
    İş adımları tek satırlık hap, anlatım adımları kart olarak görünür; iş yapılınca hap kendiliğinden ilerler.
-   Üst bardaki 🎓 menüsü: bu aşamayı yeniden anlat · tüm aşamaların özeti · kendiliğinden açılsın mı. */
+   Aşama adının yanındaki ? menüsü (ve ⚙ › Rehber): bu aşamayı yeniden anlat · tüm aşamaların özeti · kendiliğinden açılsın mı. */
 (function (T) {
   'use strict';
   const U = T.U, h = U.h, S = T.State;
@@ -193,7 +193,7 @@
 
   /* ---------- tercih: hangi aşamaların rehberi görüldü, kendiliğinden açılsın mı ---------- */
   const KEY = 'tuy-rehber-v1';
-  // Rehber artık kendiliğinden açılmaz; öğrenci 🎓 ile açar ya da 🎓 menüsünden "kendiliğinden aç"ı seçer.
+  // Rehber artık kendiliğinden açılmaz; öğrenci ? ile açar ya da ? menüsünden "kendiliğinden aç"ı seçer.
   // autoV 2: eski kayıtlarda "auto: true" varsayılan olarak yazıldığından bir kez kapatılır; sonraki seçim korunur.
   const pref = (() => { try { return Object.assign({ seen: {}, auto: false }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { seen: {}, auto: false }; } })();
   if (pref.autoV !== 2) { pref.auto = false; pref.autoV = 2; }
@@ -220,7 +220,7 @@
       this.waitT = setTimeout(tryOpen, 400);
     },
 
-    /** 🎓 menüsünden: bulunulan aşamanın rehberini baştan aç */
+    /** ? menüsünden: bulunulan aşamanın rehberini baştan aç */
     open(n) {
       n = n || cur();
       if (this.active) this.end(false);
@@ -286,7 +286,7 @@
       this.mini = false;
       document.body.classList.remove('tut-on');
       this.paintBtn();
-      if (done) U.toast(`✓ Aşama ${this.stage} rehberi bitti · 🎓 ile yeniden açabilirsin`);
+      if (done) U.toast(`✓ Aşama ${this.stage} rehberi bitti · ? ile yeniden açabilirsin`);
     },
 
     /** kartı (ya da tanıtımı) yeniden çiz; iş adımları hap olarak başlar */
@@ -300,14 +300,14 @@
         h('span.tut-kicker', { text: `Aşama ${n}/7 · ${g.name}` }),
         intro ? null : h('span.tut-count', { text: `${this.i + 1}/${g.steps.length}` }),
         intro ? null : h('button.tut-x.tut-min', { title: 'Küçült', 'aria-label': 'Rehberi küçült', text: '–', onclick: () => this.setMini(true) }),
-        h('button.tut-x', { title: 'Rehberi kapat', 'aria-label': 'Rehberi kapat', text: '✕', onclick: () => { this.end(false); U.toast('Rehberi istediğin zaman 🎓 ile yeniden açabilirsin.'); } })));
+        h('button.tut-x', { title: 'Rehberi kapat', 'aria-label': 'Rehberi kapat', text: '✕', onclick: () => { this.end(false); U.toast('Rehberi istediğin zaman aşama adının yanındaki ? ile yeniden açabilirsin.'); } })));
       c.appendChild(h('div.tut-prog', null, h('i', { style: { width: (intro ? 0 : Math.round(((this.i + 1) / g.steps.length) * 100)) + '%' } })));
       if (intro) {
         c.appendChild(h('h3', { text: 'Bu aşamada ne yapacaksın?' }));
         c.appendChild(h('div.tut-lead', { html: g.lead }));
         c.appendChild(h('ol.tut-steps', null, g.steps.map((s) => h('li', { text: s.short }))));
         c.appendChild(h('div.tut-actions', null,
-          h('button.btn.ghost.sm.tut-self', { text: 'Kendim keşfederim', onclick: () => { this.end(false); U.toast('Rehberi istediğin zaman 🎓 ile açabilirsin.'); } }),
+          h('button.btn.ghost.sm.tut-self', { text: 'Kendim keşfederim', onclick: () => { this.end(false); U.toast('Rehberi istediğin zaman aşama adının yanındaki ? ile açabilirsin.'); } }),
           h('span.grow'),
           h('button.btn.primary.sm', { text: `Başla · ${g.steps.length} adım →`, onclick: () => this.begin() })));
         c.classList.add('center');
@@ -440,9 +440,9 @@
       else if (side) box.style.setProperty('--arrow', clamp(r.left + r.width / 2 - x, 26, cw - 26) + 'px');
     },
 
-    /* ---------- 🎓 düğmesi ve menüsü ---------- */
+    /* ---------- ? düğmesi ve menüsü ---------- */
     paintBtn() {
-      const b = $('#btn-tutorial');
+      const b = $('#stepper .step-q');
       if (b) b.classList.toggle('on', this.active);
     },
 
@@ -450,9 +450,9 @@
       let mnu = $('#tut-menu');
       const open = force != null ? force : !mnu;
       if (mnu) mnu.remove();
-      const tb = $('#btn-tutorial');
-      if (tb) tb.setAttribute('aria-expanded', open ? 'true' : 'false');
-      const btn = vis(tb) ? tb : $('#btn-settings'); // dikey telefonda ⚙ düğmesinin altında açılır
+      const q = $('#stepper .step-q');
+      // aşama adının yanındaki “?” görünüyorsa onun altında, değilse ⚙ düğmesinin altında açılır
+      const atQ = vis(q), btn = atQ ? q : $('#btn-settings');
       if (!open) return;
       const n = cur(), g = GUIDES[n];
       mnu = h('div#tut-menu', { role: 'menu' },
@@ -469,19 +469,94 @@
       const r = btn.getBoundingClientRect();
       const w = mnu.offsetWidth;
       mnu.style.top = Math.round(r.bottom + 8) + 'px';
-      mnu.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.right - w))) + 'px';
+      mnu.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, atQ ? r.left - 16 : r.right - w))) + 'px';
       const off = (e) => {
-        if (e.target.closest('#tut-menu, #btn-tutorial, #btn-guide-sm')) return;
+        if (e.target.closest('#tut-menu, .step-q, #btn-guide-sm')) return;
         this.toggleMenu(false);
         document.removeEventListener('pointerdown', off, true);
       };
       document.addEventListener('pointerdown', off, true);
     },
 
+    /* ---------- ana sayfa: “Nasıl çalışır?” turu (4 kart, giriş sayfasının kendi parçaları üzerinde) ---------- */
+    homeTour() {
+      const page = $('#intro');
+      if (!page || $('#ht-card')) return;
+      const STEPS = [
+        { sel: '.wl-prog', t: 'Her tepkimede aynı 7 aşama', x: 'Önce <b>gözlem</b> yaparsın, sonra <b>taneciklerle modellersin</b>, en sonunda <b>sembollerle yazarsın</b>. Bir aşamayı bitirince sıradaki açılır.' },
+        { sel: '.wl-pick', t: 'Bir madde çifti seç', x: 'Laboratuvarda deneyi <b>sen</b> yaparsın. Seçimini sonra laboratuvarda da değiştirebilirsin.' },
+        { sel: null, t: 'Ekranda seni neler bekliyor?', x: 'Üstte 7 aşama sıralanır. Her aşamada şunlar elinin altında:',
+          chips: ['⌂ Ana sayfa', '? Bu aşamayı anlat', '⚙ Ayarlar', '💡 İpucu'] },
+        { sel: '#help-ok', t: 'Takılırsan yalnız değilsin', x: 'Aşama adının yanındaki <b>?</b> o aşamanın kısa rehberini açar. Cevabı söylemez, <b>yolu</b> gösterir.' }
+      ];
+      let i = 0;
+      const dim = h('div#ht-dim'), hole = h('div#ht-hole'), card = h('div#ht-card', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Nasıl çalışır?' });
+      document.body.append(dim, hole, card);
+      const close = () => { dim.remove(); hole.remove(); card.remove(); removeEventListener('resize', place); document.removeEventListener('keydown', key, true); };
+      const key = (e) => {
+        if (e.key === 'Escape') { e.stopPropagation(); close(); }
+        else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+      };
+      // hedefi giriş sayfasının kendi kaydırmasıyla görünür yap (dış kapları kaydırmadan)
+      const reveal = (el) => {
+        let sc = el.parentElement;
+        while (sc && sc !== document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 1)) sc = sc.parentElement;
+        if (!sc || sc === document.body) return;
+        const r = el.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+        if (r.top < sr.top + 8 || r.bottom > sr.bottom - 8) sc.scrollTop += r.top - sr.top - Math.max(8, (sr.height - r.height) / 2);
+      };
+      const place = () => {
+        const st = STEPS[i], el = st.sel ? $(st.sel, page) : null;
+        const W = innerWidth, H = innerHeight, m = 10, cw = card.offsetWidth, ch = card.offsetHeight, g = 16;
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        if (!vis(el)) {
+          Object.assign(hole.style, { left: (W / 2) + 'px', top: (H / 2) + 'px', width: '0px', height: '0px', opacity: '0' });
+          card.style.left = Math.round((W - cw) / 2) + 'px'; card.style.top = Math.round((H - ch) / 2) + 'px';
+          return;
+        }
+        const r = el.getBoundingClientRect(), p = 6;
+        // hedef ekrandan taşıyorsa vurgu görünen kısımla sınırlı kalsın
+        const top = clamp(r.top - p, 4, H - 8), bot = clamp(r.bottom + p, 8, H - 4);
+        Object.assign(hole.style, { left: (r.left - p) + 'px', top: top + 'px', width: (r.width + 2 * p) + 'px', height: Math.max(0, bot - top) + 'px', opacity: '1' });
+        const cy = clamp(top + (bot - top) / 2 - ch / 2, m, H - ch - m), cx = clamp(r.left + r.width / 2 - cw / 2, m, W - cw - m);
+        const cands = [[r.right + g, cy], [r.left - g - cw, cy], [cx, bot + g], [cx, top - g - ch]];
+        const fit = ([x, y]) => x >= m && x + cw <= W - m && y >= m && y + ch <= H - m;
+        let best = cands.find(fit);
+        if (!best) {
+          // sığmıyorsa hedefle en az örtüşen köşe
+          const ov = ([x, y]) => Math.max(0, Math.min(x + cw, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + ch, bot) - Math.max(y, top));
+          best = [[W - cw - m, H - ch - m], [m, H - ch - m], [W - cw - m, m], [m, m]].reduce((a, b) => (ov(b) < ov(a) ? b : a));
+        }
+        card.style.left = Math.round(best[0]) + 'px'; card.style.top = Math.round(best[1]) + 'px';
+      };
+      const render = () => {
+        const st = STEPS[i], last = i === STEPS.length - 1;
+        card.innerHTML = '';
+        card.appendChild(h('div.ht-k', { text: `Nasıl çalışır? · ${i + 1}/${STEPS.length}` }));
+        card.appendChild(h('b.ht-t', { text: st.t }));
+        card.appendChild(h('div.ht-x', { html: st.x }));
+        if (st.chips) card.appendChild(h('div.ht-chips', null, st.chips.map((c) => h('span', { text: c }))));
+        card.appendChild(h('div.ht-row', null,
+          h('div.ht-dots', { 'aria-hidden': 'true' }, STEPS.map((s, j) => h('i' + (j === i ? '.on' : '')))),
+          h('span.grow'),
+          i > 0 ? h('button.btn.ghost.sm', { type: 'button', text: '←', title: 'Geri', 'aria-label': 'Geri', onclick: () => go(-1) }) : h('button.btn.ghost.sm', { type: 'button', text: 'Geç', onclick: close }),
+          h('button.btn.primary.sm', { type: 'button', text: last ? 'Başla 🧪' : 'İleri →', onclick: () => { if (last) { close(); const ok = $('#help-ok', page); if (ok) ok.click(); } else go(1); } })));
+        const el = st.sel ? $(st.sel, page) : null;
+        if (vis(el)) reveal(el);
+        place();
+        const nb = card.querySelector('.btn.primary'); if (nb) nb.focus({ preventScroll: true });
+      };
+      const go = (d) => { const j = i + d; if (j < 0 || j >= STEPS.length) return; i = j; render(); };
+      addEventListener('resize', place);
+      document.addEventListener('keydown', key, true);
+      render();
+      try { T.Audio.click(); } catch (e) { /* ses yok */ }
+    },
+
     overview() {
       const box = h('div.tut-ov', null,
         h('h2', { text: '🧭 Aşamalar ve rehber adımları' }),
-        h('p.muted', { text: 'Her aşamanın kısa bir rehberi var. İstediğin zaman üst bardaki 🎓 ile açabilirsin.' }),
+        h('p.muted', { text: 'Her aşamanın kısa bir rehberi var. İstediğin zaman aşama adının yanındaki ? ile açabilirsin.' }),
         h('div.tut-ov-grid', null, Object.keys(GUIDES).map((k) => {
           const g = GUIDES[k], locked = +k > (d().maxStage || 1);
           return h('div.tut-ov-st' + (+k === cur() ? '.on' : '') + (locked ? '.lock' : ''), null,

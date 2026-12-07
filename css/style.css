@@ -2709,15 +2709,16 @@ html.phone-p .fin-cta .btn.ghost { background: var(--glass-solid); }
 @media (prefers-reduced-motion: reduce) { #peek-ev, #peek-ring { animation: none; } #peek-ev .pe-body, #peek-ev .pe-car { transition: none; } }
 /* 6. aşama Görev 1 · yatay telefon: iyon havuzu ve düğmeler sağda sabit sütun (2. aşamadaki gibi).
    Görev sekmeleri ile başlık+adımlar tek satırda; "Önce → Sonra" kartları tam yükseklikte yan yana. */
-html.phone-l:not(.phone-p) #ws-body:has(.s6w) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 12px; row-gap: 5px; }
-html.phone-l:not(.phone-p) #ws-body:has(.s6w) > .s6-area { display: contents !important; }
-html.phone-l:not(.phone-p) #ws-body:has(.s6w) > .s6-tabs { grid-column: 1; grid-row: 1; align-self: center; }
-html.phone-l:not(.phone-p) #ws-body:has(.s6w) .s6-ask { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; }
-html.phone-l:not(.phone-p) #ws-body:has(.s6w) .s6-k { grid-column: 1 / -1; grid-row: 2; min-height: 0; }
+html.phone-l:not(.phone-p) #ws-body:has(> .s6-tabs) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 12px; row-gap: 5px; }
+html.phone-l:not(.phone-p) #ws-body:has(> .s6-tabs) > .s6-area { display: contents !important; }
+html.phone-l:not(.phone-p) #ws-body:has(> .s6-tabs) > .s6-tabs { grid-column: 1; grid-row: 1; align-self: center; }
+html.phone-l:not(.phone-p) #ws-body:has(> .s6-tabs) .s6-ask { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; }
+html.phone-l:not(.phone-p) #ws-body:has(> .s6-tabs) .s6-k { grid-column: 1 / -1; grid-row: 2; min-height: 0; }
+html.phone-l:not(.phone-p) #ws-body:has(> .s6-tabs) > .s6-area > :not(.s6-ask) { grid-column: 1 / -1; min-height: 0; }
 html.phone-l:not(.phone-p) #ws-body:has(.s6w) .s6-askt { display: flex; align-items: center; gap: 10px; min-width: 0; }
 html.phone-l:not(.phone-p) #ws-body:has(.s6w) .s6-askt h3 { flex: 0 1 auto; min-width: 0; }
 html.phone-l:not(.phone-p) #ws-body:has(.s6w) .s6w-todo { margin: 0; flex: none; }
-html.phone-l:not(.phone-p) #ws-body:has(.s6w) .s6-rx { display: none; }
+html.phone-l:not(.phone-p) #ws-body:has(> .s6-tabs) .s6-rx { display: none; }
 html.phone-l:not(.phone-p) .s6-main:has(> .s6w) { display: grid; grid-template-columns: minmax(0, .9fr) 34px minmax(0, 1.1fr) 228px; grid-template-rows: minmax(0, 1fr) auto; gap: 6px 0; position: relative; }
 html.phone-l:not(.phone-p) .s6-main:has(> .s6w) > .s6w { display: contents; }
 html.phone-l:not(.phone-p) .s6-main:has(> .s6w) .s6w-card.bf { grid-column: 1; grid-row: 1 / 3; }
@@ -2767,3 +2768,61 @@ html.phone-l:not(.phone-p) .track-a .mpanel .ptitle > .trk-call { flex: 0 1 auto
 html.phone-l:not(.phone-p) .t4-act { flex-direction: row; align-items: center; gap: 10px; }
 html.phone-l:not(.phone-p) .t4-act > .btn { flex: 1 1 0; min-width: 0; }
 html.phone-l:not(.phone-p) .t4-act > .t4-link { flex: none; align-self: center; white-space: nowrap; }
+/* yatay telefon · 3. aşama: "Görev 1/2" sekmesi en solda */
+html.phone-l:not(.phone-p) #ws-body:has(> .grid-track.track-a) > .m-tabs > button:last-child { order: -1; }
+/* yatay telefon · 4. aşama: "Yeniden çalıştır" ana düğmenin solunda */
+html.phone-l:not(.phone-p) .t4-act > .t4-link { order: -1; }
+/* ---- Yatay telefon önerileri B–F (tasarim/yatay-oneriler-modeli.html) ---- */
+/* B · 4. aşama: "Test" başlığı yok (sekme ve sonuç şeridi aynı şeyi söylüyor), ölçütler 2×2 */
+html.phone-l:not(.phone-p) .t4-side > h3 { display: none; }
+html.phone-l:not(.phone-p) .t4-chk { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+/* C · 3. aşama: yarıda kesilen açıklama yazısı gizli (tepkime etiketi kalır) */
+html.phone-l:not(.phone-p) #ws-body:has(> .grid-track.track-a) .ws-footer > .grow { display: none; }
+/* D · 2. aşama: ipucu düğmesi başlık satırında; "· öncesi" eki ve " ipucu" sözcüğü gizli */
+.hint-long { display: inline; }
+html.phone-l:not(.phone-p) .hint-head { flex-wrap: nowrap; }
+html.phone-l:not(.phone-p) .hint-head .hint-lbl { flex: none; white-space: nowrap; }
+html.phone-l:not(.phone-p) .hint-head .hint-lbl .muted, html.phone-l:not(.phone-p) .hint-head .btn .hint-long { display: none; }
+html.phone-l:not(.phone-p) .hint-head .btn { flex: none; margin-left: auto; white-space: nowrap; }
+/* E · 1. aşama: 🎯 düğmesi ne yaptığını yazar */
+.cam-lbl { display: none; }
+html.phone-l:not(.phone-p).m-lab #lab-dock .cam-reset { font-size: 14px; gap: 6px; padding: 0 10px !important; }
+html.phone-l:not(.phone-p).m-lab #lab-dock .cam-reset .cam-lbl { display: inline; white-space: nowrap; }
+/* F · 4. ve 5. aşama: sekmeler madde adları satırında (mobile.js placeTabs → html.m-rx-tabs) */
+html.m-rx-tabs #ws-card > #ws-rx > .rx-tx { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.m-rx-tabs #ws-card > #ws-rx > .m-tabs { flex: 1 1 auto; min-width: 0; margin: 0 8px 0 12px; padding: 2px; }
+html.m-rx-tabs #ws-card > #ws-rx > .m-tabs button { min-height: 26px; font-size: 13px; }
+/* 7. aşama sonu (telefon yatay): öneri düğmeleri yan sütunun altına, kayan alanın altına sabit */
+html.phone-l:not(.phone-p) .fin-grid > .fin-col:last-child { align-self: stretch; }
+html.phone-l:not(.phone-p) .fin-cta { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding: 8px 0 2px;
+  background: linear-gradient(transparent, var(--glass-solid) 8px), linear-gradient(transparent 8px, var(--glass-solid) 8px); }
+html.phone-l:not(.phone-p) .fin-cta .btn.ghost { background: var(--glass-solid); }
+/* Rehber: üst bardaki 🎓 kalktı; etkin aşama adının yanında küçük “?” (o aşamanın rehber menüsü) */
+.step-q { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 2px; border-radius: 50%; flex: none;
+  background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 800; line-height: 1; cursor: pointer;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); transition: .2s var(--ease); }
+.step-q:hover, .step-q.on { background: var(--accent); color: var(--accent-ink); }
+html.phone-p .step-q { width: 18px; height: 18px; font-size: 11px; margin-right: 2px; }
+#btn-guide-sm { display: flex; }
+/* Ana sayfa: “Nasıl çalışır?” düğmesi ve 4 kartlık tur */
+.wl-sec:has(.wl-tour) { align-items: center; }
+.wl-tour { display: inline-flex; align-items: center; gap: 6px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft);
+  color: var(--accent-text); border-radius: var(--pill); padding: 4px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: .2s var(--ease); }
+.wl-tour:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.wl-tour small { font-size: 11px; font-weight: 600; opacity: .75; }
+#ht-dim { position: fixed; inset: 0; z-index: 400; }
+#ht-hole { position: fixed; z-index: 401; pointer-events: none; border-radius: 16px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 200vmax rgba(12, 16, 24, .55);
+  transition: left .3s var(--ease), top .3s var(--ease), width .3s var(--ease), height .3s var(--ease); }
+#ht-card { position: fixed; z-index: 402; width: 330px; max-width: calc(100vw - 20px); padding: 14px 16px 12px; border-radius: 18px; background: var(--glass-solid); color: var(--text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .28); display: flex; flex-direction: column; gap: 7px; font-size: 13px; line-height: 1.45; transition: left .3s var(--ease), top .3s var(--ease); }
+#ht-card .ht-k { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); }
+#ht-card .ht-t { font-size: 15.5px; line-height: 1.25; }
+#ht-card .ht-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+#ht-card .ht-chips span { padding: 2px 9px; border-radius: var(--pill); background: var(--fill); font-size: 11.5px; font-weight: 650; }
+#ht-card .ht-row { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+#ht-card .ht-row .grow { flex: 1; }
+#ht-card .ht-dots { display: flex; gap: 5px; }
+#ht-card .ht-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--fill-2); transition: .2s var(--ease); }
+#ht-card .ht-dots i.on { width: 18px; border-radius: 99px; background: var(--accent); }
+@media (max-height: 560px) { #ht-card { padding: 10px 13px 9px; gap: 5px; font-size: 12px; } #ht-card .ht-t { font-size: 14px; } }
+#ht-card { -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); border: 1px solid var(--glass-border, rgba(0,0,0,.08)); }

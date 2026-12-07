@@ -317,11 +317,12 @@
         dots.appendChild(d);
       });
       const done = lv >= names.length;
-      const btn = h('button.btn.sm' + (done ? '.ghost' : ''), {
-        text: lv === 0 ? 'İpucu al' : done ? 'İpuçları bitti' : `Sonraki ipucu (${lv + 1}/3)`, disabled: done ? true : null });
+      // yatay telefonda " ipucu" sözcüğü gizlenir: düğme başlık satırına sığar
+      const btn = h('button.btn.sm' + (done ? '.ghost' : ''), { disabled: done ? true : null },
+        ...(lv === 0 ? ['İpucu al'] : done ? ['İpuçları bitti'] : ['Sonraki', h('span.hint-long', { text: ' ipucu' }), ` (${lv + 1}/3)`]));
       btn.addEventListener('click', () => { unlock(lv); this.hintOpen[side] = lv; this._renderHints(); this._showHint(); });
       this.hintEl.appendChild(h('div.hint-head', null,
-        h('span.hint-lbl', { html: '💡 İpucu · <span class="muted">' + (side === 'before' ? 'öncesi' : 'sonrası') + '</span>' }),
+        h('span.hint-lbl', { html: '💡 İpucu <span class="muted">· ' + (side === 'before' ? 'öncesi' : 'sonrası') + '</span>' }),
         dots, btn));
       if (open >= 0 && open < lv) {
         this.hintEl.appendChild(h('div.feedback.info.hint-txt', null,

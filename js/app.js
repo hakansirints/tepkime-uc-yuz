@@ -121,11 +121,7 @@
       U.$('#btn-home').addEventListener('click', () => this.home());
       const brand = U.$('#topbar .brand');
       if (brand) { brand.style.cursor = 'pointer'; brand.title = 'Ana sayfa'; brand.addEventListener('click', () => this.home()); }
-      U.$('#btn-tutorial').addEventListener('click', (e) => {
-        e.preventDefault();
-        T.Guide.toggleMenu();
-      });
-      // dikey telefonda 🎓 üst barda yok: ⚙ menüsündeki “Rehber” aynı menüyü açar
+      // ⚙ menüsündeki “Rehber” de aynı rehber menüsünü açar (aşama adının yanındaki “?” ile aynı)
       U.$('#btn-guide-sm').addEventListener('click', () => setTimeout(() => T.Guide.toggleMenu(true), 0));
       U.$('#btn-restart').addEventListener('click', () => {
         const close = U.modal(U.h('div', null,
@@ -173,7 +169,9 @@
       }).join('');
       const mid = cur ? `<b>${cur}</b><span>/ 7 aşama</span>` : '<b>7</b><span>aşama</span>';
       const sub = cur ? `Kaldığın yer: ${S.STAGES[cur - 1].short}` : 'Her tepkimede aynı yol';
-      const stepsHtml = `<div class="wl-sec"><b>Yolun · 7 aşama</b><span>${sub}</span></div>
+      // giriş sayfasında “Nasıl çalışır?” turu (rehber burada tanıtılır; aşamalarda adın yanındaki “?”)
+      const secRight = first ? '<button class="wl-tour" id="wl-tour" type="button"><span aria-hidden="true">🎓</span> Nasıl çalışır? <small>· 1 dk</small></button>' : `<span>${sub}</span>`;
+      const stepsHtml = `<div class="wl-sec"><b>Yolun · 7 aşama</b>${secRight}</div>
               <div class="wl-prog" aria-label="Yedi aşama${cur ? ', şu an ' + cur + '. aşama' : ''}">
                 <div class="wl-ring" aria-hidden="true"><svg viewBox="0 0 150 150">${arcs}</svg><div class="wl-ring-mid">${mid}</div></div>
                 <ol class="wl-plist">${items}</ol>
@@ -267,6 +265,7 @@
         if (off + onLi.offsetHeight > rl.clientHeight) rl.scrollTop = off - 8;
       }
       ok.focus({ preventScroll: true });
+      U.$('#wl-tour', page).addEventListener('click', () => T.Guide.homeTour());
       ok.onclick = () => {
         document.documentElement.classList.remove('intro-on');
         page.classList.add('out');
@@ -294,7 +293,10 @@
         if (d.done[s.n]) b.classList.add('done');
         if (s.n === this.current) b.classList.add('active');
         if (locked) b.classList.add('locked');
-        b.addEventListener('click', () => {
+        // etkin aşamada küçük “?”: o aşamanın rehber menüsünü açar
+        if (s.n === this.current) b.appendChild(U.h('span.step-q', { text: '?', title: 'Bu aşamanın rehberi', 'aria-hidden': 'true' }));
+        b.addEventListener('click', (e) => {
+          if (e.target.closest('.step-q')) { e.preventDefault(); e.stopPropagation(); T.Guide.toggleMenu(); return; }
           if (locked) { U.toast('🔒 Bu aşama, önceki aşamalar tamamlanınca açılır.'); return; }
           this.go(s.n);
         });

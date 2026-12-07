@@ -55,7 +55,7 @@
     if (pt) {
       const n = $('.n', pt);
       let t = '';
-      pt.childNodes.forEach((c) => { if (c.nodeType === 3) t += c.textContent; else if (c.classList && !c.classList.contains('n') && !c.classList.contains('here-tag') && !c.classList.contains('pctl') && !c.classList.contains('tag') && !c.classList.contains('m-q') && !c.classList.contains('psub')) t += c.textContent; });
+      pt.childNodes.forEach((c) => { if (c.nodeType === 3) t += c.textContent; else if (c.classList && !c.classList.contains('n') && !c.classList.contains('here-tag') && !c.classList.contains('pctl') && !c.classList.contains('tag') && !c.classList.contains('m-q') && !c.classList.contains('psub') && !c.classList.contains('trk-call')) t += c.textContent; });
       t = t.trim().replace(/^Tepkime /, '').replace(/^Tanecikler /, '');
       t = cap(t);
       if (/^Etkileşirken/.test(t)) t = 'Etkileşim';
@@ -132,6 +132,7 @@
   function clearTabs() {
     const body = $('#ws-body');
     if (tabsEl) { tabsEl.remove(); tabsEl = null; }
+    html.classList.remove('m-rx-tabs');
     $$('.m-sec, .m-wrap, .m-on, .m-path').forEach((e) => e.classList.remove('m-sec', 'm-wrap', 'm-on', 'm-path'));
     $$('.pool.m-drawer').forEach((p) => p.classList.remove('m-drawer', 'm-open'));
     $$('.pool.m-side').forEach((p) => p.classList.remove('m-side'));
@@ -169,6 +170,21 @@
     window.dispatchEvent(new Event('resize'));
   }
 
+  /* Sekmelerin yeri: yatayda test (4. aşama) ve üç gösterim (5. aşama) ekranında madde adları satırına
+     (#ws-rx) girer, böylece ayrı bir sekme satırı yer kaplamaz; diğer her yerde gövdenin başındadır. */
+  function placeTabs(body) {
+    if (!tabsEl) return;
+    const rx = $('#ws-card > #ws-rx');
+    const inRx = !!(rx && !rx.hidden && !html.classList.contains('phone-p') && !html.classList.contains('rx-in-foot') && $('.grid-three.s5, .t4-side', body));
+    if (inRx) {
+      if (tabsEl.parentNode !== rx) rx.insertBefore(tabsEl, $(':scope > .rx-lab', rx));
+    } else {
+      const tt = $(':scope > .task-tabs', body);
+      if (tabsEl.parentNode !== body) body.insertBefore(tabsEl, tt ? tt.nextSibling : body.firstChild);
+    }
+    setCls(html, 'm-rx-tabs', inRx);
+  }
+
   function build() {
     const body = $('#ws-body');
     const ws = $('#workspace');
@@ -197,8 +213,7 @@
         b.addEventListener('click', () => show(k, true));
         tabsEl.appendChild(b);
       });
-      const tt = $(':scope > .task-tabs', body);
-      body.insertBefore(tabsEl, tt ? tt.nextSibling : body.firstChild);
+      placeTabs(body);
       // tanecik havuzu → sağda hep açık sütun
       $$('.grid-build > .pool', body).forEach((pool) => {
         pool.classList.add('m-side');
@@ -222,6 +237,7 @@
       userPick = false; lastHere = null;
       show(start, false);
     }
+    placeTabs(body); // madde adları satırı yeniden çizilirse ya da yön değişirse yerini koru
     // "Burada çalış" işaretinin olduğu bölümü aç
     const here = $('.work-here', body);
     const hs = here ? secs.find((s) => s === here || s.contains(here) || here.contains(s)) : null;
@@ -443,6 +459,9 @@
       const body = $('#ws-body');
       mo = new MutationObserver(() => { schedule(); syncLab(); syncPortrait(); });
       if (body) mo.observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      // madde adları satırı yeniden yazılınca (oradaki sekmeler silinir) sekmeler yeniden kurulsun
+      const rxEl = $('#ws-rx');
+      if (rxEl) mo.observe(rxEl, { childList: true, attributes: true, attributeFilter: ['hidden'] });
       const ws = $('#workspace');
       if (ws) mo.observe(ws, { attributes: true, attributeFilter: ['class'] });
       const ui = $('#lab-ui');
