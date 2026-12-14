@@ -68,7 +68,7 @@
         check: () => T.Lab.state === 'done' || !!d().done[1] },
       { short: 'Gözlemini yaz ve kontrol ettir',
         key: 'Gördüğünü <b>deftere yaz</b>, sonra <b>Kontrol et</b>.',
-        text: 'Önce <b>son sıcaklığı</b> termometreden oku ve kaydet. Sonra en az 4 kelime, <b>kendi cümlelerinle</b>. Formül ya da tanecik adı gerekmez. Sistem gözleminde <b>kanıt</b> (gaz, çökelek, ısınma…) arar; eksikse cevabı söylemez, ipucu verir.',
+        text: 'Önce <b>son sıcaklığı</b> termometreden oku ve kaydet. Sonra <b>kapta gördüğünü</b> ve <b>sıcaklığın yönünü</b> kendi cümlelerinle yaz. Formül ya da tanecik adı gerekmez. Üç ölçüt ayrı ayrı işaretlenir; eksikse cevap söylenmez, ipucu verilir.',
         target: first(() => (T.Stage1.needTemp() ? $('#nt-card') : null), () => $('#obs-text'), () => $('#m-rail [data-p=nb]')),
         check: () => !!d().done[1] }
     ] },
@@ -470,7 +470,7 @@
         h('button.tm-it.tm-tg' + (pref.auto ? '.on' : ''), { role: 'menuitemcheckbox', 'aria-checked': pref.auto ? 'true' : 'false', onclick: (e) => {
           pref.auto = !pref.auto; savePref();
           const it = e.currentTarget; it.classList.toggle('on', pref.auto); it.setAttribute('aria-checked', pref.auto ? 'true' : 'false');
-        } }, h('span', { text: '⚙️' }), h('b', { text: 'Rehberi kendiliğinden aç' }), h('i.tm-sw', { 'aria-hidden': 'true' })));
+        } }, h('span', { text: '⚙️' }), h('b', { text: 'Rehberi otomatik aç' }), h('i.tm-sw', { 'aria-hidden': 'true' })));
       document.body.appendChild(mnu);
       const r = btn.getBoundingClientRect();
       const w = mnu.offsetWidth;
@@ -559,18 +559,35 @@
       try { T.Audio.click(); } catch (e) { /* ses yok */ }
     },
 
+    /** tüm aşamalar: açılır liste. Aynı anda tek aşama açık; ilk açılışta bulunulan aşama. */
     overview() {
-      const box = h('div.tut-ov', null,
-        h('h2', { text: '🧭 Aşamalar ve rehber adımları' }),
-        h('p.muted', { text: 'Her aşamanın kısa bir rehberi var. İstediğin zaman aşama adının yanındaki ? ile açabilirsin.' }),
-        h('div.tut-ov-grid', null, Object.keys(GUIDES).map((k) => {
-          const g = GUIDES[k], locked = +k > (d().maxStage || 1);
-          return h('div.tut-ov-st' + (+k === cur() ? '.on' : '') + (locked ? '.lock' : ''), null,
-            h('div.tut-ov-h', null, h('span.tut-ov-n', { text: k }), h('b', { text: g.name })),
-            h('div.tut-ov-l', { html: g.lead }),
-            h('ol', null, g.steps.map((s) => h('li', { text: s.short }))));
-        })));
-      U.modal(box, { cls: 'tut-ov-card' });
+      const list = h('div.tut-ov-list');
+      let open = cur();
+      const rows = Object.keys(GUIDES).map(Number).map((k) => {
+        const g = GUIDES[k], locked = k > (d().maxStage || 1), done = !!(d().done && d().done[k]);
+        const btn = h('button.tut-ov-row', { type: 'button', 'aria-controls': 'tut-ov-' + k },
+          h('span.tut-ov-n', { text: done && k !== cur() ? '✓' : String(k), 'aria-hidden': 'true' }),
+          h('b', null, h('span.sr-only', { text: k + '. aşama: ' }), g.name),
+          locked ? h('span.tut-ov-lk', { text: '🔒', 'aria-hidden': 'true' }) : null,
+          h('i.tut-ov-ch', { 'aria-hidden': 'true' }));
+        const body = h('div.tut-ov-b', { id: 'tut-ov-' + k },
+          h('p', { html: g.lead }),
+          h('ol', null, g.steps.map((s) => h('li', { text: s.short }))),
+          locked ? h('small', { text: 'Sırası gelince açılır' })
+            : h('button.btn.sm', { type: 'button', text: '🎓 Bu aşamayı anlat', onclick: () => {
+              U.closeModal();
+              if (k === cur()) { this.open(k); return; }
+              T.App.go(k);
+              setTimeout(() => { if (cur() === k) this.open(k); }, 500);
+            } }));
+        btn.addEventListener('click', () => { open = open === k ? 0 : k; paint(); btn.scrollIntoView({ block: 'nearest' }); if (open) body.scrollIntoView({ block: 'nearest' }); });
+        const el = h('div.tut-ov-st' + (k === cur() ? '.on' : '') + (locked ? '.lock' : done ? '.ok' : ''), null, btn, body);
+        list.appendChild(el);
+        return { k, btn, body, el };
+      });
+      const paint = () => rows.forEach((r) => { const o = r.k === open; r.el.classList.toggle('open', o); r.btn.setAttribute('aria-expanded', o ? 'true' : 'false'); r.body.hidden = !o; });
+      paint();
+      U.modal(h('div.tut-ov', null, h('h2', { text: '🧭 Aşamalar ve rehber adımları' }), list), { cls: 'tut-ov-card' });
     }
   };
 

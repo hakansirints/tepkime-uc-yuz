@@ -61,7 +61,7 @@
       if (!S().data.tLast) { S().data.tLast = L.thermo.temp.toFixed(1).replace('.', ','); S().save(); T.Stage1.refresh(); }
       const ta = $('#obs-text');
       ta.disabled = false;
-      ta.value = R().okText || 'Karışımda gözle görülür bir değişim oldu.';
+      ta.value = R().okText + ' ' + T.Eval.tempSentence(R());
       fire(ta, 'input');
       await wait(300);
       await until(() => !$('#btn-check-obs').disabled, 15000);
@@ -171,7 +171,7 @@
   function resetStage(n) {
     const d = S().data;
     if (n === 1) {
-      d.observation = ''; d.obsTries = 0; d.tFirst = ''; d.tLast = '';
+      d.observation = ''; d.obsTries = 0; d.obsTeacher = false; d.tFirst = ''; d.tLast = '';
       if (T.Stage1) T.Stage1.passed = false;
       const fb = $('#obs-feedback'); if (fb) fb.classList.add('hidden');
     } else if (n === 2) {

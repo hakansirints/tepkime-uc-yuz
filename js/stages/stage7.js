@@ -463,7 +463,7 @@
       main.appendChild(h('div.fin-tri', null,
         h('div.fin-lv.macro', null, h('b', { text: '👁 Ne gördüm?' }),
           h('p.fin-quote', { text: d.observation ? '“' + d.observation + '”' : r.okText }),
-          h('small', { text: d.observation ? 'Senin gözlem cümlen' : 'Gözlem' })),
+          h('small', { text: d.obsTeacher ? 'Öğretmen değerlendirmesi bekliyor' : d.observation ? 'Senin gözlem cümlen' : 'Gözlem' })),
         h('div.fin-lv.micro', null, h('b', { text: '⚛ Neden oldu?' }), h('p', { html: microTxt }), h('small', { text: 'Tanecik düzeyi' })),
         h('div.fin-lv.sym', null, h('b', { text: '✎ Nasıl yazdım?' }), eqEl, h('small', { html: STATE_LINK[r.obs.type] || 'Denklem' }))));
       /* --- tek büyük fikir: açılıştaki fikir bu tepkimede doğrulandı --- */
@@ -475,7 +475,7 @@
       /* --- yolculuk: puan değil, nasıl öğrendiğin --- */
       const tagT = (n, txt, grow) => ({ n, txt, grow });
       const steps = [
-        tagT(1, d.obsTries > 1 ? d.obsTries + '. deneme' : 'ilk deneme', d.obsTries > 1),
+        tagT(1, d.obsTeacher ? 'öğretmen bakacak' : d.obsTries > 1 ? d.obsTries + '. deneme' : 'ilk deneme', d.obsTries > 1),
         tagT(2, hints ? hints + ' ipucu' : 'ipucusuz', !!hints),
         tagT(3, d.trackLog.length ? d.trackLog.length + ' atom' : 'izlendi', false),
         tagT(4, (d.testRuns || 1) + ' kez', (d.testRuns || 1) > 1),
@@ -569,7 +569,7 @@
         });
       });
       det.appendChild(h('div.summary-grid', null,
-        h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br>' + (T.Stage1.tempNote() ? T.Stage1.tempNote() + '<br>' : '') + '<span class="muted">' + d.obsTries + ' denemede tamamlandı</span>' }),
+        h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br>' + (T.Stage1.tempNote() ? T.Stage1.tempNote() + '<br>' : '') + '<span class="muted">' + (d.obsTeacher ? 'Öğretmen değerlendirmesi bekliyor' : d.obsTries + ' denemede tamamlandı') + '</span>' }),
         h('div.sum-card', { html: '<b>2 · Modelini oluştur</b>Kullanılan en yüksek destek düzeyi: ' + (hints ? hints + '. düzey' : 'destek kullanılmadı') }),
         h('div.sum-card', { html: '<b>3 · Atom takibi</b>' + (d.trackLog.length ? d.trackLog.length + ' atom izlendi' : 'Tamamlandı') }),
         h('div.sum-card', { html: '<b>4 · Modeli sına</b>Model ' + (d.testRuns || 1) + ' kez çalıştırıldı' }),
@@ -624,7 +624,7 @@
       el.innerHTML = `
         <h1>Tepkimenin Üç Yüzü · Öğrenci raporu</h1>
         <table class="pr-id">${row('Ad Soyad', esc(who) || '&nbsp;')}${row('Sınıf', esc(cls) || '&nbsp;')}${row('Tarih', new Date().toLocaleDateString('tr-TR'))}${row('Tepkime', esc(r.name))}</table>
-        <h2>1 · Gözlem</h2><p>“${esc(d.observation || '')}”</p>${T.Stage1.tempNote() ? `<p>${T.Stage1.tempNote()}</p>` : ''}<p class="pr-m">${d.obsTries || 1}. denemede kabul edildi.</p>
+        <h2>1 · Gözlem</h2><p>“${esc(d.observation || '')}”</p>${T.Stage1.tempNote() ? `<p>${T.Stage1.tempNote()}</p>` : ''}<p class="pr-m">${d.obsTeacher ? '<b>Öğretmen değerlendirmesi bekliyor.</b> Sistem bu gözlemi değerlendiremedi.' : (d.obsTries || 1) + '. denemede kabul edildi.'}</p>
         <h2>2 · Modelini oluştur</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
         <h2>3 · Atom takibi</h2><p>${microTxt}</p>
         <h2>4 · Modeli sına</h2><p>Beş ölçüt sağlandı: ${T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ')}.</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>

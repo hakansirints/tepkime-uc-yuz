@@ -2278,18 +2278,30 @@ button.tut-link { border: 0; font-family: inherit; }
 #tut-menu .tm-sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: left .2s; }
 #tut-menu .tm-tg.on .tm-sw { background: var(--ok); }
 #tut-menu .tm-tg.on .tm-sw::after { left: 16px; }
-.tut-ov h2 { margin: 0 0 4px; }
-.tut-ov > .muted { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
-.tut-ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-.tut-ov-st { padding: 10px 12px; border-radius: 14px; background: var(--fill); border: 1px solid var(--line); font-size: 13px; }
-.tut-ov-st.on { border-color: var(--tut-line); background: var(--tut-soft); }
-.tut-ov-st.lock { opacity: .6; }
-.tut-ov-h { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
-.tut-ov-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; }
-.tut-ov-l { color: var(--muted); margin-bottom: 4px; }
-.tut-ov-st ol { margin: 0; padding-left: 18px; } .tut-ov-st li { margin: 1px 0; }
-html.phone-l .tut-ov-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-html.phone-p .tut-ov-grid { grid-template-columns: 1fr; }
+/* tüm aşamalar: açılır liste */
+.modal-card.tut-ov-card { width: min(460px, 100%); padding: 18px 16px 14px; border-radius: 24px; }
+.tut-ov h2 { margin: 2px 84px 10px 6px; font-size: 18px; line-height: 1.25; }
+.tut-ov-st { border-radius: 14px; }
+.tut-ov-st.open { background: var(--fill); }
+.tut-ov-st.on.open { background: var(--tut-soft); }
+.tut-ov-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 5px 10px; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
+.tut-ov-row:hover { background: var(--fill); }
+.tut-ov-row b { flex: 1; min-width: 0; font-weight: 620; line-height: 1.25; }
+.tut-ov-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--fill-2); color: var(--muted); font-size: 13px; font-weight: 750; }
+.tut-ov-st.ok .tut-ov-n { background: var(--ok); color: #fff; }
+.tut-ov-st.on .tut-ov-n { background: var(--accent); color: #fff; }
+.tut-ov-lk { font-size: 12px; opacity: .55; }
+.tut-ov-ch { flex: none; width: 8px; height: 8px; margin: -4px 4px 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.tut-ov-st.open .tut-ov-ch { transform: rotate(225deg); margin-top: 4px; }
+.tut-ov-b { padding: 0 12px 12px 46px; }
+.tut-ov-b[hidden] { display: none; }
+.tut-ov-b p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.tut-ov-b ol { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 10px; padding: 0; list-style: none; counter-reset: s; }
+.tut-ov-b li { counter-increment: s; padding: 4px 9px; border-radius: 12px; background: var(--fill-2); font-size: 12.5px; line-height: 1.3; }
+.tut-ov-b li::before { content: counter(s) '. '; color: var(--muted); }
+.tut-ov-b small { color: var(--muted); font-size: 12.5px; }
+html.phone-l .tut-ov-b li { font-size: 12.5px; }
+html.phone-l .modal-card.tut-ov-card { padding: 12px 10px 10px; border-radius: 20px; }
 
 /* ----- K5 · kapanış: tek büyük fikir doğrulandı ----- */
 .fin-title h3 b { background: linear-gradient(90deg, #ff9f0a, #af52de, #0a84ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -3073,3 +3085,21 @@ html.phone-l #notebook:not(.nt-on) .nt-cell.done .nt-v { min-height: 22px; font-
 @media (max-width: 760px) { html.phone-l:not(.phone-p).m-lab.m-p-nb.m-p-graph .cam-ctl { display: none; } }
 /* koşullar açıkken alttaki yarı saydam düğme yazının üstüne binmesin */
 html.phone-l #notebook:has(.nt-note details[open]) #btn-check-obs { position: static; }
+
+/* ===== Gözlem ölçütleri (kelime sayacının yerine): üç ölçüt ayrı işaretlenir ===== */
+.obs-crit { flex-wrap: wrap; justify-content: flex-start; gap: 4px; padding: 0; list-style: none; }
+.obs-crit li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: var(--fill-2); color: var(--muted); font-size: 11.5px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.obs-crit i { font-style: normal; }
+.obs-crit .c-o { background: color-mix(in srgb, var(--ok) 20%, transparent); color: color-mix(in srgb, var(--ok) 55%, var(--text)); }
+.obs-crit .c-w, .obs-crit .c-t { background: color-mix(in srgb, var(--warn) 22%, transparent); color: color-mix(in srgb, var(--warn) 55%, var(--text)); }
+.obs-crit .c-x { background: color-mix(in srgb, var(--bad) 20%, transparent); color: color-mix(in srgb, var(--bad) 60%, var(--text)); }
+.obs-ask { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+html.phone-l .obs-crit { gap: 3px; margin: 3px 0 4px; }
+html.phone-l .obs-crit li { padding: 2px 6px; font-size: 11px; gap: 3px; }
+html.phone-p .obs-crit { justify-content: space-between; }
+/* ölçütler iki satır: kısa ekranda metin kutusu o kadar kısalır, defter kaymaz */
+@media (max-height: 800px) { html:not(.phone-l) #notebook:has(#nt-note:not([hidden])) textarea { height: 78px; min-height: 56px; } }
+@media (max-width: 1100px) { html:not(.phone-l) .obs-crit li { padding: 3px 7px; font-size: 11px; gap: 3px; } }
+.modal-card.tut-ov-card .icon-btn.modal-x { position: absolute; float: none; right: 12px; top: 12px; margin: 0; padding: 0 12px; }
+/* telefonda pencere düğmesindeki "Kapat" yazısı düğmenin dışına taşmasın */
+html.phone-l #modal .icon-btn.modal-x { width: auto; min-width: 0; padding: 0 12px; }

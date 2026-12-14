@@ -46,8 +46,6 @@
       });
       const ta = U.$('#obs-text');
       ta.addEventListener('input', () => {
-        const n = U.wordCount(ta.value);
-        U.$('#obs-count').textContent = n + ' kelime';
         S.data.observation = ta.value;
         S.save();
         if (this.passed) { this.passed = false; this.setMainButton(); }
@@ -267,9 +265,10 @@
       const d = S.data;
       if (d.reaction && T.Lab.reaction !== T.REACTIONS[d.reaction]) T.Lab.setReaction(T.REACTIONS[d.reaction]);
       U.$('#obs-text').value = d.observation || '';
-      U.$('#obs-count').textContent = U.wordCount(d.observation) + ' kelime';
       this.passed = !!d.done[1];
-      if (this.passed) U.feedback(U.$('#obs-feedback'), 'ok', 'Gözlemin onaylandı', 'Bu aşamayı tamamladın. İstersen deneyi tekrar izleyebilirsin.');
+      this.criteria(this.passed ? (d.obsTeacher ? 't' : 'o') : '', this.passed ? (d.obsTeacher ? 't' : 'o') : '');
+      if (this.passed && d.obsTeacher) this.teacherNote();
+      else if (this.passed) U.feedback(U.$('#obs-feedback'), 'ok', 'Gözlemin onaylandı', 'Bu aşamayı tamamladın. İstersen deneyi tekrar izleyebilirsin.');
       this.refresh();
       const st = T.Lab.state;
       if (st === 'done') this.timer('done'); else if (st === 'reacting' || (st === 'pouring' && T.Lab.sim && T.Lab.sim.started)) this.timer('start'); else this.timer('hide');
@@ -326,7 +325,8 @@
         S.save();
         T.Lab.setReaction(T.REACTIONS[id]);
         U.$('#obs-text').value = '';
-        U.$('#obs-count').textContent = '0 kelime';
+        this.criteria('', '');
+        this.lastText = ''; this.unsure = 0; this.misses = 0;
         U.$('#obs-feedback').classList.add('hidden');
         this.passed = false;
         this.tries = 0;
@@ -520,7 +520,35 @@
       this.flow();
       this.setMainButton();
     },
+    /** gözlem ölçütleri: '' bekliyor · o tamam · w eksik · x yanlış · t öğretmen değerlendirecek */
+    criteria(see, temp) {
+      const set = (k, st) => {
+        const el = U.$('#obs-crit [data-c=' + k + ']');
+        el.className = st ? 'c-' + st : '';
+        U.$('i', el).textContent = { o: '✓', x: '!', t: '…' }[st] || '○';
+        U.$('.sr-only', el).textContent = { o: ': tamam', w: ': eksik', x: ': yeniden bak', t: ': öğretmen değerlendirecek' }[st] || '';
+      };
+      if (see != null) { set('see', see); set('temp', temp); }
+      set('num', S.data.tFirst && S.data.tLast ? 'o' : '');
+    },
+    teacherNote() {
+      U.feedback(U.$('#obs-feedback'), 'info', 'Öğretmenin değerlendirecek', 'Gözlemin yazdığın gibi kaydedildi. Sonundaki öğrenci raporunda “öğretmen değerlendirmesi bekliyor” yazar.');
+    },
+    /** sistem cümleyi tanıyamadı: öğrenci gözlemini öğretmenine bırakıp ilerler */
+    toTeacher() {
+      S.data.observation = U.$('#obs-text').value;
+      S.data.obsTeacher = true;
+      this.passed = true;
+      S.complete(1);
+      this.criteria('t', 't');
+      this.teacherNote();
+      T.App.renderStepper();
+      this.setMainButton();
+      U.$('#btn-check-obs').focus({ preventScroll: true });
+      this.revealFeedback();
+    },
     setMainButton() {
+      this.criteria();
       const b = U.$('#btn-check-obs');
       if (this.passed) {
         b.textContent = 'Tanecik düzeyine geç →';
@@ -541,18 +569,35 @@
       }
       const r = S.reaction;
       const text = U.$('#obs-text').value;
-      this.tries = (this.tries || 0) + 1;
+      // aynı metin yeniden gönderilirse yeni deneme sayılmaz
+      const same = this.tries && U.normTR(text) === this.lastText;
+      if (!same) { this.tries = (this.tries || 0) + 1; this.lastText = U.normTR(text); }
       S.data.obsTries = this.tries;
       const res = T.Eval.evaluateObservation(text, r, this.tries);
-      U.feedback(U.$('#obs-feedback'), res.kind, res.title, res.text);
+      if (!same) {
+        if (res.unsure) this.unsure = (this.unsure || 0) + 1;
+        if (res.see === 'w') this.misses = (this.misses || 0) + 1;
+      }
+      // ikinci kez anlaşılmazsa (ya da kaptaki gözlem üçüncü denemede de tanınmadıysa) öğretmen seçeneği
+      const ask = (res.unsure && this.unsure >= 2) || (res.kind === 'warn' && res.see === 'w' && this.misses >= 3);
+      U.feedback(U.$('#obs-feedback'), res.kind, res.title, res.text + (ask ? ' Doğru yazdığını düşünüyorsan öğretmenine bırakabilirsin.<div class="obs-ask"><button type="button" class="btn sm" data-a="again">Yeniden yaz</button><button type="button" class="btn sm" data-a="teacher">Öğretmenim değerlendirsin</button></div>' : ''));
+      if (ask) {
+        U.$('#obs-feedback [data-a=again]').addEventListener('click', () => { const t = U.$('#obs-text'); t.focus(); t.select(); });
+        U.$('#obs-feedback [data-a=teacher]').addEventListener('click', () => this.toTeacher());
+      }
+      this.criteria(res.see, res.temp);
       if (res.kind === 'ok') {
         this.passed = true;
         S.data.observation = text;
+        S.data.obsTeacher = false;
         S.complete(1);
         T.Audio.success();
         T.App.renderStepper();
       } else T.Audio.error();
       this.setMainButton();
+      this.revealFeedback();
+    },
+    revealFeedback() {
       // dönüt ve altındaki düğme ekranın dışında kaldıysa görünür olacak kadar kaydır
       const fb = U.$('#obs-feedback'), btn = U.$('#btn-check-obs');
       requestAnimationFrame(() => {

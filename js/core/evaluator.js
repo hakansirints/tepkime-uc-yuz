@@ -8,11 +8,11 @@
      1) GÖZLEM DEĞERLENDİRME
      ---------------------------------------------------------- */
   const KW = {
-    GAS: ['kabarcık', 'kabarcik', 'baloncuk', 'gaz', 'köpük', 'köpür', 'fokurda', 'fışırda', 'fışır', 'hava kabarc', 'kaynar gibi', 'kaynadı', 'kaynıyor'],
+    GAS: ['kabarcık', 'kabarcik', 'baloncuk', 'gaz', 'köpük', 'köpür', 'fokurda', 'fışırda', 'fışır', 'hava kabarc'],
     FOAM: ['köpük', 'köpür'],
     PRECIP: ['çökelti', 'çöktü', 'çökel', 'çöker', 'çökme', 'tortu', 'dibe', 'dipte', 'bulanık', 'bulanıklaş', 'bulandı', 'topak', 'katı oluş', 'katı madde oluş', 'katı oluş', 'jel', 'pelte', 'süt gibi', 'sütümsü'],
-    WARM: ['ısın', 'ısıt', 'sıcaklık art', 'sıcaklığı art', 'sıcaklık yüksel', 'sıcaklığı yüksel', 'sıcaklık çık', 'ısı açığa', 'ısı çık', 'ısı ver', 'sıcak oldu', 'sıcaklaştı', 'derece art', 'derece yüksel', 'termometre yüksel', 'termometre art', 'ekzoterm', 'sıcaklık değiş', 'sıcaklığı değiş'],
-    COOL: ['soğu', 'sıcaklık düş', 'sıcaklığı düş', 'sıcaklık azal', 'sıcaklığı azal', 'serinle', 'derece düş', 'derece azal', 'endoterm', 'sıcaklık değiş', 'sıcaklığı değiş'],
+    WARM: ['ısın', 'ısıt', 'sıcaklık art', 'sıcaklığı art', 'sıcaklık yüksel', 'sıcaklığı yüksel', 'sıcaklık çık', 'ısı açığa', 'ısı çık', 'ısı ver', 'sıcak oldu', 'sıcaklaştı', 'derece art', 'derece yüksel', 'termometre yüksel', 'termometre art', 'ekzoterm'],
+    COOL: ['soğu', 'sıcaklık düş', 'sıcaklığı düş', 'sıcaklık azal', 'sıcaklığı azal', 'serinle', 'derece düş', 'derece azal', 'endoterm'],
     SMOKE: ['duman', 'sis', 'buhar', 'bulut', 'beyaz dum'],
     COLOR: ['sarı', 'beyaz', 'mavi', 'turkuaz', 'yeşil', 'renk', 'krem', 'kahve', 'turuncu', 'süt'],
     SOLID_SHRINK: ['küçül', 'eridi', 'eriy', 'çözün', 'azald', 'kayboldu', 'yok oldu', 'aşın', 'ufal'],
@@ -23,12 +23,13 @@
 
   function clauses(text) {
     return U.normTR(text)
+      .replace(/(\d)[.,](\d)/g, '$1·$2') // ondalık virgül cümleciği bölmesin
       .split(/[.,;!?\n]+|\s(?:ama|fakat|ancak|ve|ile|sonra|daha sonra)\s/)
       .map((s) => s.trim()).filter(Boolean);
   }
   function clauseNegated(cl) {
     const toks = cl.split(/\s+/);
-    if (toks.some((t) => NEG_WORDS.includes(t))) return true;
+    if (isNeg(toks)) return true;
     // olumsuz fiil eki (sonraki kelime veya kendisi)
     return toks.some((t) => NEG_RE.test(t) && t.length > 4 && !/^(az|kaz|yaz|maz)/.test(t));
   }
@@ -57,20 +58,15 @@
     }
     return res;
   }
-  function anyPos(text, groupsSpec) {
-    // 'SMOKE|WARM' -> herhangi biri
-    return groupsSpec.split('|').some((g) => mention(text, g) === 'pos');
-  }
 
+  /** "Kapta gördüğün" eksikse: önce nereye bakacağı, yeniden denerse daha açık bir ipucu */
   const GUIDE = {
-    gas: ['Kabın içine yakından bak (tekerlekle ya da iki parmağınla yakınlaştır). Sıvının içinde hareket eden, yukarı doğru yükselen bir şey var mı?',
-      'İpucu: Sıvının içinde yükselip yüzeyde patlayan küçük yuvarlak yapılar neyin işaretidir?'],
-    precipitate: ['Karışımın görünüşü nasıl değişti? Sıvı hâlâ berrak mı? Kabın dibinde zamanla ne birikiyor?',
-      'İpucu: Karışınca sıvıda beliren ve yavaşça dibe inen renkli yapı katı mı, sıvı mı, gaz mı?'],
-    heat: ['Gözle görülen bir değişim olmayabilir. Ölçüm aracına bak: termometre karıştırmadan önce ve sonra kaç dereceyi gösteriyor?',
-      'İpucu: Termometredeki değer 22 °C’den nereye çıktı? Bu ne anlama gelir?'],
-    smoke: ['Kabın ağzına ve termometreye dikkat et. Kabın üstünde neler oluşuyor? Sıcaklık değişti mi?',
-      'İpucu: Kabın ağzından yükselen beyaz yapıya ne ad verirsin?']
+    gas: ['Sıvının içine yakından bak. Hareket eden, yukarı doğru yükselen bir şey var mı?',
+      'İpucu: Sıvının içinde yükselip yüzeyde patlayan küçük yuvarlak yapılara ne ad verirsin?'],
+    precipitate: ['Sıvı hâlâ berrak mı? Kabın dibinde zamanla ne birikiyor?',
+      'İpucu: Karışınca sıvıda beliren ve yavaşça dibe inen yapı katı mı, sıvı mı, gaz mı?'],
+    heat: ['Kaptaki sıvının görünüşünü de yaz.', 'İpucu: Sıvı karışmadan önce nasıl görünüyordu? Şimdi farklı mı, aynı mı?'],
+    smoke: ['Kabın ağzına dikkat et. Orada ne oluşuyor?', 'İpucu: Kabın ağzından yükselen beyaz yapıya ne ad verirsin?']
   };
   function wrongFeedback(wrongGroup, type) {
     if (wrongGroup === 'PRECIP') {
@@ -89,53 +85,160 @@
     return 'Gözlemini tekrar incele.';
   }
 
+  /* ---------- gözlem ölçütleri ----------
+     Üç ölçüt ayrı izlenir: kapta görülen · sıcaklığın yönü · sayısal veri (kaydedilen iki sıcaklık). */
+  const T0 = 22;
+  const NEG_IN = /(ma|me)(d[ıi]|m[ıi]ş|z|yacak|yecek)|m[ıiuü]yor/;
+  const isNeg = (toks) => toks.some((t) => NEG_WORDS.includes(t) || (t.length > 4 && NEG_IN.test(t)));
+  const TEMP_NOUN = /^(sıcaklı[kğ]|derece|termometre|santigrat|ısı$|ısısı|ısıs|ısıy|°)/;
+  const V_UP = /^(art|yüksel|çık|çıkı|fazlala|açığa|ver[di])/, V_DOWN = /^(düş|azal|in(di|iyor|miş|er|iş)|geril|alçal|eksil)/;
+  const V_SAME = /^(aynı|sabit)/, V_CHG = /^(değiş|fark)/;
+  const SELF_UP = /^(ısın|sıcakla[şn]|ılı[dkmyşn]|sıcaktı)/, SELF_DOWN = /^(soğu|serin)/;
+  const OTHER = ['GAS', 'PRECIP', 'SMOKE', 'COLOR'].reduce((a, g) => a.concat(KW[g]), []).filter((w) => !w.includes(' ') && w !== 'sis');
+  const UNSURE = /bilmiyorum|bilemedim|anlamadım|emin değil|bakmadım/;
+
+  /** Sıcaklık için yazılan yön(ler): up · down · same · changed (yönü belirtilmemiş). Yalnızca sıcaklıkla ilgili sözcüğe bağlı eylem sayılır:
+      "kabarcıklar arttı" sıcaklık değildir. Yön sözcüğü yoksa ilk ve son sayı karşılaştırılır. */
+  function tempDirs(text) {
+    const out = new Set(), neg = new Set();
+    let carry = false, nums = [];
+    for (const cl of clauses(text)) {
+      if (UNSURE.test(cl)) { carry = false; continue; }
+      const toks = cl.split(/\s+/).map((t) => t.replace(/^["“(]+|["”)]+$/g, ''));
+      const at = toks.findIndex((t) => TEMP_NOUN.test(t) || /°/.test(t));
+      // araya kabarcık, duman gibi başka bir şeyin adı girerse eylem ona aittir
+      const isOther = (t) => OTHER.some((w) => t.includes(w));
+      const find = (from, to) => {
+        for (let n = from; n < to; n++) {
+          if (isOther(toks[n])) return false;
+          const t = toks[n], rest = toks.slice(n, n + 3);
+          const v = V_SAME.test(t) ? 'same' : V_CHG.test(t) ? 'changed' : V_UP.test(t) ? 'up' : V_DOWN.test(t) ? 'down' : null;
+          if (!v) continue;
+          if (isNeg(rest)) { if (v === 'changed') out.add('same'); else if (v !== 'same') neg.add(v); } else out.add(v);
+          return true;
+        }
+        return false;
+      };
+      toks.forEach((t, n) => { const v = SELF_UP.test(t) ? 'up' : SELF_DOWN.test(t) ? 'down' : null; if (v) (isNeg(toks.slice(n, n + 2)) ? neg : out).add(v); });
+      if ((at >= 0 || carry) && /(^|\s)ne \S+ ne /.test(cl)) { out.add('same'); carry = 'sonra'; continue; }
+      if (at >= 0) {
+        nums = nums.concat((cl.match(/\d+(?:·\d+)?/g) || []).map((x) => parseFloat(x.replace('·', '.'))).filter((x) => x < 120));
+        const found = find(at, toks.length) || (at > 0 && !(at > 1 && isOther(toks[at - 2])) && find(at - 1, at));
+        // "sıcaklık ve kabarcıklar azaldı": eylem sonraki cümlecikte
+        carry = !found && at === toks.length - 1 ? 'ortak' : 'sonra';
+      } else if (carry) {
+        // "sıcaklık önce sabitti, sonra arttı" · "sıcaklık ve …": araya başka bir şeyin adı girmediyse sürer
+        const last = toks.reduce((m, t, n) => (isOther(t) ? n : m), -1);
+        if (last >= 0 && carry === 'sonra') carry = false;
+        else { nums = nums.concat((cl.match(/\d+(?:·\d+)?/g) || []).map((x) => parseFloat(x.replace('·', '.'))).filter((x) => x < 120)); find(last + 1, toks.length); carry = 'sonra'; }
+      }
+    }
+    if (!out.has('up') && !out.has('down') && nums.length > 1) {
+      const d = nums[nums.length - 1] - nums[0];
+      out.add(d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'same');
+    }
+    if (!out.size && neg.size) out.add('same');
+    if (out.has('up') || out.has('down')) { out.delete('changed'); out.delete('same'); }
+    if (out.has('same')) out.delete('changed');
+    return out;
+  }
+  const diff = (r) => Math.round(((r.obs.temp == null ? T0 : r.obs.temp) - T0) * 10) / 10;
+  const expected = (r) => { const d = diff(r); return d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'same'; };
+  /** 'o' tamam · 'w' eksik · 'x' yanlış */
+  function tempState(text, r) {
+    const s = tempDirs(text), want = expected(r), small = Math.abs(diff(r)) <= 0.5;
+    if (!s.size) return { st: 'w', said: null };
+    if (s.size > 1) return { st: 'x', said: 'both' };
+    const said = [...s][0];
+    if (said === want || (said === 'same' && small)) return { st: 'o', said };
+    if (said === 'changed' && want !== 'same') return { st: 'w', said };
+    return { st: 'x', said };
+  }
+
+  /* kaynama: "kaynar gibi" benzetmesi sayılmaz, "kaynamadı" da */
+  function saysBoil(text) {
+    return clauses(text).some((cl) => { const t = cl.split(/\s+/), n = t.findIndex((x) => /^kayn(a|ıyor)/.test(x) && !/^kaynak/.test(x)); return n >= 0 && !isNeg(t.slice(n, n + 3)) && !t.slice(n + 1, n + 3).includes('gibi'); });
+  }
+  /* gazın adı yalnızca gaz çıkışıyla birlikte söylenirse: "sodyum hidrojen karbonat" bir gaz adı değildir */
+  const GASES = { CO2: /karbon ?dioksit|(^|\s)co2/, O2: /oksijen|(^|\s)o2(\s|$)/, H2: /hidrojen|(^|\s)h2(\s|$)/, CL2: /klor( gaz|un|$)/, NH3: /amonyak/, N2: /azot/, CO: /karbon ?monoksit/, HE: /helyum/ };
+  function namedGas(text) {
+    const set = new Set();
+    for (const c0 of clauses(text)) {
+      const cl = c0.replace(/hidrojen (karbonat|peroksit|klorür)|karbon ?dioksit/g, (m) => (m[0] === 'k' ? 'karbondioksit' : ' '));
+      if (clauseNegated(cl) || isNeg(cl.split(/\s+/)) || !/gaz|çık|kabarc|oluş|açığa/.test(cl)) continue;
+      Object.keys(GASES).forEach((g) => { if (GASES[g].test(cl)) set.add(g); });
+    }
+    return [...set];
+  }
+  const SEEN_GAS = ['kabarc', 'kabarcik', 'baloncuk', 'köpük', 'köpür', 'fokurda', 'fışır'];
+  const INTERP = /tepkime|reaksiyon|yeni (bir )?madde|madde(ler)? oluş|kimyasal|nötr|iyon|bileşik|dönüştü|birleşti|ayrıştı/;
+  const solidSaid = (text) => clauses(text).some((c) => /katı[^.,;!?]*?(oluş|meydana|birik|görül|çök)/.test(c) && !isNeg(c.split(/\s+/)));
+  /** görünüş değişmedi: sıcaklıktan söz etmeyen bir cümlecikte "değişmedi, aynı kaldı, berrak, bir şey görmedim" */
+  const noVisualChange = (text) => clauses(text).some((c) => {
+    if (/sıcaklı|derece|termometre|°/.test(c)) return false;
+    const neg = clauseNegated(c) || isNeg(c.split(/\s+/));
+    return /berrak|saydam|renksiz|aynı (kaldı|görün)/.test(c) ? !neg : neg && /değiş|fark|bir ?şey|olay|görünüş|renk|renği|rengi|kabarc|köpük|çök|duman|gaz|katı/.test(c);
+  });
+
   /**
-   * @returns {kind:'ok'|'warn'|'bad', title, text}
+   * @returns {kind:'ok'|'warn'|'bad', title, text, see, temp, unsure}  see/temp: 'o' | 'w' | 'x' · unsure: sistem metni tanıyamadı
    */
   function evaluateObservation(text, reaction, tries) {
-    const words = U.wordCount(text);
-    if (words < 4) {
-      return { kind: 'warn', title: 'Biraz daha ayrıntı', text: 'Gözlemini tam bir cümleyle yaz: Maddeler karışınca kapta ne gördün? Termometre ne gösterdi?' };
-    }
-    const ev = reaction.evidence;
-    const type = reaction.obs.type;
-    const norm = U.normTR(text);
+    const ev = reaction.evidence, type = reaction.obs.type, norm = U.normTR(text);
+    const tm = tempState(text, reaction), hint = (GUIDE[type] || GUIDE.gas)[tries >= 2 ? 1 : 0];
+    const ASK = 'Sıcaklık arttı mı, azaldı mı, yoksa aynı mı kaldı?';
+    const tail = tm.st === 'x' ? ' Grafikteki ilk ve son sıcaklığı da karşılaştır.' : tm.st === 'w' ? ' Termometreye de bak: ' + ASK.toLocaleLowerCase('tr-TR') : '';
+    const res = (kind, title, txt, see, more) => Object.assign({ kind, title, text: txt, see, temp: tm.st, unsure: false }, more);
 
-    // Tepkimeye özel yanılgılar
-    if (ev.custom) {
-      for (const c of ev.custom) {
-        if (c.keys.some((k) => norm.includes(k)) && !anyPos(text, ev.need[0])) return { kind: 'bad', title: 'Tekrar incele', text: c.fb };
-      }
+    // 1) Karıştırılan kavramlar
+    if (saysBoil(text)) return res('bad', type === 'gas' ? 'Kaynama mı, gaz çıkışı mı?' : 'Kaynama mı?',
+      (type === 'gas' ? 'Kabarcık görmek suyun kaynadığı anlamına gelmez. Termometredeki değere bak ve kapta gördüğünü yaz.' : 'Termometredeki değer suyun kaynaması için yeterli mi? Kapta gördüğünü yeniden yaz.') + (tm.st === 'o' ? '' : ' ' + ASK), 'x');
+    const real = type === 'gas' ? (reaction.after && reaction.after.O2 ? 'O2' : 'CO2') : null, gases = real ? namedGas(text) : [];
+    if (gases.some((g) => g !== real)) return res('bad', 'Gazın adını yeniden düşün', 'Gaz çıktığını fark ettin. Hangi gaz olduğu gözle anlaşılmaz; burada yalnızca gördüğünü yaz.' + tail, 'x');
+
+    // 2) Kapta görülen
+    const need = ev.need[0];
+    const gasSeen = mention(text, 'GAS') === 'pos', bubbles = clauses(text).some((c) => SEEN_GAS.some((w) => c.includes(w)) && !clauseNegated(c) && !isNeg(c.split(/\s+/)));
+    const seen = type === 'gas' ? gasSeen && (bubbles || !gases.length)
+      : type === 'precipitate' ? mention(text, 'PRECIP') === 'pos' || solidSaid(text)
+        : type === 'smoke' ? mention(text, 'SMOKE') === 'pos' : noVisualChange(text);
+    if (!seen && ev.custom && type !== 'heat') {
+      for (const c of ev.custom) if (c.keys.some((w) => norm.includes(w))) return res('bad', 'Tekrar incele', c.fb + tail, 'x');
     }
-    // Isınma gereken yerde soğuma yazıldıysa
-    if (ev.need[0].includes('WARM') && mention(text, 'COOL') === 'pos' && mention(text, 'WARM') !== 'pos' && !norm.includes('değiş')) {
-      return { kind: 'bad', title: 'Termometreye tekrar bak', text: 'Sıcaklık arttı mı, azaldı mı? Termometredeki başlangıç ve son değeri karşılaştır.' };
-    }
-    // Yanlış kanıt türü (olumlu söylenmişse)
     for (const w of ev.wrong) {
-      if (mention(text, w) === 'pos' && !(w === 'GAS' && type === 'gas')) {
-        // köpük kelimesi h2o2'de doğru; çökelekte 'bulanık' kelimesi gaz değil
-        return { kind: 'bad', title: 'Tekrar incele', text: wrongFeedback(w, type) };
-      }
+      if ((mention(text, w) === 'pos' || (w === 'PRECIP' && solidSaid(text))) && !(w === 'GAS' && type === 'gas')) return res('bad', 'Tekrar incele', wrongFeedback(w, type) + tail, 'x');
     }
-    const needOk = ev.need.every((g) => anyPos(text, g));
-    if (needOk) {
-      const sup = (ev.support || []).filter((g) => mention(text, g) === 'pos' && !ev.need.some((n) => n.split('|').includes(g)));
-      let extra = '';
-      if (sup.length) extra = ' Destekleyici bir kanıtı da fark ettin; çok iyi.';
-      else if (type !== 'heat' && reaction.obs.temp && Math.abs(reaction.obs.temp - 22) > 1) extra = ' Termometreye de baktın mı? Sıcaklık değişimi destekleyici bir kanıt olabilir.';
-      // tepkimeye özel "neden?" açıklaması: gözlemle modeli birbirine bağlar (cevap değil, bilimsel arka plan)
-      const why = reaction.why ? `<details class="obs-why"><summary>🔍 ${reaction.why.q}</summary>${reaction.why.a}</details>` : '';
-      return { kind: 'ok', title: 'Doğru gözlem', text: reaction.okText + extra + why + '<br>Şimdi bu değişimi tanecik düzeyinde modelleyelim.' };
+    if (!seen && type !== 'heat' && (need.split('|').some((x) => x !== 'WARM' && mention(text, x) === 'neg') || noVisualChange(text)))
+      return res('bad', 'Tekrar incele', 'Gözleminde bir şeyin olmadığını yazdın. Deneyi yenileyip yeniden izle. ' + hint + tail, 'x');
+
+    // 3) Sıcaklığın yönü
+    const see = seen ? 'o' : 'w';
+    const saw = !seen ? '' : type === 'gas' ? (bubbles ? 'Kabarcıkları' : 'Gaz çıkışını') : type === 'precipitate' ? 'Oluşan katıyı' : type === 'smoke' ? 'Dumanı' : 'Sıvının görünüşünün değişmediğini';
+    if (tm.st === 'x') {
+      const t = { up: 'Sıcaklığın arttığını yazmışsın', down: 'Sıcaklığın azaldığını yazmışsın', same: 'Sıcaklığın aynı kaldığını yazmışsın', changed: 'Sıcaklığın değiştiğini yazmışsın', both: 'Sıcaklığın hem arttığını hem azaldığını yazmışsın' }[tm.said];
+      return res('bad', 'Sıcaklığa yeniden bak', t + '; grafikteki ilk ve son değerleri karşılaştır.' + (seen ? '' : ' Kapta ne gördüğünü de yaz.'), see);
     }
-    // Kanıt olumsuz söylenmişse
-    const negSaid = ev.need.some((g) => g.split('|').some((x) => mention(text, x) === 'neg'));
-    const g = GUIDE[type] || GUIDE.gas;
-    if (negSaid) {
-      return { kind: 'bad', title: 'Tekrar incele', text: 'Gözleminde bir şeyin olmadığını yazdın. Deneyi yenileyip yeniden izle. ' + g[0] };
+
+    // 4) Tamam
+    if (seen && tm.st === 'o') {
+      const t = { up: 'sıcaklık artışını', down: 'sıcaklık düşüşünü', same: 'sıcaklığın değişmediğini' }[tm.said];
+      const note = gases.length ? ' Gazın adı gözle görülmez; bunu sonraki aşamalarda modelden çıkaracaksın.' : '';
+      // tepkimeye özel açıklama: gözlemle modeli birbirine bağlar (açılır satır)
+      const why = `<details class="obs-why"><summary>🔍 ${reaction.why ? reaction.why.q : 'Bu gözlem ne anlatıyor?'}</summary>${reaction.okText}${reaction.why ? '<br>' + reaction.why.a : ''}</details>`;
+      return res('ok', 'Doğru gözlem', saw + ' ve ' + t + ' belirledin. Başlangıç ve son sıcaklığı da kaydettin.' + note + why, 'o');
     }
-    return { kind: 'warn', title: 'Kanıt eksik', text: (tries >= 2 ? g[1] : g[0]) };
+
+    // 5) Eksik: fark ettiğini söyle, eksiği sor
+    if (seen) return res('warn', 'Biraz eksik', saw + ' fark ettin. ' + (tm.said === 'changed' ? 'Sıcaklığın değiştiğini yazmışsın; arttı mı, azaldı mı?' : 'Termometredeki değişimi de belirt: ' + ASK.toLocaleLowerCase('tr-TR')), see);
+    if (gases.length || (INTERP.test(norm) && !(type === 'precipitate' && mention(text, 'COLOR') === 'pos')))
+      return res('warn', 'Bu bir yorum', gases.length ? 'Gazın adı gözle görülmez. Gaz çıktığını düşündüren ne gördün?' + tail : 'Yeni madde oluştuğunu düşündüren ne gördün? Kaptaki ve termometredeki değişimi yaz.', see);
+    if (tm.st === 'o') return res('warn', 'Biraz eksik', 'Sıcaklıktaki durumu belirledin. Kapta ne gördüğünü de yaz. ' + hint, see);
+    if (type !== 'heat' && mention(text, 'COLOR') === 'pos') return res('warn', 'Biraz eksik', 'Rengi fark ettin. ' + hint + tail, see);
+    if (tm.said === 'changed') return res('warn', 'Biraz eksik', 'Sıcaklığın değiştiğini yazmışsın; arttı mı, azaldı mı? Kapta ne gördüğünü de yaz. ' + hint, see);
+    return res('warn', 'Gözlemini anlayamadım', 'Gördüğünü başka sözcüklerle yeniden yaz: Kapta ne değişti? Termometre ne gösterdi?', see, { unsure: true });
   }
+  /** sıcaklık yönünü söyleyen kısa cümle (geliştirici aracının örnek cevabı) */
+  const tempSentence = (r) => ({ up: 'Sıcaklık arttı.', down: 'Sıcaklık azaldı.', same: 'Sıcaklık değişmedi.' })[expected(r)];
 
   /* ----------------------------------------------------------
      2) MODEL TESTİ
@@ -320,5 +423,5 @@
     return { words, hits, missing: IDEAS.filter((i) => !hits.includes(i)) };
   }
 
-  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, mention, scaleOf, CRITERIA, tempTrend };
+  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, mention, tempSentence, scaleOf, CRITERIA, tempTrend };
 })(window.TUY);

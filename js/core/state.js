@@ -23,6 +23,7 @@
       observation: '',        // öğrencinin gözlem metni
       tFirst: '', tLast: '',  // öğrencinin kaydettiği başlangıç ve son sıcaklık (°C)
       obsTries: 0,
+      obsTeacher: false,      // sistem gözlemi tanıyamadı, öğretmen değerlendirecek
       model: { before: {}, after: {} }, // öğrencinin modeli
       hintsUsed: { before: 0, after: 0 },
       trackLog: [],
