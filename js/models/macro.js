@@ -5,7 +5,7 @@
 
   const KEY_TEXT = {
     fixed: 'Sabit kaptaki çözelti', added: 'Eklenen çözelti', fixedSolid: 'Katı parçalar',
-    gas: 'Gaz kabarcıkları', solid: 'Dipteki katı (çökelti)', solution: 'Karışımdaki çözelti', heat: 'Sıcaklık artışı', smoke: 'Beyaz duman'
+    gas: 'Gaz kabarcıkları', solid: 'Dipteki katı (çökelek)', solution: 'Karışımdaki çözelti', heat: 'Sıcaklık artışı', smoke: 'Beyaz duman'
   };
 
   class MacroView {
@@ -124,7 +124,7 @@
       this.panel.zoomFocus = this.focusPoint();
       this.panel.fit(true, new THREE.Box3(new THREE.Vector3(-0.1, -0.005, -0.06), new THREE.Vector3(0.1, 0.13, 0.06)));
     }
-    /** Yakınlaşmanın odağı: gözlenecek yer (çökelti → dip, gaz → kabarcıklar/köpük, duman → ağız, ısı → termometre) */
+    /** Yakınlaşmanın odağı: gözlenecek yer (çökelek → dip, gaz → kabarcıklar/köpük, duman → ağız, ısı → termometre) */
     focusPoint() {
       if (this.state !== 'after' || !this.beakers.length) return null;
       const f = this.beakers[0], o = this.r.obs;

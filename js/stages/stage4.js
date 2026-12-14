@@ -88,7 +88,8 @@
         return extra.length ? 'Sonrada yeni atom: ' + extra.map(nm).join(', ') : 'Sonrada kaybolan: ' + miss.map(nm).join(', ');
       }
       if (key === 'counts') return (c.mismatch || []).map((e) => `${e}: önce ${c.before[e] || 0}, sonra ${c.after[e] || 0}`).join(' · ');
-      if (key === 'rep') return 'Çözünen madde iyon, çökelti kristal olmalı';
+      if (key === 'charge') return `Önce ${T.fmtCharge(res.charge.before)}, sonra ${T.fmtCharge(res.charge.after)}`;
+      if (key === 'rep') return 'Çözünen madde iyon, çökelek kristal olmalı';
       return 'Tanecik türlerini ya da sayılarını kontrol et';
     },
     run() {
@@ -151,7 +152,7 @@
       back.addEventListener('click', () => { this.showRun(); setTimeout(() => this.run(), 200); });
       body.appendChild(h('div.ws-footer', null, h('span.grow'), back));
       T.App.task({ target: this.builder.regionsEl, text: 'Modelini düzelt ve yeniden test et',
-        hint: 'Taneciklere dokunarak çıkar, havuzdan ekle. <b>Atom sayacı</b> yardımcı olur; türlerin tepkimeye uygunluğunu sen düşün. Bitince <b>▶ Düzenlenmiş modeli test et</b>.' });
+        hint: 'Taneciklere dokunarak çıkar, havuzdan ekle. <b>Atom ve yük sayacı</b> yardımcı olur; türlerin tepkimeye uygunluğunu sen düşün. Bitince <b>▶ Düzenlenmiş modeli test et</b>.' });
     },
     cleanup() {
       if (this.rearr) { this.rearr.dispose(); this.rearr = null; }

@@ -633,6 +633,8 @@ html.lab-busy #lab-dock .dock-hint { display: none; }
 .cnt-hd span:nth-child(3), .cnt-hd span:nth-child(5) { text-align: center; }
 .cnt-r { padding: 6px 2px; font-size: 13px; }
 .cnt-r + .cnt-r { border-top: 1px solid var(--line); }
+.cnt-r.chg { margin-top: 3px; border-top: 2px solid var(--line) !important; }
+.cnt-r .pm { width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; line-height: 1; font-weight: 800; background: var(--fill-2); color: var(--text); }
 .cnt-r b { font-weight: 750; }
 .cnt-r .muted { font-size: 11px; }
 .cnt-r > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1445,7 +1447,7 @@ ol.track-steps li::before { content: counter(ts); }
 .wl-lv em { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: var(--pill); background: var(--fill-2); margin-bottom: 6px; white-space: nowrap; }
 .wl-lv i { font-style: normal; font-size: 17px; line-height: 1; margin-bottom: 4px; }
 .wl-lv b { font-size: 13px; letter-spacing: -.01em; }
-.wl-lv small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wl-lv small { font-size: 11px; line-height: 1.35; color: var(--muted); max-width: 100%; }
 .wl-lv:not(:last-child)::after { content: '→'; position: absolute; right: -8px; top: 50%; transform: translate(50%, -50%); font-size: 12px; color: var(--faint); }
 .wl-lv.macro { background: var(--macro-bg); } .wl-lv.macro b, .wl-lv.macro em { color: var(--macro-ink); }
 .wl-lv.micro { background: var(--micro-bg); } .wl-lv.micro b, .wl-lv.micro em { color: var(--micro-ink); }
@@ -2304,6 +2306,7 @@ html.phone-p .tut-ov-grid { grid-template-columns: 1fr; }
 /* ----- K5 · kapanış: tek büyük fikir doğrulandı ----- */
 .fin-title h3 b { background: linear-gradient(90deg, #ff9f0a, #af52de, #0a84ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .fin-big { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: linear-gradient(90deg, rgba(255,159,10,.10), rgba(175,82,222,.10), rgba(10,132,255,.10)); font-size: 12.5px; line-height: 1.4; }
+.fin-big small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
 .fin-big > i { font-style: normal; font-size: 20px; flex: none; }
 .fin-big em { font-style: normal; color: var(--ok); font-weight: 700; }
 
@@ -2399,7 +2402,7 @@ html.intro-on #a2hs-card { display: none !important; }
 .wl-page .wl-body { align-items: flex-start; padding: 22px 0 8px; }
 .wl-page .wl-grid { grid-template-columns: 1.22fr 1fr; align-items: stretch; }
 .wl-page .wl-col:first-child { container-type: inline-size; }
-.wl-page .wl-q { white-space: nowrap; font-size: clamp(20px, 5.25cqi, 44px); }
+.wl-page .wl-q { font-size: clamp(20px, 4.6cqi, 36px); line-height: 1.15; text-wrap: balance; } /* uzun soru: iki dengeli satır */
 .wl-steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; list-style: none; margin: 0; padding: 0; position: relative; }
 .wl-steps::before { content: ""; position: absolute; left: 7%; right: 7%; top: 17px; height: 2px; background: var(--line); }
 .wl-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 12.5px; font-weight: 650; line-height: 1.2; color: var(--muted); min-width: 0; }
@@ -2425,7 +2428,7 @@ html.intro-on #btn-home { visibility: hidden; }
 @media (max-width: 760px) and (orientation: portrait) {
   .wl-page .wl-body { padding-top: 8px; }
   .wl-page .wl-grid { grid-template-columns: 1fr; }
-  .wl-page .wl-q { white-space: normal; font-size: clamp(22px, 7.4cqi, 30px); } /* dar telefonda tek satır çok küçülür: iki satır */
+  .wl-page .wl-q { font-size: clamp(18px, 5.7cqi, 30px); }
   .wl-steps { grid-template-columns: 1fr 1fr; gap: 8px 10px; }
   .wl-steps::before { display: none; }
   .wl-steps li { flex-direction: row; text-align: left; font-size: 14px; }
@@ -2435,7 +2438,7 @@ html.intro-on #btn-home { visibility: hidden; }
 }
 @media (max-height: 560px) {
   .wl-page .wl-body { padding-top: 6px; }
-  .wl-page .wl-q { font-size: clamp(16px, 5.25cqi, 24px); }
+  .wl-page .wl-q { font-size: clamp(16px, 4.6cqi, 24px); }
   .wl-steps li { font-size: 10.5px; gap: 3px; }
   .wl-steps i { width: 24px; height: 24px; font-size: 11px; }
   .wl-steps::before { top: 12px; }
@@ -2444,9 +2447,14 @@ html.intro-on #btn-home { visibility: hidden; }
   .wl-pick > p, .wl-pnote, .wl-pick .rp-search { display: none; }
   .wl-rlist { max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); min-height: 0; }
   .wl-page .wl-lv em { display: none; }
+  /* üç korunumu anlatan kutu uzun: aşama listesi ekranda kalsın diye aralıklar dar */
+  .wl-page .wl-col { gap: 6px; }
+  .wl-page .wl-lv { flex-direction: row; align-items: center; gap: 6px; padding: 5px 9px; }
+  .wl-page .wl-lv i { margin: 0; font-size: 15px; }
+  .wl-page .wl-note { font-size: 12px; line-height: 1.35; padding: 6px 10px; }
 }
 .modal-card.welcome .wl-col:first-child { container-type: inline-size; }
-.modal-card.welcome .wl-q { white-space: nowrap; font-size: clamp(15px, 5.25cqi, 26px); }
+.modal-card.welcome .wl-q { font-size: clamp(15px, 4.9cqi, 26px); text-wrap: balance; }
 
 /* ---------- Logo: "Üç köşe" (icons/logo.svg) ---------- */
 .brand-mark, .wl-mark { background: #0b1024 url(../icons/logo.svg) center / 100% 100% no-repeat; overflow: hidden;
@@ -2881,3 +2889,14 @@ html.phone-p .step-q { width: 18px; height: 18px; font-size: 11px; margin-right:
 #ht-card .ht-dots i.on { width: 18px; border-radius: 99px; background: var(--accent); }
 @media (max-height: 560px) { #ht-card { padding: 10px 13px 9px; gap: 5px; font-size: 12px; } #ht-card .ht-t { font-size: 14px; } }
 #ht-card { -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); border: 1px solid var(--glass-border, rgba(0,0,0,.08)); }
+
+/* ---------- Korunum metinleri (telefon): 3. aşama sonucu uzadı, düğme hep görünür ---------- */
+html.phone-l .trk-side > .trk-acts.in-strip { position: sticky; bottom: 0; z-index: 2; flex: none; margin: 5px 0 0; }
+html.phone-p .grid-track.track-a > .trk-side:has(> .trk-acts.in-strip) { max-height: 46%; }
+html.phone-l .trk-side:has(> .trk-acts.in-strip) .feedback { margin: 0; line-height: 1.35; }
+/* dar yatay telefon: gösterim etiketleri kutuya sığsın */
+@media (max-height: 560px) and (max-width: 760px) and (orientation: landscape) {
+  .wl-page .wl-lv { gap: 4px; padding: 5px 6px; justify-content: center; }
+  .wl-page .wl-lv i { font-size: 12px; }
+  .wl-page .wl-lv b { font-size: 12px; }
+}

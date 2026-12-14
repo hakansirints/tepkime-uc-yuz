@@ -114,7 +114,7 @@
     // Yanlış kanıt türü (olumlu söylenmişse)
     for (const w of ev.wrong) {
       if (mention(text, w) === 'pos' && !(w === 'GAS' && type === 'gas')) {
-        // köpük kelimesi h2o2'de doğru; çökeltide 'bulanık' kelimesi gaz değil
+        // köpük kelimesi h2o2'de doğru; çökelekte 'bulanık' kelimesi gaz değil
         return { kind: 'bad', title: 'Tekrar incele', text: wrongFeedback(w, type) };
       }
     }
@@ -157,10 +157,11 @@
     return k;
   }
 
-  /** Dört model ölçütü: tek yerde tanımlı; 4. aşama, 7. aşama ve dönütler aynı adları kullanır */
+  /** Beş model ölçütü: tek yerde tanımlı; 4. aşama, 7. aşama ve dönütler aynı adları kullanır */
   const CRITERIA = [
     { key: 'types', short: 'Atom türleri', full: 'Atom türleri korunur.' },
-    { key: 'counts', short: 'Atom sayıları', full: 'Atom sayıları korunur.' },
+    { key: 'counts', short: 'Her türün atom sayısı', full: 'Her türün toplam atom sayısı korunur.' },
+    { key: 'charge', short: 'Toplam yük', full: 'Toplam elektriksel yük korunur.' },
     { key: 'rep', short: 'İyon / kristal gösterimi', full: 'Sulu iyonlar ayrı, katılar kristal olarak gösterilir.' },
     { key: 'species', short: 'Tanecik türleri ve sayıları', full: 'Oluşan tanecikler ve sayıları tepkimeye uygundur.' }
   ];
@@ -193,7 +194,11 @@
     const mis = els.filter((e) => (cb[e] || 0) !== (ca[e] || 0));
     C('counts').pass = !mis.length;
     res.counts.mismatch = mis;
-    // 3) Temsil
+    // 3) Toplam yük
+    const qb = T.totalCharge(b), qa = T.totalCharge(a);
+    C('charge').pass = qb === qa;
+    res.charge = { before: qb, after: qa };
+    // 4) Temsil
     const all = Object.keys(b).concat(Object.keys(a));
     const solubleUsed = all.find((id) => S()[id].soluble);
     // sulu çözeltide HCl iyonlarına ayrılır; molekül yalnızca doğru modelde de varsa (gaz hâli: NH₃ + HCl dumanı) kabul edilir
@@ -205,7 +210,7 @@
     const sameSides = (x, y) => Object.keys(x).length === Object.keys(y).length && Object.keys(x).every((id) => x[id] === y[id]);
     const noChange = sameSides(b, a) && !sameSides(ref.before, ref.after);
     C('rep').pass = !solubleUsed && !hclUsed && !precipMissing && !precipInBefore && !noChange;
-    // 4) Türler ve oran
+    // 5) Türler ve oran
     const kB = scaleOf(b, ref.before), kA = scaleOf(a, ref.after);
     C('species').pass = kB > 0 && kB === kA;
 
@@ -224,11 +229,13 @@
       const e = mis[0];
       res.focusEl = e;
       res.fb = { kind: 'bad', title: 'Model yeniden incelenmeli', text: `Modelindeki <b>${elName(e)}</b> atomlarını yeniden say. Tepkime öncesi ve tepkime sonrası sayıların aynı olup olmadığını karşılaştır.` };
+    } else if (!C('charge').pass) {
+      res.fb = { kind: 'bad', title: 'Toplam yükü kontrol et', text: `Atom sayıları eşit ama toplam yük eşit değil: önce <b>${T.fmtCharge(qb)}</b>, sonra <b>${T.fmtCharge(qa)}</b>. İyonların yüklerini tek tek topla. Yükü olan hangi tanecik eksik ya da yanlış gösterilmiş olabilir?` };
     } else if (!C('rep').pass) {
       if (noChange) res.fb = { kind: 'bad', title: 'Tepkime olmamış', text: 'Atomlar korunuyor ama tepkime öncesi ve sonrasındaki tanecikler tamamen aynı; hiçbir yeni tanecik oluşmamış. Deneyde bir değişim gözlemlendi. Hangi tanecikler birleşip yeni bir tanecik oluşturmuş olabilir?' };
       else if (hclUsed) res.fb = { kind: 'bad', title: 'Tanecik dili', text: 'Hidroklorik asit bir sulu çözeltidir. Sulu ortamda hidrojen klorür tanecikleri molekül hâlinde mi kalır, yoksa iyonlarına mı ayrılır? Modelini buna göre düzenle.' };
       else if (solubleUsed) res.fb = { kind: 'bad', title: 'Tanecik dili', text: `Modelinde <b>${T.speciesLabel(solubleUsed)}</b> kristali var. Bu madde suda çözünür; sulu ortamda kristal hâlinde değil, birbirinden ayrı iyonlar hâlinde bulunur.` };
-      else if (precipMissing) res.fb = { kind: 'bad', title: 'Gözlemini hatırla', text: 'Deneyde kabın dibine çöken bir katı (çökelti) gözlemiştin. Katılar düzenli bir kristal yapı olarak gösterilir. Modelinde bu katı nerede?' };
+      else if (precipMissing) res.fb = { kind: 'bad', title: 'Gözlemini hatırla', text: 'Deneyde kabın dibine çöken bir katı (çökelek) gözlemiştin. Katılar düzenli bir kristal yapı olarak gösterilir. Modelinde bu katı nerede?' };
       else res.fb = { kind: 'bad', title: 'Tanecik dili', text: `Tepkime öncesinde <b>${T.speciesLabel(precipInBefore)}</b> katısı yoktu. Başlangıçta kaplarda hangi maddeler vardı?` };
     } else if (!C('species').pass) {
       const sb = new Set(Object.keys(b)), rb = new Set(Object.keys(ref.before));
@@ -241,7 +248,7 @@
       else if (miA) res.fb = { kind: 'bad', title: 'Tepkime sonrasını kontrol et', text: 'Atomlar dengede ama tepkime sonrasında bir tanecik türü eksik. Gözlemde gördüğün değişimi hangi tanecik açıklıyor?' };
       else res.fb = { kind: 'bad', title: 'Sayılar oranlı değil', text: 'Tanecik türlerin doğru! Ancak tanecik sayıları birbiriyle uyumlu değil. Her türden kaç tanecik tepkimeye girdiğini ve kaç tanecik oluştuğunu düşün.' };
     } else {
-      res.fb = { kind: 'ok', title: 'Model başarıyla doğrulandı', text: 'Modelin, atom türlerinin ve atom sayılarının korunması açısından bilimsel olarak tutarlı. Kimyasal türler de tepkimeye uygun.' };
+      res.fb = { kind: 'ok', title: 'Model başarıyla doğrulandı', text: 'Modelin; atom türlerinin, her türün atom sayısının ve toplam yükün korunması açısından bilimsel olarak tutarlı. Kimyasal türler de tepkimeye uygun.' };
     }
     return res;
   }
@@ -304,7 +311,7 @@
     { key: 'tür', keys: ['atom tür', 'türü', 'türler', 'yeni atom', 'farklı atom', 'aynı atom', 'element'], label: 'atom türlerinin korunması' },
     { key: 'sayı', keys: ['sayı', 'sayısı', 'sayıları', 'eşit', 'aynı kal', 'kadar', 'adet'], label: 'atom sayılarının korunması' },
     { key: 'korun', keys: ['korun', 'yok olmaz', 'yoktan var', 'kaybolmaz', 'yok edil', 'yeniden düzen', 'yeniden diz', 'yer değiştir', 'kütle'], label: 'atomların yok olmayıp yeniden düzenlenmesi' },
-    { key: 'iyon', keys: ['iyon', 'sulu', 'çözün', 'kristal', 'çökelti', 'katı'], label: 'sulu iyonlar / katı kristaller' }
+    { key: 'iyon', keys: ['iyon', 'sulu', 'çözün', 'kristal', 'çökel', 'katı'], label: 'sulu iyonlar / katı kristaller' }
   ];
   function evaluateJustification(text) {
     const n = U.normTR(text);

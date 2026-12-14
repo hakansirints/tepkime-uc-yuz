@@ -131,6 +131,16 @@
     }
     return c;
   }
+  /** {türId: adet} çokluğunun toplam elektriksel yükü (molekül ve kristaller yüksüzdür) */
+  function totalCharge(multiset) {
+    let q = 0;
+    for (const id in multiset) q += (S[id].charge || 0) * (multiset[id] || 0);
+    return q;
+  }
+  const fmtCharge = (q) => (q > 0 ? '+' + q : q < 0 ? '−' + -q : '0');
+  /** Gaz çıkan tepkimelerde korunum notu: kap açık, gaz da hesaba katılır */
+  const gasNote = (r) => (r && r.obs && r.obs.type === 'gas'
+    ? 'Kap açık olduğu için gaz havaya karışır. Korunumu kontrol ederken <b>gaz dâhil tüm maddeler</b> hesaba katılır.' : '');
   function label(id) {
     const s = S[id];
     return s.kind === 'crystal' ? s.f + '(k)' : s.f;
@@ -141,5 +151,8 @@
   T.SPECIES = S;
   T.atomCount = atomCount;
   T.countAtoms = countAtoms;
+  T.totalCharge = totalCharge;
+  T.fmtCharge = fmtCharge;
+  T.gasNote = gasNote;
   T.speciesLabel = label;
 })(window.TUY);

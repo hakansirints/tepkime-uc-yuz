@@ -1,4 +1,4 @@
-/* Tepkime görsel efektleri: gaz kabarcıkları, köpük, çökelti, mermer parçaları, duman, döküm akışı. */
+/* Tepkime görsel efektleri: gaz kabarcıkları, köpük, çökelek, mermer parçaları, duman, döküm akışı. */
 (function (T) {
   'use strict';
   const P = T.Props, U = T.U, Tex = T.Tex;
@@ -123,8 +123,8 @@
     clear() { this.level = 0; this.target = 0; this.mesh.visible = false; }
   }
 
-  /* ---------------- Çökelti (bulut + dibe çökme + tortu) ---------------- */
-  /** Rengin doygunluğu: beyaz ve soluk çökeltilerde 0, parlak sarıda 1 */
+  /* ---------------- Çökelek (bulut + dibe çökme + tortu) ---------------- */
+  /** Rengin doygunluğu: beyaz ve soluk çökeleklerde 0, parlak sarıda 1 */
   function vivid(color) {
     const s = color.clone().convertLinearToSRGB(), max = Math.max(s.r, s.g, s.b);
     return max > 0 ? U.smooth(((max - Math.min(s.r, s.g, s.b)) / max - 0.4) / 0.45) : 0;

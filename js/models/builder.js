@@ -107,7 +107,7 @@
       this.hintEl = h('div.hint-box');
       this.rightSlot = h('div');
       // korunma kuralları sayaç satırlarının altında küçük bir dipnot
-      const rules = h('div.cnt-rule', { text: 'Atom türleri değişmez · atom sayıları korunur.' });
+      const rules = h('div.cnt-rule', { text: 'Atom türleri, her türün toplam atom sayısı ve toplam yük korunur.' });
       const right = h('div.side-card', null,
         o.showCounter === false
           ? h('div', null, h('h3', { html: '⚖️ Korunma kontrolü' }), rules)
@@ -280,10 +280,14 @@
         if (!ok) mis.push(`${e} ${b}≠${a}`);
         return `<div class="cnt-r${showSt && !ok ? ' mis' : ''}"><span class="dot" style="background:${U.hex(T.ELEMENTS[e].color)}"></span><span><b>${e}</b> <span class="muted">${T.ELEMENTS[e].name}</span></span><span class="n">${b}</span><span class="ar">→</span><span class="n">${a}</span><span class="st">${showSt ? (ok ? '✓' : '≠') : ''}</span></div>`;
       }).join('');
+      // toplam elektriksel yük: atomlardan ayrı bir korunum satırı
+      const qb = T.totalCharge(this.model.before), qa = T.totalCharge(this.model.after), qOk = qb === qa;
+      if (!qOk) mis.push(`yük ${T.fmtCharge(qb)}≠${T.fmtCharge(qa)}`);
+      const qRow = `<div class="cnt-r chg${showSt && !qOk ? ' mis' : ''}"><span class="pm" aria-hidden="true">±</span><span><b>Toplam yük</b></span><span class="n">${T.fmtCharge(qb)}</span><span class="ar">→</span><span class="n">${T.fmtCharge(qa)}</span><span class="st">${showSt ? (qOk ? '✓' : '≠') : ''}</span></div>`;
       const status = idle ? '<div class="cnt-status idle">Henüz tanecik eklemedin</div>' : !showSt ? '' : (mis.length
         ? `<div class="cnt-status bad">⚠️ Eşit değil: ${mis.join(', ')}</div>`
-        : '<div class="cnt-status">⚖️ Atomlar korunuyor</div>');
-      this.counterEl.innerHTML = status + `<div class="cnt-rows"><div class="cnt-hd"><span></span><span>Atom</span><span>Önce</span><span></span><span>Sonra</span><span></span></div>${rows}</div>`;
+        : '<div class="cnt-status">⚖️ Atomlar ve yük korunuyor</div>');
+      this.counterEl.innerHTML = status + `<div class="cnt-rows"><div class="cnt-hd"><span></span><span>Atom</span><span>Önce</span><span></span><span>Sonra</span><span></span></div>${rows}${qRow}</div>`;
     }
     _renderHints() {
       const r = this.o.reaction;

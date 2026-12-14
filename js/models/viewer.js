@@ -351,7 +351,7 @@
         p.yaw += (p.gYaw - p.yaw) * k;
         p.pitch += (p.gPitch - p.pitch) * k;
         p.dist += (p.gDist * (p.zoomMul || 1) - p.dist) * k;
-        // odak noktası varsa (ör. çökelti için beherin dibi) yakınlaştıkça merkez oraya kayar
+        // odak noktası varsa (ör. çökelek için beherin dibi) yakınlaştıkça merkez oraya kayar
         let tc = p.gCenter;
         if (p.zoomFocus && (p.zoomMul || 1) < 1) {
           const zt = U.clamp((1 - p.zoomMul) / (1 - Viewer.ZMIN), 0, 1);

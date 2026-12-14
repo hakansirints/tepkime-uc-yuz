@@ -149,7 +149,7 @@
     success() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.35, 'sine', 0.1, i * 0.09)); },
     error() { tone(220, 0.25, 'square', 0.05); tone(196, 0.3, 'square', 0.04, 0.12); },
     pop() { tone(600 + Math.random() * 400, 0.08, 'sine', 0.05); },
-    /** Çökelti oluştu: yumuşak, çan benzeri iki notalık ton (ani değil, uyarı gibi değil) */
+    /** Çökelek oluştu: yumuşak, çan benzeri iki notalık ton (ani değil, uyarı gibi değil) */
     precipCue() {
       if (!enabled || !init()) return;
       resume();

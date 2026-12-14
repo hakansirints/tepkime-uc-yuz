@@ -630,7 +630,7 @@
     const wA = (r.added.vol * s.mixed) / Math.max(1, cur);
     s.baseColor = new THREE.Color(r.fixed.vol ? r.fixed.color : r.added.color).lerp(new THREE.Color(r.added.color), r.fixed.vol ? wA : 1);
     s.baseOpacity = U.lerp(r.fixed.vol ? r.fixed.opacity : r.added.opacity, r.added.opacity, r.fixed.vol ? wA : 1);
-    // çökelti anında oluşur
+    // çökelek anında oluşur
     if (r.obs.precip) {
       const local = Lab.fixed.group.worldToLocal(at.clone());
       Lab.precip.emit(Math.ceil(flow * 9 * r.obs.precip.amount), new THREE.Vector3(local.x, 0, local.z), Lab.fixed.Ri * 0.5);
@@ -679,14 +679,14 @@
       if (s.fizz && e < 0.03) { T.Audio.stopLoop('fizz', 1); s.fizz = false; }
       if (t > dur + 3 && !s.doneEmitted && Lab.state === 'reacting') { s.doneEmitted = true; Lab._done(); }
     }
-    // çökelti
+    // çökelek
     if (o.precip) {
       if (t < 1.2 && Lab.state === 'reacting') Lab.precip.emit(Math.ceil(dt * 120 * o.precip.amount), null, Lab.fixed.Ri * 0.8);
-      // ses ipucu: çökelti belirdiği anda yumuşak bir ton (görme dışında ikinci kanal)
+      // ses ipucu: çökelek belirdiği anda yumuşak bir ton (görme dışında ikinci kanal)
       if (t > 0.35 && !s.precipCue && Lab.state === 'reacting') { s.precipCue = true; T.Audio.precipCue(); }
       const tb = Lab.precip.turbidity;
       const pc = Lab.precip.color;
-      // asılı tanecikler hep çökeltinin rengindedir: durulurken renk solmaz, yalnızca saydamlık artar
+      // asılı tanecikler hep çökeleğin rengindedir: durulurken renk solmaz, yalnızca saydamlık artar
       liqC.lerp(pc, U.clamp(tb * 4, 0, 0.9));
       Lab.fixed.setTurbid(pc, Lab.precip.vivid * U.clamp(tb * 1.1, 0, 1));
       liqO = U.lerp(liqO, o.precip.style === 'gel' ? 0.78 : 0.9, U.clamp(tb * 1.1, 0, 1));

@@ -37,7 +37,7 @@
   const precipName = (r) => r.precipName || PRECIP_COLOR[r.id];
   function macroSentence(r) {
     const o = r.obs;
-    if (o.type === 'precipitate') return `Karışımda ${precipName(r) || 'renkli'} bir katı (çökelti) oluşur ve yavaş yavaş kabın dibine çöker.`;
+    if (o.type === 'precipitate') return `Karışımda ${precipName(r) || 'renkli'} bir katı (çökelek) oluşur ve yavaş yavaş kabın dibine çöker.`;
     if (o.type === 'gas') return r.fixed.solid ? 'Katı parçaların yüzeyinden gaz kabarcıkları çıkar, katı zamanla küçülür.' : 'Karışımda gaz kabarcıkları oluşur.';
     if (o.type === 'smoke') return 'Kabın ağzında beyaz bir duman oluşur, karışım ısınır.';
     return 'Karışım berrak kalır; termometre sıcaklığın arttığını gösterir.';
@@ -663,14 +663,14 @@
     },
 
     /* ---------- Görev 2: makroskobik eksik ----------
-       Öğrenci gözlemi kendi cümlesiyle yazar (üretim). Ölçütler: Ne oluşur? · Rengi? (çökeltide) · Nerede? (isteğe bağlı).
+       Öğrenci gözlemi kendi cümlesiyle yazar (üretim). Ölçütler: Ne oluşur? · Rengi? (çökelekte) · Nerede? (isteğe bağlı).
        İki denemeden sonra "Seçeneklerden seç" açılır; kimse takılı kalmaz. */
     predictCheck(text, r) {
       const ev = r.evidence || { need: [], wrong: [] }, type = r.obs.type;
       const pos = (spec) => spec.split('|').some((g) => T.Eval.mention(text, g) === 'pos');
       const norm = U.normTR(text);
       const wrongSaid = (ev.wrong || []).filter((g) => pos(g) && !(g === 'GAS' && type === 'gas'));
-      // "katı bir madde oluşur" gibi serbest ifadeler de çökelti sayılır
+      // "katı bir madde oluşur" gibi serbest ifadeler de çökelek sayılır
       const solidSaid = type === 'precipitate' && /katı[^.,;!?]*?(oluş|meydana|birik|görül|çök)/.test(norm) && !/katı[^.,;!?]*?(oluşmaz|oluşmadı|görülmez|yok)/.test(norm);
       const kind = wrongSaid.length ? 'n' : ((ev.need.length && ev.need.every(pos)) || solidSaid ? 'y' : 'n');
       const res = { kind, wrongSaid, color: null, where: null, words: U.wordCount(text) };

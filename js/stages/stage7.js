@@ -1,5 +1,5 @@
 /* AŞAMA 7 — Bozuk model: başka bir öğrencinin hatalı modeli verilir. Hata türleri baştan söylenmez.
-   Tek ekran: öğrenci önce şüphelendiği taneciklere dokunur, modeli çalıştırıp dört ölçütle sınar,
+   Tek ekran: öğrenci önce şüphelendiği taneciklere dokunur, modeli çalıştırıp beş ölçütle sınar,
    onarır ve öğretmenin açık uçlu sorusuyla düzeltmesini gerekçelendirir (model eleştirme). */
 (function (T) {
   'use strict';
@@ -7,7 +7,7 @@
 
   /* Kanıt türleri: tamamlanan tepkimelerden "kanıt koleksiyonu" oluşur */
   const EV = {
-    GAS: { ic: '💨', t: 'Gaz' }, PRECIP: { ic: '🧊', t: 'Çökelti' }, HEAT: { ic: '🔥', t: 'Isınma' },
+    GAS: { ic: '💨', t: 'Gaz' }, PRECIP: { ic: '🧊', t: 'Çökelek' }, HEAT: { ic: '🔥', t: 'Isınma' },
     SMOKE: { ic: '🌫', t: 'Duman' }, COLOR: { ic: '🎨', t: 'Renk değişimi' }
   };
   function evidenceOf(r) {
@@ -16,7 +16,7 @@
     if (o.type === 'precipitate') out.push('PRECIP');
     if (o.type === 'smoke') out.push('SMOKE');
     if (o.type === 'heat' || (o.temp || 0) >= 27) out.push('HEAT');
-    const pc = o.precip && o.precip.color;   // renkli çökelti de bir renk değişimidir
+    const pc = o.precip && o.precip.color;   // renkli çökelek de bir renk değişimidir
     const tinted = pc != null && Math.min(pc >> 16 & 255, pc >> 8 & 255, pc & 255) < 0xc0;
     if (o.tint || tinted) out.push('COLOR');
     return out;
@@ -24,13 +24,13 @@
   /* Gözlenen kanıtı denklemdeki hâl sembolüne bağlayan kısa not */
   const STATE_LINK = {
     gas: '<b>(g)</b>: gördüğün kabarcıklar',
-    precipitate: '<b>(k)</b>: kapta oluşan çökelti',
+    precipitate: '<b>(k)</b>: kapta oluşan çökelek',
     smoke: '<b>(k)</b>: duman, havada asılı katı tanecikler',
     heat: 'Isınma denklemde yazmaz; enerji değişimidir'
   };
 
   const V = () => T.Viewer;
-  /* Öğretmen şablonundaki dört doğrulama ölçütü (checkModel anahtarlarıyla) */
+  /* Öğretmen şablonundaki açık uçlu soru (sözcüğü sözcüğüne) */
   const QUESTION = 'Modelde yaptığınız düzeltmelerin, kimyasal tepkimelerde atom türlerinin ve atom sayılarının korunması açısından neden gerekli olduğunu açıklayınız.';
   const SIDES = ['before', 'after'];
   const clone = (m) => ({ before: Object.assign({}, m.before), after: Object.assign({}, m.after) });
@@ -40,7 +40,7 @@
   // deneyde gözlenen: makroskobik pencerenin altındaki açıklama
   function macroSentence(r) {
     const o = r.obs;
-    if (o.type === 'precipitate') return 'Karışımda bir katı (çökelti) oluşur ve yavaş yavaş kabın dibine çöker.';
+    if (o.type === 'precipitate') return 'Karışımda bir katı (çökelek) oluşur ve yavaş yavaş kabın dibine çöker.';
     if (o.type === 'gas') return r.fixed.solid ? 'Katı parçaların yüzeyinden gaz kabarcıkları çıkar, katı zamanla küçülür.' : 'Karışımda gaz kabarcıkları oluşur.';
     if (o.type === 'smoke') return 'Kabın ağzında beyaz bir duman oluşur, karışım ısınır.';
     return 'Karışım berrak kalır; termometre sıcaklığın arttığını gösterir.';
@@ -287,7 +287,7 @@
           setMsg(k, t);
         } else if (res.pass) {
           T.Audio.success(); st.fixed = true;
-          setMsg('ok', '<b>✓ Model başarıyla doğrulandı.</b> Dört ölçüt de sağlandı.');
+          setMsg('ok', '<b>✓ Model başarıyla doğrulandı.</b> Beş ölçüt de sağlandı.');
           T.App.task({ step: [2, 3], target: nextBtn, text: 'Model onarıldı!', hint: '<b>Açıklamaya geç</b> düğmesiyle son adıma geç.' });
         } else {
           T.Audio.error();
@@ -345,7 +345,7 @@
       const row = (title, cls, o, mark) => h('div.s7-card.cmp.' + cls, null, h('h4', null, h('span', { text: title })),
         h('div.s7-cmpr', null, side(o.before, 'before', mark), h('span.s7-arr', { text: '→', 'aria-hidden': 'true' }), side(o.after, 'after', mark)));
       const left = h('div.s7-left', null, row('Arkadaşının modeli', 'f', B, 'err'), row('Senin onardığın model', 'y', m, 'new'),
-        h('div.s7-okrow', null, h('div.s7-ok', { text: '✓ Model başarıyla doğrulandı · dört ölçüt sağlandı' }), this.macroBtn()));
+        h('div.s7-okrow', null, h('div.s7-ok', { text: '✓ Model başarıyla doğrulandı · beş ölçüt sağlandı' }), this.macroBtn()));
       const ta = h('textarea.justify-box', { placeholder: 'Yanıtını buraya yaz…', 'aria-label': 'Açık uçlu soru yanıtın' });
       ta.value = S.data.justification || '';
       const ideas = h('div.idea-list');
@@ -376,6 +376,7 @@
       const SAMPLE = 'Kimyasal tepkimede atomlar yok olmaz, yoktan var olmaz; yalnızca bağlar kopar ve atomlar yeniden düzenlenir. Bu yüzden tepkimeden önce hangi tür atomlar varsa sonra da aynı türler, aynı sayıda bulunmalıdır. ' +
         (mis.length ? 'Arkadaşımın modelinde atom ' + (T.EL_ORDER.some((e) => !cb[e] !== !ca[e]) ? 'türleri ve sayıları' : 'sayıları') + ' tutmuyordu (' + mis.join(', ') + '). '
           : 'Arkadaşımın modelinde atom türleri ve sayıları korunuyordu ama tanecikler hiç değişmemişti; yani tepkime olmamıştı. Korunum gereklidir ama tek başına yetmez. ') +
+        (T.totalCharge(B.before) !== T.totalCharge(B.after) ? 'Toplam yük de korunmamıştı (' + T.fmtCharge(T.totalCharge(B.before)) + ' → ' + T.fmtCharge(T.totalCharge(B.after)) + '). ' : '') +
         (B.fix || 'Suda çözünen maddeleri ayrı iyonlar, katıları kristal olarak ve doğru sayıda gösterince hem atom türleri hem atom sayıları korundu.');
       send.addEventListener('click', () => {
         const ev = upd(), has = (k) => ev.hits.some((i) => i.key === k);
@@ -439,7 +440,7 @@
         h('div.fin-ring', { html: '<div><b>7/7</b><small>aşama</small></div>' }),
         h('div.fin-title', null,
           h('div.fin-kicker', { text: '🎉 Tebrikler · Başta sordun:' }),
-          h('h3', { html: 'İki madde karışınca <b>gerçekte ne olur?</b>' }),
+          h('h3', { html: 'Maddeler karıştığında <b>kimyasal tepkime gerçekleştiğini</b> nasıl anlarız?' }),
           h('p.fin-lead', { text: 'Artık bu tepkime için üç yüzle cevaplayabilirsin: gördüğünle, modellediğinle ve yazdığınla.' })),
         badgeCat ? h('div.fin-badge', null, h('i', { text: badgeCat.ic }), h('b', { text: badgeCat.t + ' kanıtı' }), h('small', { text: fresh.length ? 'Koleksiyonuna eklendi' : 'Koleksiyonunda vardı' })) : null));
 
@@ -469,7 +470,7 @@
       const sumAt = (m) => Object.values(T.countAtoms(m || {})).reduce((a, b) => a + b, 0);
       const nb4 = sumAt(r.before), naf = sumAt(r.after);
       main.appendChild(h('div.fin-big', null, h('i', { text: '⚖️', 'aria-hidden': 'true' }),
-        h('span', { html: '<b>Tek büyük fikir</b> <em>✓ doğrulandı:</em> ' + (nb4 === naf ? 'Önce ' + nb4 + ' atom, sonra ' + naf + ' atom. ' : '') + 'Atomlar yok olmadı, yoktan var olmadı; yalnızca <b>yeniden düzenlendi</b>.' })));
+        h('span', { html: '<b>Tek büyük fikir</b> <em>✓ doğrulandı:</em> ' + '<b>Atom türleri</b> aynı · <b>her türün atom sayısı</b> aynı (toplam ' + nb4 + ' → ' + naf + ') · <b>toplam yük</b> ' + T.fmtCharge(T.totalCharge(r.before)) + ' → ' + T.fmtCharge(T.totalCharge(r.after)) + '. Atomlar farklı biçimlerde bir araya geldi.' + (T.gasNote(r) ? '<small>' + T.gasNote(r) + '</small>' : '') })));
 
       /* --- yolculuk: puan değil, nasıl öğrendiğin --- */
       const tagT = (n, txt, grow) => ({ n, txt, grow });
@@ -488,8 +489,8 @@
 
       /* --- öz değerlendirme (üstbiliş) --- */
       const CAN = [
-        'Bir tepkimeyi gaz, çökelti, ısı ya da renk gibi <b>kanıtlarla</b> tanırım.',
-        'Atomların <b>türünün ve sayısının korunduğunu</b> modelle gösteririm.',
+        'Bir tepkimeyi gaz çıkışı, çökelek oluşumu, sıcaklık değişimi ya da renk değişimi gibi <b>kanıtlarla</b> tanırım.',
+        'Atom türlerinin, her türün atom sayısının ve toplam yükün <b>korunduğunu</b> modelle gösteririm.',
         'Aynı tepkimeyi <b>üç gösterim</b> arasında çevirebilirim.'
       ];
       const LV = ['Henüz değil', 'Biraz', 'Eminim'];
@@ -576,9 +577,9 @@
         h('div.sum-card', { html: `<b>6 · Temsil değiştirme</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme` }),
         h('div.sum-card', { html: '<b>7 · Bozuk model</b>' + esc((d.justification || '').slice(0, 220)) + ((d.justification || '').length > 220 ? '…' : '') })));
       det.appendChild(h('ul.rules', null,
-        h('li.pass', { text: 'Kimyasal tepkimeyi gözlenebilir kanıtlarla (gaz, çökelti, ısı, renk, duman) tanırım.' }),
-        h('li.pass', { text: 'Kimyasal tepkimede atomların türünün ve sayısının korunduğunu, atomların yeniden düzenlendiğini açıklarım.' }),
-        h('li.pass', { text: 'Sulu çözeltideki maddeleri ayrı iyonlar, katı çökeltileri kristal yapı olarak modellerim.' }),
+        h('li.pass', { text: 'Kimyasal tepkimeyi gözlenebilir kanıtlarla (gaz çıkışı, çökelek oluşumu, sıcaklık değişimi, renk değişimi, duman) tanırım.' }),
+        h('li.pass', { text: 'Kimyasal tepkimede atom türlerinin, her türün toplam atom sayısının ve toplam elektriksel yükün korunduğunu açıklarım.' }),
+        h('li.pass', { text: 'Sulu çözeltideki maddeleri ayrı iyonlar, katı çökelekleri kristal yapı olarak modellerim.' }),
         h('li.pass', { text: 'Bir tepkimeyi makroskobik, tanecik ve sembolik düzeyde gösterir; gösterimler arasında geçiş yaparım.' }),
         h('li.pass', { text: 'Fiziksel hâl sembollerini ve katsayıları tanecik modeliyle ilişkilendiririm.' }),
         h('li.pass', { text: 'Bir modeli ölçütlere göre eleştirir, düzeltir ve düzeltmemi gerekçelendiririm.' })));
@@ -626,7 +627,7 @@
         <h2>1 · Gözlemim</h2><p>“${esc(d.observation || '')}”</p><p class="pr-m">${d.obsTries || 1}. denemede kabul edildi.</p>
         <h2>2 · Modelim</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
         <h2>3 · Atom takibi</h2><p>${microTxt}</p>
-        <h2>4 · Model testi</h2><p>Dört ölçüt sağlandı: ${T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ')}.</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>
+        <h2>4 · Model testi</h2><p>Beş ölçüt sağlandı: ${T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ')}.</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>
         <h2>5 · Denklem</h2><p class="pr-eq">${eq}</p>
         <h2>6 · Temsil değiştirme</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>
         <h2>7 · Bozuk model: gerekçem</h2><p>${esc(d.justification || '')}</p>

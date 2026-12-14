@@ -187,15 +187,15 @@
           </header>`;
       const left = `
               <div class="wl-hook">
-                <h3 class="wl-q">İki madde karışınca <em>gerçekte ne olur?</em></h3>
-                <p class="wl-lead">Kimyacılar bir tepkimeye üç farklı gözle bakar. Sen de aynı tepkimeyi önce gözlemleyecek, sonra taneciklerle modelleyecek, en sonunda sembollerle yazacaksın.</p>
+                <h3 class="wl-q">Maddeler karıştığında <em>kimyasal tepkime gerçekleştiğini</em> nasıl anlarız?</h3>
+                <p class="wl-lead">Bazı maddeler karıştırıldığında kimyasal tepkime gerçekleşir, bazıları yalnızca karışır. Gözlemlerini tanecik modeli ve denklemle ilişkilendir.</p>
               </div>
               <div class="wl-levels" aria-label="Bir tepkimenin üç yüzü">
-                <div class="wl-lv macro"><em>Ne görüyorum?</em><i>👁</i><b>Makroskobik</b><small>Gaz, çökelti, ısı, renk</small></div>
+                <div class="wl-lv macro"><em>Ne görüyorum?</em><i>👁</i><b>Makroskobik</b><small>Gaz çıkışı, çökelek oluşumu, sıcaklık değişimi, renk değişimi</small></div>
                 <div class="wl-lv micro"><em>Neden oluyor?</em><i>⚛</i><b>Tanecik</b><small>Atom, iyon, molekül</small></div>
                 <div class="wl-lv sym"><em>Nasıl yazarım?</em><i>✎</i><b>Sembolik</b><small>Formül ve denklem</small></div>
               </div>
-              <div class="wl-note"><i aria-hidden="true">⚖️</i><span><b>Tek büyük fikir:</b> Tepkimede atomlar yok olmaz, yoktan var olmaz; yalnızca <b>yeniden düzenlenir</b>.</span></div>`;
+              <div class="wl-note"><i aria-hidden="true">⚖️</i><span><b>Tek büyük fikir:</b> Kimyasal tepkimelerde <b>atom türleri</b> ve <b>her türün toplam atom sayısı</b> korunur. Atomlar farklı biçimlerde bir araya gelerek yeni kimyasal türler oluşturabilir. <b>Toplam elektriksel yük</b> de korunur.</span></div>`;
       // ⚙ Yardım: aynı içerik kart olarak (liste yok, aşamalar sağda)
       if (!first) {
         U.modal(`<div class="wl">${head}<div class="wl-grid"><div class="wl-col">${left}</div><div class="wl-col">${stepsHtml}</div></div></div>`, { cls: 'welcome' });

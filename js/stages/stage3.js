@@ -1,4 +1,4 @@
-﻿/* AŞAMA 3 — Atomun izini sür: işaretlenen atom tepkime sonrasında hangi taneciktedir?
+/* AŞAMA 3 — Atomun izini sür: işaretlenen atom tepkime sonrasında hangi taneciktedir?
    Düzen (öğretmenin tasarımı, A2): solda görev kartı · Önce → Sonra.
    Canlandırma ayrı bir kartta değil, Önce kartında oynar; bitince kart başlangıç hâline döner. */
 (function (T) {
@@ -427,7 +427,7 @@
       T.App.complete(3);
       this.side.innerHTML = '';
       this.side.appendChild(h('h3', { html: '✅ Atom takibi tamamlandı' }));
-      this.side.appendChild(h('div.feedback.ok', { html: '<b>Ne öğrendin?</b>Kimyasal tepkimede atomlar yok olmaz ve yoktan var olmaz. Tanecikler arasındaki bağlar kırılır, atomlar <b>yeniden düzenlenerek</b> yeni tanecikler oluşturur. Bazı iyonlar ise hiç değişmeden çözeltide kalır.' }));
+      this.side.appendChild(h('div.feedback.ok', { html: '<b>Ne öğrendin?</b>Kimyasal tepkimelerde <b>atom türleri</b> ve <b>her türün toplam atom sayısı</b> korunur. Atomlar farklı biçimlerde bir araya gelerek yeni kimyasal türler oluşturabilir. <b>Toplam elektriksel yük</b> de korunur. Bazı iyonlar ise hiç değişmeden çözeltide kalır.' + (T.gasNote(S.reaction) ? '<br>' + T.gasNote(S.reaction) : '') }));
       const nb = h('button.btn.success.block.pulse.trk-acts.in-strip', { text: 'Modelimi test et →' });
       nb.addEventListener('click', () => T.App.go(4));
       this.side.appendChild(nb);

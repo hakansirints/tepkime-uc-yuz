@@ -33,7 +33,7 @@
   const toast = (t) => T.U && T.U.toast ? T.U.toast(t) : console.log('[test]', t);
 
   const JUST = 'Modelde suda çözünen tuzlar katı kristal gibi gösterilmişti; bunlar suda ayrı iyonlar olarak gösterilmeli. ' +
-    'Çökelti ise katı olarak kalır. Atom türleri ve atom sayıları korunur; atomlar yok olmaz, yeniden düzenlenir.';
+    'Çökelek ise katı olarak kalır. Atom türleri ve atom sayıları korunur; atomlar yok olmaz, yeniden düzenlenir.';
 
   /* 2. aşamadaki modeli doğru modele çevir (3. ve 4. aşama bu modelle çalışır) */
   function fixModel() {

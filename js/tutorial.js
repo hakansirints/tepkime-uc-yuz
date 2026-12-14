@@ -62,7 +62,7 @@
         check: () => T.Lab.state === 'done' || !!d().done[1] },
       { short: 'Gözlemini yaz ve kontrol ettir',
         key: 'Gördüğünü <b>deftere yaz</b>, sonra <b>Kontrol et</b>.',
-        text: 'En az 4 kelime, <b>kendi cümlelerinle</b>. Formül ya da tanecik adı gerekmez. Sistem gözleminde <b>kanıt</b> (gaz, çökelti, ısınma…) arar; eksikse cevabı söylemez, ipucu verir.',
+        text: 'En az 4 kelime, <b>kendi cümlelerinle</b>. Formül ya da tanecik adı gerekmez. Sistem gözleminde <b>kanıt</b> (gaz, çökelek, ısınma…) arar; eksikse cevabı söylemez, ipucu verir.',
         target: first(() => $('#obs-text'), () => $('#m-rail [data-p=nb]')),
         check: () => !!d().done[1] }
     ] },
@@ -80,7 +80,7 @@
         check: () => hasAny(d().model && d().model.after) },
       { short: 'Atom sayacını oku',
         key: 'Her atom için <b>önce = sonra</b> olmalı.',
-        text: 'Eşitse satırda ✓; hepsi eşitse “⚖️ Atomlar korunuyor”. <b>▶ Canlandır</b> ile atomların yeniden düzenlenmesini izleyebilirsin.',
+        text: 'Eşitse satırda ✓. En alttaki <b>Toplam yük</b> de önce ve sonra eşit olmalı; hepsi eşitse “⚖️ Atomlar ve yük korunuyor”. <b>▶ Canlandır</b> ile atomların yeniden düzenlenmesini izleyebilirsin.',
         target: first(() => S2().builder.counterEl) },
       { short: 'Modeli kaydet', pill: true,
         key: '<b>Modeli kaydet</b>, atom takibine geç.',
@@ -108,9 +108,9 @@
         target: first(() => S3().pAfter),
         check: () => S3().ti > 0 || S3().step >= 4 || !!d().done[3] }
     ] },
-    4: { name: 'Test Et', lead: 'Modelini <b>çalıştırıp</b> dört ölçütle sınayacaksın.', steps: [
-      { short: 'Dört ölçüt',
-        key: 'Modelin <b>dört ölçütle</b> sınanır.',
+    4: { name: 'Test Et', lead: 'Modelini <b>çalıştırıp</b> beş ölçütle sınayacaksın.', steps: [
+      { short: 'Beş ölçüt',
+        key: 'Modelin <b>beş ölçütle</b> sınanır.',
         text: 'Sistem doğru cevabı söylemez; hatanın hangi atomda ya da tanecikte olduğunu görünür kılar.',
         target: first(() => S4().critEl) },
       { short: 'Modeli çalıştır', skip: true,
@@ -166,7 +166,7 @@
     7: { name: 'Bozuk Model', lead: 'Arkadaşının <b>hatalı modelini</b> bulup onaracak ve açıklayacaksın.', steps: [
       { short: 'Hatalı model',
         key: 'Arkadaşının modeli <b>hatalı</b>; hatayı sen bulacaksın.',
-        text: 'Hataların ne olduğu söylenmez: önce şüphelen, sonra çalıştırıp dört ölçütle sına, onar ve açıkla.',
+        text: 'Hataların ne olduğu söylenmez: önce şüphelen, sonra çalıştırıp beş ölçütle sına, onar ve açıkla.',
         target: first(() => S7().trioEl, () => $('#ws-task')) },
       { short: 'Şüphelen', skip: true,
         key: 'Yanlış sandığın <b>taneciğe dokun</b>.',

@@ -410,7 +410,7 @@
     const L = side === 'L'
       ? [['3', 140, 64], ['Tepkime gözlemi', 270, 64], ['Amaç: iki çözelti karışınca', mx + 10, 122], ['ne değiştiğini gözlemek.', mx + 10, 152],
          ['Malzeme: 2 beher, termometre,', mx + 10, 212], ['dereceli silindir', mx + 10, 242], ['Başlangıç sıcaklığı: 22,0 °C', mx + 10, 302],
-         ['Gözlem:', mx + 10, 362], ['– renk değişti mi?', mx + 18, 392], ['– gaz / çökelti?', mx + 18, 422]]
+         ['Gözlem:', mx + 10, 362], ['– renk değişti mi?', mx + 18, 392], ['– gaz / çökelek?', mx + 18, 422]]
       : [['12.11', 120, 64], ['Sonuçlar', 280, 64], ['Kap', mx + 14, 122], ['Önce', mx + 140, 122], ['Sonra', mx + 290, 122],
          ['A', mx + 20, 152], ['renksiz', mx + 130, 152], ['?', mx + 300, 152], ['B', mx + 20, 182], ['açık mavi', mx + 130, 182],
          ['Not: kabı karıştırma çubuğuyla', mx + 10, 272], ['yavaşça karıştır.', mx + 10, 302]];

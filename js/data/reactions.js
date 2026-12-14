@@ -40,7 +40,7 @@
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 70, color: 0xf2f8fc, opacity: 0.18 },
     obs: { type: 'gas', gas: { rate: 0.85, foam: 0.25, dur: 14, fromSolid: true }, temp: 23.4, dissolveSolid: 0.55 },
     evidence: { need: ['GAS'], support: ['SOLID_SHRINK', 'WARM'], wrong: ['SMOKE'],
-      custom: [{ keys: ['çökelti oluştu', 'katı oluştu', 'çöktü'], fb: 'Dikkatli incele: yeni bir katı mı oluştu, yoksa kabın dibindeki katı parçaların yüzeyinden bir şeyler mi çıkıyor?' }] },
+      custom: [{ keys: ['çökelti oluştu', 'çökelek oluştu', 'katı oluştu', 'çöktü'], fb: 'Dikkatli incele: yeni bir katı mı oluştu, yoksa kabın dibindeki katı parçaların yüzeyinden bir şeyler mi çıkıyor?' }] },
     okText: 'Mermer parçalarının yüzeyinden gaz kabarcıkları çıktığı ve katının zamanla küçüldüğü gözlendi.',
     before: { 'CaCO3(k)': 1, 'H+': 2, 'Cl-': 2 },
     after: { 'Ca2+': 1, 'Cl-': 2, 'H2O': 1, 'CO2': 1 },
@@ -150,7 +150,7 @@
     quiz: { q: 'Kabın ağzındaki beyaz dumanı hangi tanecik oluşturur?', ans: 'NH4Cl(k)' }
   });
 
-  /* ---------------- ÇÖKELTİ ---------------- */
+  /* ---------------- ÇÖKELEK ---------------- */
   def({
     id: 'pbno32_ki',
     safety: 'Kurşun bileşikleri zehirlidir. Eldivenle ve öğretmen gözetiminde çalışılır; atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
@@ -159,7 +159,7 @@
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xf3f6f8, opacity: 0.17 },
     obs: { type: 'precipitate', precip: { color: 0xf7c518, amount: 1.0, style: 'fine' }, temp: 22.0 },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['GAS', 'SMOKE'] },
-    okText: 'İki renksiz çözelti karışınca parlak sarı bir katı (çökelti) oluştu ve kabın dibine çöktü.',
+    okText: 'İki renksiz çözelti karışınca parlak sarı bir katı (çökelek) oluştu ve kabın dibine çöktü.',
     before: { 'Pb2+': 1, 'NO3-': 2, 'K+': 2, 'I-': 2 },
     after: { 'PbI2(k)': 1, 'K+': 2, 'NO3-': 2 },
     distractors: ['KNO3(k)', 'Pb2+', 'I-', 'H2O'],
@@ -180,7 +180,7 @@
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 50, color: 0xf2f8fc, opacity: 0.18 },
     obs: { type: 'precipitate', precip: { color: 0xf4f4f0, amount: 0.9, style: 'curdy' }, temp: 22.0 },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['GAS', 'SMOKE'] },
-    okText: 'Karışımda süt beyazı bir katı (çökelti) oluştu ve sıvı bulanıklaştı.',
+    okText: 'Karışımda süt beyazı bir katı (çökelek) oluştu ve sıvı bulanıklaştı.',
     before: { 'Ag+': 1, 'NO3-': 1, 'H+': 1, 'Cl-': 1 },
     after: { 'AgCl(k)': 1, 'H+': 1, 'NO3-': 1 },
     distractors: ['HCl', 'H2', 'Ag+', 'Cl-'],
@@ -190,7 +190,7 @@
       p: [{ c: 1, f: 'AgCl', s: 'k', sp: ['AgCl(k)'], m: 'solid' }, { c: 1, f: 'HNO₃', s: 'suda', sp: ['H+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'Ag', from: 'Ag+', name: 'gümüş' }, { el: 'N', from: 'NO3-', name: 'azot', spectator: true }],
-    quiz: { q: 'Beyaz katıyı (çökeltiyi) hangi tanecik oluşturur?', ans: 'AgCl(k)' }
+    quiz: { q: 'Beyaz katıyı (çökeleği) hangi tanecik oluşturur?', ans: 'AgCl(k)' }
   });
 
   def({
@@ -201,7 +201,7 @@
     added: { name: 'Sodyum hidroksit çözeltisi', state: 'sulu çözelti', vol: 60, color: 0xf3f6f8, opacity: 0.17 },
     obs: { type: 'precipitate', precip: { color: 0x3b8fd6, amount: 1.0, style: 'gel' }, temp: 23.0, tint: { color: 0xcfe6f2, opacity: 0.22 } },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['GAS', 'SMOKE'] },
-    okText: 'Mavi çözeltide jel kıvamında mavi bir katı (çökelti) oluştu ve dibe çöktü; üstteki sıvının rengi açıldı.',
+    okText: 'Mavi çözeltide jel kıvamında mavi bir katı (çökelek) oluştu ve dibe çöktü; üstteki sıvının rengi açıldı.',
     before: { 'Cu2+': 1, 'NO3-': 2, 'Na+': 2, 'OH-': 2 },
     after: { 'Cu(OH)2(k)': 1, 'Na+': 2, 'NO3-': 2 },
     distractors: ['NaNO3(k)', 'H2O', 'Cu2+', 'OH-'],
@@ -222,7 +222,7 @@
     added: { name: 'Sodyum karbonat çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xeef6fb, opacity: 0.18 },
     obs: { type: 'precipitate', precip: { color: 0xf6f6f2, amount: 0.95, style: 'fine' }, temp: 22.0 },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['GAS', 'SMOKE'] },
-    okText: 'İki berrak çözelti karışınca beyaz bir katı (çökelti) oluştu; sıvı bulanıklaştı ve katı dibe çöktü.',
+    okText: 'İki berrak çözelti karışınca beyaz bir katı (çökelek) oluştu; sıvı bulanıklaştı ve katı dibe çöktü.',
     before: { 'Ca2+': 1, 'Cl-': 2, 'Na+': 2, 'CO3 2-': 1 },
     after: { 'CaCO3(k)': 1, 'Na+': 2, 'Cl-': 2 },
     distractors: ['NaCl(k)', 'CO2', 'H2O', 'Ca2+'],
@@ -232,7 +232,7 @@
       p: [{ c: 1, f: 'CaCO₃', s: 'k', sp: ['CaCO3(k)'], m: 'solid' }, { c: 2, f: 'NaCl', s: 'suda', sp: ['Na+', 'Cl-'], m: 'solution' }]
     },
     track: [{ el: 'Ca', from: 'Ca2+', name: 'kalsiyum' }, { el: 'Cl', from: 'Cl-', name: 'klor', spectator: true }],
-    quiz: { q: 'Beyaz katıyı (çökeltiyi) hangi tanecik oluşturur?', ans: 'CaCO3(k)' }
+    quiz: { q: 'Beyaz katıyı (çökeleği) hangi tanecik oluşturur?', ans: 'CaCO3(k)' }
   });
 
   def({
@@ -243,7 +243,7 @@
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 50, color: 0xf3f6f8, opacity: 0.17 },
     obs: { type: 'precipitate', precip: { color: 0xf0d655, name: 'açık sarı', amount: 0.9, style: 'curdy' }, temp: 22.0 },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['GAS', 'SMOKE'] },
-    okText: 'Karışımda açık sarı renkli bir katı (çökelti) oluştu.',
+    okText: 'Karışımda açık sarı renkli bir katı (çökelek) oluştu.',
     before: { 'Ag+': 1, 'NO3-': 1, 'K+': 1, 'I-': 1 },
     after: { 'AgI(k)': 1, 'K+': 1, 'NO3-': 1 },
     distractors: ['KNO3(k)', 'Ag+', 'I-', 'H2O'],
@@ -253,7 +253,7 @@
       p: [{ c: 1, f: 'AgI', s: 'k', sp: ['AgI(k)'], m: 'solid' }, { c: 1, f: 'KNO₃', s: 'suda', sp: ['K+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'I', from: 'I-', name: 'iyot' }, { el: 'K', from: 'K+', name: 'potasyum', spectator: true }],
-    quiz: { q: 'Açık sarı katıyı (çökeltiyi) hangi tanecik oluşturur?', ans: 'AgI(k)' }
+    quiz: { q: 'Açık sarı katıyı (çökeleği) hangi tanecik oluşturur?', ans: 'AgI(k)' }
   });
 
   def({
@@ -264,7 +264,7 @@
     added: { name: 'Sodyum karbonat çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xeef6fb, opacity: 0.18 },
     obs: { type: 'precipitate', precip: { color: 0x3fb3a3, amount: 1.0, style: 'fine' }, temp: 22.4, tint: { color: 0xc9e7ee, opacity: 0.22 } },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['SMOKE'] },
-    okText: 'Mavi çözeltide turkuaz (mavi-yeşil) renkli bir katı (çökelti) oluştu ve dibe çöktü.',
+    okText: 'Mavi çözeltide turkuaz (mavi-yeşil) renkli bir katı (çökelek) oluştu ve dibe çöktü.',
     before: { 'Cu2+': 1, 'NO3-': 2, 'Na+': 2, 'CO3 2-': 1 },
     after: { 'CuCO3(k)': 1, 'Na+': 2, 'NO3-': 2 },
     distractors: ['NaNO3(k)', 'CO2', 'Cu2+', 'H2O'],
@@ -274,7 +274,7 @@
       p: [{ c: 1, f: 'CuCO₃', s: 'k', sp: ['CuCO3(k)'], m: 'solid' }, { c: 2, f: 'NaNO₃', s: 'suda', sp: ['Na+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'Cu', from: 'Cu2+', name: 'bakır' }, { el: 'Na', from: 'Na+', name: 'sodyum', spectator: true }],
-    quiz: { q: 'Turkuaz katıyı (çökeltiyi) hangi tanecik oluşturur?', ans: 'CuCO3(k)' }
+    quiz: { q: 'Turkuaz katıyı (çökeleği) hangi tanecik oluşturur?', ans: 'CuCO3(k)' }
   });
 
   /* ---------------- ÖĞRETİCİ TEPKİMELERİ ----------------
@@ -290,7 +290,7 @@
     added: { name: 'Sodyum klorür çözeltisi (tuzlu su)', state: 'sulu çözelti', vol: 50, color: 0xf2f8fc, opacity: 0.18 },
     obs: { type: 'precipitate', precip: { color: 0xf6f6f2, amount: 1.0, style: 'curdy' }, temp: 22.0 },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['GAS', 'SMOKE'] },
-    okText: 'İki berrak çözelti karışınca beyaz bir katı (çökelti) oluştu ve kabın dibine çöktü.',
+    okText: 'İki berrak çözelti karışınca beyaz bir katı (çökelek) oluştu ve kabın dibine çöktü.',
     precipName: 'beyaz',
     before: { 'Ag+': 1, 'NO3-': 1, 'Na+': 1, 'Cl-': 1 },
     after: { 'AgCl(k)': 1, 'Na+': 1, 'NO3-': 1 },
@@ -312,7 +312,7 @@
     added: { name: 'Gümüş nitrat çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xf3f6f8, opacity: 0.17 },
     obs: { type: 'precipitate', precip: { color: 0xf6f6f2, amount: 1.0, style: 'curdy' }, temp: 22.0 },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['GAS', 'SMOKE'] },
-    okText: 'Karışımda beyaz bir katı (çökelti) oluştu.',
+    okText: 'Karışımda beyaz bir katı (çökelek) oluştu.',
     precipName: 'beyaz',
     before: { 'Ca2+': 1, 'Cl-': 2, 'Ag+': 2, 'NO3-': 2 },
     after: { 'AgCl(k)': 2, 'Ca2+': 1, 'NO3-': 2 },
@@ -333,7 +333,7 @@
     added: { name: 'Potasyum karbonat çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xeef6fb, opacity: 0.18 },
     obs: { type: 'precipitate', precip: { color: 0xf6f6f2, amount: 0.95, style: 'fine' }, temp: 22.0 },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['GAS', 'SMOKE'] },
-    okText: 'Karışımda beyaz bir katı (çökelti) oluştu.',
+    okText: 'Karışımda beyaz bir katı (çökelek) oluştu.',
     precipName: 'beyaz',
     before: { 'Ca2+': 1, 'NO3-': 2, 'K+': 2, 'CO3 2-': 1 },
     after: { 'CaCO3(k)': 1, 'K+': 2, 'NO3-': 2 },
@@ -374,7 +374,7 @@
       reaction: 'tut_agno3_nacl',
       before: { 'Ag+': 1, 'NO3-': 1, 'NaCl(k)': 1 },
       after: { 'AgCl(k)': 1, 'NaNO3(k)': 1 },
-      story: 'Bir öğrenci <b>gümüş nitrat + sodyum klorür</b> tepkimesi için bu modeli kurmuş. Deneyde iki berrak çözelti karışınca beyaz bir çökelti oluşmuştu.'
+      story: 'Bir öğrenci <b>gümüş nitrat + sodyum klorür</b> tepkimesi için bu modeli kurmuş. Deneyde iki berrak çözelti karışınca beyaz bir çökelek oluşmuştu.'
     }
   };
 
@@ -403,9 +403,9 @@
       reaction: 'cacl2_na2co3',
       before: { 'CaCl2(k)': 1, 'Na+': 1, 'CO3 2-': 1 },
       after: { 'CaCO3(k)': 1, 'NaCl(k)': 1 },
-      story: 'Bir öğrenci <b>kalsiyum klorür + sodyum karbonat</b> tepkimesi için bu modeli kurmuş. Deneyde iki çözelti karışınca beyaz bir çökelti oluşmuştu.',
+      story: 'Bir öğrenci <b>kalsiyum klorür + sodyum karbonat</b> tepkimesi için bu modeli kurmuş. Deneyde iki çözelti karışınca beyaz bir çökelek oluşmuştu.',
       // yanılgı: seyirci iyonlar da çöker, çözünmüş tuz kristaldir
-      fix: 'Çözünen tuzları ayrı iyonlar olarak, yalnızca çöken CaCO₃’ü katı olarak gösterince ve Na⁺ ile Cl⁻ sayılarını eşitleyince hem atom türleri hem atom sayıları korundu.'
+      fix: 'Çözünen tuzları ayrı iyonlar olarak, yalnızca çöken CaCO₃’ü katı olarak gösterince ve Na⁺ ile Cl⁻ sayılarını eşitleyince atom türleri, atom sayıları ve toplam yük korundu.'
     },
     h2o2_ki: {
       reaction: 'h2o2_ki',
@@ -419,9 +419,9 @@
       reaction: 'pbno32_ki',
       before: { 'Pb2+': 1, 'NO3-': 2, 'K+': 1, 'I-': 1 },
       after: { 'PbI2(k)': 1, 'K+': 1, 'NO3-': 2 },
-      story: 'Bir öğrenci <b>kurşun(II) nitrat + potasyum iyodür</b> tepkimesi için bu modeli kurmuş. Deneyde iki renksiz çözelti karışınca parlak sarı bir çökelti oluşmuştu.',
+      story: 'Bir öğrenci <b>kurşun(II) nitrat + potasyum iyodür</b> tepkimesi için bu modeli kurmuş. Deneyde iki renksiz çözelti karışınca parlak sarı bir çökelek oluşmuştu.',
       // yanılgı: iyon oranı önemsiz, her iyondan bir tane yeter
-      fix: 'Bir PbI₂ için iki I⁻ gerektiğini, KI’nin K⁺ ve I⁻’yi eşit sayıda getirdiğini düşünüp 2 K⁺ ve 2 I⁻ alınca atom sayıları korundu.'
+      fix: 'Bir PbI₂ için iki I⁻ gerektiğini, KI’nin K⁺ ve I⁻’yi eşit sayıda getirdiğini düşünüp 2 K⁺ ve 2 I⁻ alınca atom sayıları ve toplam yük korundu.'
     },
     nh3_hcl: {
       reaction: 'nh3_hcl',
