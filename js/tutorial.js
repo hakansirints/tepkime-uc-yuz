@@ -8,6 +8,7 @@
   const U = T.U, h = U.h, S = T.State;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
+  const NAME = (n) => T.State.STAGES[n - 1].short;   // aşama adı: state.js
   const byText = (sel, re, root) => Array.from((root || document).querySelectorAll(sel)).find((e) => re.test(e.textContent) && e.offsetParent);
   function safe(fn) { try { return fn(); } catch (e) { return null; } }
   const cur = () => T.App.current;
@@ -66,14 +67,14 @@
         target: first(() => $('#obs-text'), () => $('#m-rail [data-p=nb]')),
         check: () => !!d().done[1] }
     ] },
-    2: { name: 'Modelle', lead: 'Tepkimenin <b>öncesini ve sonrasını</b> taneciklerle kuracaksın.', steps: [
+    2: { name: NAME(2), lead: 'Tepkimenin <b>öncesini ve sonrasını</b> taneciklerle oluşturacaksın.', steps: [
       { short: 'Havuzdan tanecik ekle', skip: true,
         key: 'Havuzdan <b>öncesindeki taneciklere</b> dokun.',
         text: 'Kaplarda hangi maddeler vardı? Suda çözünen maddeler <b>iyonlarına ayrılır</b>. Yanlış eklediğin taneciğe 3B bölümde dokunarak geri al. Takılırsan <b>💡 İpucu al</b>.',
         target: first(() => S2().builder.gridEl),
         check: () => hasAny(d().model && d().model.before) },
-      { short: 'Sonrasını kur', skip: true,
-        key: '<b>Sonrasına</b> geç ve sonrasını kur.',
+      { short: 'Sonrasını oluştur', skip: true,
+        key: '<b>Sonrasına</b> geç ve sonrasını oluştur.',
         text: 'Deneyde ne gözlemlemiştin? Oluşan yeni maddeleri ve <b>değişmeden kalan</b> tanecikleri ekle.',
         target: first(() => (S2().builder.target === 'after' ? S2().builder.gridEl : S2().builder.switchEl),
           () => (S2().builder.target === 'after' ? S2().builder.gridEl : byText('.m-tabs button', /Sonra/))),
@@ -87,7 +88,7 @@
         text: 'Model yanlışsa sonraki aşamalarda düzeltme fırsatın olacak.',
         target: first(() => S2().nextBtn, () => byText('.m-tabs button', /Kontrol/)) }
     ] },
-    3: { name: 'Atom Takibi', lead: 'Bir atomun tepkime boyunca <b>nereye gittiğini</b> izleyeceksin.', steps: [
+    3: { name: NAME(3), lead: 'Bir atomun tepkime boyunca <b>nereye gittiğini</b> izleyeceksin.', steps: [
       { short: 'Görev kartını oku',
         key: 'Görev kartı <b>hangi atomu</b> izleyeceğini söyler.',
         text: 'Çalışacağın kart vurgulanır. Telefonda görev alttaki şeritte.',
@@ -104,11 +105,11 @@
         check: () => S3().ti > 0 || S3().step >= 3 || !!d().done[3] },
       { short: 'Sonra kartında atomu bul', skip: true,
         key: '<b>Sonra</b> kartında atomu bul.',
-        text: 'Her görevde aynı üç adım: seç → oynat → bul. Görevler bitince <b>Modelimi test et</b>.',
+        text: 'Her görevde aynı üç adım: seç → oynat → bul. Görevler bitince <b>Modeli sına</b>.',
         target: first(() => S3().pAfter),
         check: () => S3().ti > 0 || S3().step >= 4 || !!d().done[3] }
     ] },
-    4: { name: 'Test Et', lead: 'Modelini <b>çalıştırıp</b> beş ölçütle sınayacaksın.', steps: [
+    4: { name: NAME(4), lead: 'Modelini <b>çalıştırıp</b> beş ölçütle sınayacaksın.', steps: [
       { short: 'Beş ölçüt',
         key: 'Modelin <b>beş ölçütle</b> sınanır.',
         text: 'Sistem doğru cevabı söylemez; hatanın hangi atomda ya da tanecikte olduğunu görünür kılar.',
@@ -120,10 +121,10 @@
         check: () => !!d().done[4] || /\b(ok|bad|warn|fail|err)\b/.test(S4().statEl.className) },
       { short: 'Sonucu oku',
         key: '<b>✗ olan ölçüt</b> hatanın yerini gösterir.',
-        text: 'Hepsi ✓ ise modelin doğru: üç gösterime geç. ✗ varsa altındaki kısa nedeni oku, <b>✎ Modeli düzenle</b> ile düzeltip yeniden test et.',
+        text: 'Hepsi ✓ ise modelin doğru: üç gösterime geç. ✗ varsa altındaki kısa nedeni oku, <b>✎ Modeli düzenle</b> ile düzeltip yeniden sına.',
         target: first(() => S4().critEl) }
     ] },
-    5: { name: 'Üç Gösterim', lead: 'Aynı tepkimenin <b>üç gösterimini</b> birbirine bağlayacaksın.', steps: [
+    5: { name: NAME(5), lead: 'Aynı tepkimenin <b>üç gösterimini</b> birbirine bağlayacaksın.', steps: [
       { short: 'Üç gösterim',
         key: 'Aynı tepkime <b>üç şekilde</b> gösterilir.',
         text: '👁 <b>Makroskobik</b>: kapta gözle görülen · ⚛ <b>Tanecik</b>: atomlar, iyonlar · ✎ <b>Sembolik</b>: denklem. Formüller ilk kez burada açılır.',
@@ -143,7 +144,7 @@
         target: first(() => S5().quizEl, () => S5().eqEl),
         check: () => !!d().done[5] }
     ] },
-    6: { name: 'Temsil Değiştir', lead: 'İki gösterim verilir, <b>eksik olan üçüncüsünü</b> sen üretirsin.', steps: [
+    6: { name: NAME(6), lead: 'İki gösterim verilir, <b>eksik olan üçüncüsünü</b> sen üretirsin.', steps: [
       { short: 'Üç görev',
         key: '<b>Üç görev</b> var; her biri farklı bir tepkimeyle.',
         text: 'Soldaki kutular sırayı gösterir: verilen iki gösterim üstte, üreteceğin <b>?</b> en altta.',
@@ -163,10 +164,10 @@
         text: 'Üç görev bitince son aşamaya geçersin.',
         target: first(() => byText('#ws-body button', /Sıradaki göreve geç|Son aşama/), () => S6().tabsEl) }
     ] },
-    7: { name: 'Bozuk Model', lead: 'Arkadaşının <b>hatalı modelini</b> bulup onaracak ve açıklayacaksın.', steps: [
+    7: { name: NAME(7), lead: 'Arkadaşının <b>hatalı modelini</b> bulup geliştirecek ve açıklayacaksın.', steps: [
       { short: 'Hatalı model',
         key: 'Arkadaşının modeli <b>hatalı</b>; hatayı sen bulacaksın.',
-        text: 'Hataların ne olduğu söylenmez: önce şüphelen, sonra çalıştırıp beş ölçütle sına, onar ve açıkla.',
+        text: 'Hataların ne olduğu söylenmez: önce şüphelen, sonra çalıştırıp beş ölçütle sına, geliştir ve açıkla.',
         target: first(() => S7().trioEl, () => $('#ws-task')) },
       { short: 'Şüphelen', skip: true,
         key: 'Yanlış sandığın <b>taneciğe dokun</b>.',
@@ -178,10 +179,10 @@
         text: 'Hangi ölçütler ✕ oldu, şüphelerin doğru çıktı mı?',
         target: first(() => S7().runBtn),
         check: () => { const s = d().s7 || {}; return !!s.checked || !!s.fixed; } },
-      { short: 'Onar', skip: true,
-        key: '<b>Onar</b>, sonra <b>▶ Yeniden çalıştır</b>.',
-        text: '<b>Onarmaya geç</b>; yanlış taneciğe dokunup çıkar, alttaki şeritten doğrusunu ekle.',
-        target: first(() => byText('#ws-body button', /Onarmaya geç/), () => S7().leftEl),
+      { short: 'Geliştir', skip: true,
+        key: '<b>Geliştir</b>, sonra <b>▶ Yeniden çalıştır</b>.',
+        text: '<b>Modeli geliştirmeye geç</b>; yanlış taneciğe dokunup çıkar, alttaki şeritten doğrusunu ekle.',
+        target: first(() => byText('#ws-body button', /Modeli geliştirmeye geç/), () => S7().leftEl),
         check: () => !!(d().s7 && d().s7.fixed) },
       { short: 'Açıkla ve gönder', skip: true,
         key: 'Düzeltmeni <b>açıkla ve gönder</b>.',

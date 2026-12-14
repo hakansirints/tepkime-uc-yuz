@@ -1,4 +1,4 @@
-/* AŞAMA 7 — Bozuk model: başka bir öğrencinin hatalı modeli verilir. Hata türleri baştan söylenmez.
+/* AŞAMA 7 — Hatalı modeli geliştir: başka bir öğrencinin hatalı modeli verilir. Hata türleri baştan söylenmez.
    Tek ekran: öğrenci önce şüphelendiği taneciklere dokunur, modeli çalıştırıp beş ölçütle sınar,
    onarır ve öğretmenin açık uçlu sorusuyla düzeltmesini gerekçelendirir (model eleştirme). */
 (function (T) {
@@ -198,8 +198,8 @@
         if (st.phase === 'inspect' && !st.checked) T.App.task({ step: [1, 3], target: trio, text: 'Bu model sence nerede yanlış?',
           hint: B.story + ' Şüphelendiğin taneciklere dokun (emin değilsen boş bırak), sonra <b>▶ Çalıştır ve kontrol et</b>.' });
         else if (st.phase === 'inspect') T.App.task({ step: [1, 3], target: panel, text: 'Şüphelerin doğru çıktı mı?',
-          hint: 'Kırmızı çerçeveli tanecikler modeldeki sorunlu yerler. Ölçütlere bak, sonra <b>Onarmaya geç</b>.' });
-        else T.App.task({ step: [2, 3], target: left, text: 'Modeli onar',
+          hint: 'Kırmızı çerçeveli tanecikler modeldeki sorunlu yerler. Ölçütlere bak, sonra <b>Modeli geliştirmeye geç</b>.' });
+        else T.App.task({ step: [2, 3], target: left, text: 'Modeli geliştir',
           hint: 'Yanlış taneciğe dokun → çıkar. Alttaki şeritte <b>Öncesine / Sonrasına</b> seçip doğrusunu ekle. Sonra <b>▶ Yeniden çalıştır</b>.' });
       };
       const paint = () => {
@@ -231,7 +231,7 @@
         show(runBtn, !((ph === 'inspect' && checked) || ok));
         show(nextBtn, (ph === 'inspect' && checked) || ok);
         nextBtn.className = 'btn block pulse ' + (ok ? 'success' : 'primary');
-        nextBtn.textContent = ok ? 'Açıklamaya geç →' : 'Onarmaya geç →';
+        nextBtn.textContent = ok ? 'Açıklamaya geç →' : 'Modeli geliştirmeye geç →';
         show(back, ph === 'fix' && !ok && !this.busy);
         show(pool, ph === 'fix');
         segB.classList.toggle('on', this.sel === 'before'); segA.classList.toggle('on', this.sel === 'after');
@@ -288,7 +288,7 @@
         } else if (res.pass) {
           T.Audio.success(); st.fixed = true;
           setMsg('ok', '<b>✓ Model başarıyla doğrulandı.</b> Beş ölçüt de sağlandı.');
-          T.App.task({ step: [2, 3], target: nextBtn, text: 'Model onarıldı!', hint: '<b>Açıklamaya geç</b> düğmesiyle son adıma geç.' });
+          T.App.task({ step: [2, 3], target: nextBtn, text: 'Model geliştirildi!', hint: '<b>Açıklamaya geç</b> düğmesiyle son adıma geç.' });
         } else {
           T.Audio.error();
           setMsg('bad', '<b>' + res.fb.title + '.</b> ' + res.fb.text);
@@ -344,7 +344,7 @@
         this.thumb(sid, mark === 'err' && ERR.has(sd + ':' + sid) ? '.x' : mark === 'new' && B[sd][sid] !== o[sid] ? '.nw' : '')));
       const row = (title, cls, o, mark) => h('div.s7-card.cmp.' + cls, null, h('h4', null, h('span', { text: title })),
         h('div.s7-cmpr', null, side(o.before, 'before', mark), h('span.s7-arr', { text: '→', 'aria-hidden': 'true' }), side(o.after, 'after', mark)));
-      const left = h('div.s7-left', null, row('Arkadaşının modeli', 'f', B, 'err'), row('Senin onardığın model', 'y', m, 'new'),
+      const left = h('div.s7-left', null, row('Arkadaşının modeli', 'f', B, 'err'), row('Senin geliştirdiğin model', 'y', m, 'new'),
         h('div.s7-okrow', null, h('div.s7-ok', { text: '✓ Model başarıyla doğrulandı · beş ölçüt sağlandı' }), this.macroBtn()));
       const ta = h('textarea.justify-box', { placeholder: 'Yanıtını buraya yaz…', 'aria-label': 'Açık uçlu soru yanıtın' });
       ta.value = S.data.justification || '';
@@ -394,7 +394,7 @@
         T.Audio.success();
         st.justified = true; S.save();
         ta.readOnly = true; backB.remove(); send.remove(); panel.classList.add('done');
-        setMsg('ok', '<b>✓ Aşama tamamlandı.</b> Modeli eleştirdin, onardın ve korunumla gerekçelendirdin.');
+        setMsg('ok', '<b>✓ Aşama tamamlandı.</b> Modeli eleştirdin, geliştirdin ve korunumla gerekçelendirdin.');
         panel.insertBefore(h('details.s7-sample', { open: 'open' }, h('summary', { text: 'Örnek yanıtla karşılaştır' }), h('p', { text: SAMPLE })), fb);
         const nb = h('button.btn.success.pulse', { type: 'button', text: 'Öğrenme özetini gör →' });
         nb.addEventListener('click', () => this.showSummary());
@@ -478,12 +478,12 @@
         tagT(1, d.obsTries > 1 ? d.obsTries + '. deneme' : 'ilk deneme', d.obsTries > 1),
         tagT(2, hints ? hints + ' ipucu' : 'ipucusuz', !!hints),
         tagT(3, d.trackLog.length ? d.trackLog.length + ' atom' : 'izlendi', false),
-        tagT(4, (d.testRuns || 1) + ' test', (d.testRuns || 1) > 1),
+        tagT(4, (d.testRuns || 1) + ' kez', (d.testRuns || 1) > 1),
         tagT(5, 'eşleşti', false),
         tagT(6, (tries('micro') + tries('macro') + tries('sym')) > 3 ? 'denedin' : 'hızlı', (tries('micro') + tries('macro') + tries('sym')) > 3),
         tagT(7, 'gerekçeli', false)
       ];
-      main.appendChild(sec('Yolculuğun', 'Puan değil, nasıl öğrendiğin'));
+      main.appendChild(sec('Etkinlik aşamaları', 'Puan değil, nasıl öğrendiğin'));
       main.appendChild(h('ol.fin-path', null, steps.map((s) => h('li', null,
         h('span.dot', { text: '✓' }), h('b', { text: S.STAGES[s.n - 1].short }), h('em' + (s.grow ? '.grow' : ''), { text: s.txt })))));
 
@@ -570,12 +570,12 @@
       });
       det.appendChild(h('div.summary-grid', null,
         h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br><span class="muted">' + d.obsTries + ' denemede tamamlandı</span>' }),
-        h('div.sum-card', { html: '<b>2 · Model kurma</b>Kullanılan en yüksek destek düzeyi: ' + (hints ? hints + '. düzey' : 'destek kullanılmadı') }),
+        h('div.sum-card', { html: '<b>2 · Modelini oluştur</b>Kullanılan en yüksek destek düzeyi: ' + (hints ? hints + '. düzey' : 'destek kullanılmadı') }),
         h('div.sum-card', { html: '<b>3 · Atom takibi</b>' + (d.trackLog.length ? d.trackLog.length + ' atom izlendi' : 'Tamamlandı') }),
-        h('div.sum-card', { html: '<b>4 · Test</b>Model ' + (d.testRuns || 1) + ' kez çalıştırıldı' }),
+        h('div.sum-card', { html: '<b>4 · Modeli sına</b>Model ' + (d.testRuns || 1) + ' kez çalıştırıldı' }),
         h('div.sum-card', { html: '<b>5 · Üç gösterim</b>Makroskobik, tanecik ve sembolik gösterimler ilişkilendirildi' }),
-        h('div.sum-card', { html: `<b>6 · Temsil değiştirme</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme` }),
-        h('div.sum-card', { html: '<b>7 · Bozuk model</b>' + esc((d.justification || '').slice(0, 220)) + ((d.justification || '').length > 220 ? '…' : '') })));
+        h('div.sum-card', { html: `<b>6 · Gösterimler arasında geçiş yap</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme` }),
+        h('div.sum-card', { html: '<b>7 · Hatalı modeli geliştir</b>' + esc((d.justification || '').slice(0, 220)) + ((d.justification || '').length > 220 ? '…' : '') })));
       det.appendChild(h('ul.rules', null,
         h('li.pass', { text: 'Kimyasal tepkimeyi gözlenebilir kanıtlarla (gaz çıkışı, çökelek oluşumu, sıcaklık değişimi, renk değişimi, duman) tanırım.' }),
         h('li.pass', { text: 'Kimyasal tepkimede atom türlerinin, her türün toplam atom sayısının ve toplam elektriksel yükün korunduğunu açıklarım.' }),
@@ -624,13 +624,13 @@
       el.innerHTML = `
         <h1>Tepkimenin Üç Yüzü · Öğrenci raporu</h1>
         <table class="pr-id">${row('Ad Soyad', esc(who) || '&nbsp;')}${row('Sınıf', esc(cls) || '&nbsp;')}${row('Tarih', new Date().toLocaleDateString('tr-TR'))}${row('Tepkime', esc(r.name))}</table>
-        <h2>1 · Gözlemim</h2><p>“${esc(d.observation || '')}”</p><p class="pr-m">${d.obsTries || 1}. denemede kabul edildi.</p>
-        <h2>2 · Modelim</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
+        <h2>1 · Gözlem</h2><p>“${esc(d.observation || '')}”</p><p class="pr-m">${d.obsTries || 1}. denemede kabul edildi.</p>
+        <h2>2 · Modelini oluştur</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
         <h2>3 · Atom takibi</h2><p>${microTxt}</p>
-        <h2>4 · Model testi</h2><p>Beş ölçüt sağlandı: ${T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ')}.</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>
-        <h2>5 · Denklem</h2><p class="pr-eq">${eq}</p>
-        <h2>6 · Temsil değiştirme</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>
-        <h2>7 · Bozuk model: gerekçem</h2><p>${esc(d.justification || '')}</p>
+        <h2>4 · Modeli sına</h2><p>Beş ölçüt sağlandı: ${T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ')}.</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>
+        <h2>5 · Üç gösterim</h2><p class="pr-eq">${eq}</p>
+        <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>
+        <h2>7 · Hatalı modeli geliştir: gerekçem</h2><p>${esc(d.justification || '')}</p>
         <h2>Öz değerlendirme</h2><ul>${self}</ul>
         ${rec.reflect ? `<h2>Kendine sor</h2><p>${esc(rec.reflect)}</p>` : ''}
         <p class="pr-foot">Bu rapor öğrencinin kendi cihazında oluşturuldu. Puan değil, öğrenme sürecinin kaydıdır.</p>`;

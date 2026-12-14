@@ -1,4 +1,4 @@
-﻿/* AŞAMA 2 — Modelini kur: tepkime öncesi ve sonrası tanecikleri öğrenci yerleştirir. */
+﻿/* AŞAMA 2 — Modelini oluştur: tepkime öncesi ve sonrası tanecikleri öğrenci yerleştirir. */
 (function (T) {
   'use strict';
   const U = T.U, h = U.h, S = T.State;
@@ -38,7 +38,7 @@
       const m = S.data.model;
       const nb = Object.keys(m.before).length, na = Object.keys(m.after).length;
       this.nextBtn.disabled = !(nb && na);
-      this.status.innerHTML = nb && na ? 'Modelin 4. aşamada test edilecek.' : '';
+      this.status.innerHTML = nb && na ? 'Modelin 4. aşamada sınanacak.' : '';
       const R = this.builder.regEl;
       if (!nb) T.App.task({ step: [1, 3], target: R.before, text: 'Tepkime öncesindeki tanecikleri yerleştir',
         hint: 'Havuzdan kartları <b><span class="sn r-before">1</span>Tepkime öncesi</b> bölümüne ekle. Karıştırmadan önce kaplarda hangi tanecikler vardı?' });

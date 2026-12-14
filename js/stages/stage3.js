@@ -1,4 +1,4 @@
-/* AŞAMA 3 — Atomun izini sür: işaretlenen atom tepkime sonrasında hangi taneciktedir?
+/* AŞAMA 3 — Atom takibi: işaretlenen atom tepkime sonrasında hangi taneciktedir?
    Düzen (öğretmenin tasarımı, A2): solda görev kartı · Önce → Sonra.
    Canlandırma ayrı bir kartta değil, Önce kartında oynar; bitince kart başlangıç hâline döner. */
 (function (T) {
@@ -380,7 +380,7 @@
     _afterFirstPlay() {
       this.playBtn.textContent = '▶ Tekrar izle';
       if (this.mapInfo && this.mapInfo.lost) {
-        this.fb('bad', 'Atom kayboldu mu?', 'İşaretli atom tepkime sonrasında hiçbir taneciğe gitmedi ve kayboldu. Gerçekte <b>atomlar yok olamaz</b>! Modelinin tepkime sonrası bölümünde bu atomu içeren bir tanecik eksik. Bunu 4. aşamada test edip düzelteceksin.',
+        this.fb('bad', 'Atom kayboldu mu?', 'İşaretli atom tepkime sonrasında hiçbir taneciğe gitmedi ve kayboldu. Gerçekte <b>atomlar yok olamaz</b>! Modelinin tepkime sonrası bölümünde bu atomu içeren bir tanecik eksik. Bunu 4. aşamada sınayıp düzelteceksin.',
           [{ text: '← Modelini düzelt', onclick: () => T.App.go(2) }, { text: 'Devam et', cls: '.primary', onclick: () => this.finishTask(false) }]);
       } else this.fb('info', 'Şimdi sen bul', 'Animasyonu istediğin kadar tekrar izleyebilir ya da kaydırıcıyla ileri geri sarabilirsin. Sonra <b><span class="sn r-after">2</span>Sonra</b> kartında atomun bulunduğu taneciğe dokun.');
     },
@@ -428,12 +428,12 @@
       this.side.innerHTML = '';
       this.side.appendChild(h('h3', { html: '✅ Atom takibi tamamlandı' }));
       this.side.appendChild(h('div.feedback.ok', { html: '<b>Ne öğrendin?</b>Kimyasal tepkimelerde <b>atom türleri</b> ve <b>her türün toplam atom sayısı</b> korunur. Atomlar farklı biçimlerde bir araya gelerek yeni kimyasal türler oluşturabilir. <b>Toplam elektriksel yük</b> de korunur. Bazı iyonlar ise hiç değişmeden çözeltide kalır.' + (T.gasNote(S.reaction) ? '<br>' + T.gasNote(S.reaction) : '') }));
-      const nb = h('button.btn.success.block.pulse.trk-acts.in-strip', { text: 'Modelimi test et →' });
+      const nb = h('button.btn.success.block.pulse.trk-acts.in-strip', { text: 'Modeli sına →' });
       nb.addEventListener('click', () => T.App.go(4));
       this.side.appendChild(nb);
       this.arrow.set('ok', '✓ tamamlandı');
       this.capB.innerHTML = ''; this.capA.innerHTML = '';
-      const go4 = h('button.btn.sm.success', { text: 'Modelimi test et →' });
+      const go4 = h('button.btn.sm.success', { text: 'Modeli sına →' });
       go4.addEventListener('click', () => T.App.go(4));
       T.App.task({ step: [this.tasks.length, this.tasks.length], kind: 'ok', kicker: 'Aşama tamamlandı', target: T.Mobile && T.Mobile.on ? this.side : null, tag: false,
         text: 'Atom takibi tamamlandı: atomlar yok olmadı, yeniden düzenlendi.',

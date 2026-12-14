@@ -1,4 +1,4 @@
-﻿/* AŞAMA 4 — Modeli çalıştır ve test et: hatalar görünür olur, öğrenci modeli düzeltir. */
+﻿/* AŞAMA 4 — Modeli sına: hatalar görünür olur, öğrenci modeli düzeltir. */
 (function (T) {
   'use strict';
   const U = T.U, h = U.h, S = T.State, V = () => T.Viewer;
@@ -31,19 +31,19 @@
       this.actEl = h('div.t4-act');
       this.runBtn = h('button.btn.primary.block', { text: '▶ Modeli çalıştır' });
       this.runBtn.addEventListener('click', () => this.run());
-      this.side.appendChild(h('h3', { html: '🧪 Test' }));
+      this.side.appendChild(h('h3', { html: '🧪 Modeli sına' }));
       this.side.appendChild(this.statEl);
       this.side.appendChild(this.critEl);
       this.side.appendChild(this.fbEl);
       this.side.appendChild(this.actEl);
       this.renderCriteria(null);
       this.showStart();
-      T.App.task({ target: this.side, text: 'Modelini çalıştır ve test et', hint: 'Sağdaki <b>▶ Modeli çalıştır</b> düğmesine bas; sonra hangi ölçütlerin geçtiğine bak.' });
+      T.App.task({ target: this.side, text: 'Modelini çalıştır ve sına', hint: 'Sağdaki <b>▶ Modeli çalıştır</b> düğmesine bas; sonra hangi ölçütlerin geçtiğine bak.' });
       if (S.data.done[4]) {
         this.setStat('ok', '✓ Bu aşamayı tamamladın');
         this.setActions(this.nextButton(), this.rerunLink());
       } else {
-        this.setStat('idle', 'Henüz test edilmedi');
+        this.setStat('idle', 'Henüz sınanmadı');
         this.setActions(this.runBtn);
       }
       void r;
@@ -120,11 +120,11 @@
       this.fbEl.innerHTML = '';
       if (!res.pass) this.fbEl.appendChild(h('p.t4-note', { html: res.fb.text }));
       if (res.pass) {
-        this.setStat('ok', '✓ Testi geçti');
+        this.setStat('ok', '✓ Beş ölçüt de sağlandı');
         T.Audio.success();
         T.App.complete(4);
         this.setActions(this.nextButton(), this.rerunLink());
-        T.App.task({ target: this.side, text: 'Modelin testi geçti', hint: 'Sağdaki <b>Üç gösterime geç</b> düğmesiyle devam et.' });
+        T.App.task({ target: this.side, text: 'Modelin beş ölçütü de sağladı', hint: 'Sağdaki <b>Üç gösterime geç</b> düğmesiyle devam et.' });
       } else {
         this.setStat('bad', incomplete ? '✗ Model eksik' : `✗ ${failN} ölçüt geçmedi`);
         T.Audio.error();
@@ -148,11 +148,11 @@
         reaction: r, pool: T.shuffleSeed(r.pool, r.no), model: S.data.model, showCounter: true,
         onChange: () => S.save()
       });
-      const back = h('button.btn.primary', { text: '▶ Düzenlenmiş modeli test et' });
+      const back = h('button.btn.primary', { text: '▶ Düzenlenmiş modeli sına' });
       back.addEventListener('click', () => { this.showRun(); setTimeout(() => this.run(), 200); });
       body.appendChild(h('div.ws-footer', null, h('span.grow'), back));
-      T.App.task({ target: this.builder.regionsEl, text: 'Modelini düzelt ve yeniden test et',
-        hint: 'Taneciklere dokunarak çıkar, havuzdan ekle. <b>Atom ve yük sayacı</b> yardımcı olur; türlerin tepkimeye uygunluğunu sen düşün. Bitince <b>▶ Düzenlenmiş modeli test et</b>.' });
+      T.App.task({ target: this.builder.regionsEl, text: 'Modelini düzelt ve yeniden sına',
+        hint: 'Taneciklere dokunarak çıkar, havuzdan ekle. <b>Atom ve yük sayacı</b> yardımcı olur; türlerin tepkimeye uygunluğunu sen düşün. Bitince <b>▶ Düzenlenmiş modeli sına</b>.' });
     },
     cleanup() {
       if (this.rearr) { this.rearr.dispose(); this.rearr = null; }

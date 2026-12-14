@@ -1,4 +1,4 @@
-/* AŞAMA 6 — Temsil değiştir: iki gösterim verilir, eksik olan üçüncüsünü öğrenci oluşturur.
+/* AŞAMA 6 — Gösterimler arasında geçiş yap: iki gösterim verilir, eksik olan üçüncüsünü öğrenci oluşturur.
    Görev 1: makro + sembolik → tanecik modeli
    Görev 2: tanecik modeli + sembolik → makroskobik gözlem
    Görev 3: makro + tanecik modeli → denklem (katsayı + hâl) */
@@ -7,7 +7,7 @@
   const U = T.U, h = U.h, S = T.State, V = () => T.Viewer;
 
   const TASKS = [
-    { key: 'micro', miss: 'mic', title: 'Görev 1', sub: 'Tanecik modelini kur', ids: ['pbno32_ki', 'agno3_ki', 'cacl2_na2co3'] },
+    { key: 'micro', miss: 'mic', title: 'Görev 1', sub: 'Tanecik modelini oluştur', ids: ['pbno32_ki', 'agno3_ki', 'cacl2_na2co3'] },
     { key: 'macro', miss: 'mac', title: 'Görev 2', sub: 'Gözlemi tahmin et', ids: ['cuno32_naoh', 'cacl2_na2co3', 'agno3_hcl'] },
     { key: 'sym', miss: 'sym', title: 'Görev 3', sub: 'Denklemi tamamla', ids: ['na2co3_hcl', 'caco3_hcl', 'nahco3_hcl'] }
   ];
@@ -16,10 +16,10 @@
   const NM = { mac: 'Makroskobik gözlem', mic: 'Tanecik modeli', sym: 'Sembolik gösterim' };
   const SH = { mac: 'Makroskobik', mic: 'Tanecik', sym: 'Sembolik' };
   const ORD = ['mac', 'mic', 'sym'];
-  // kutuların sırası: önce verilen iki temsil, üretilecek olan en altta
+  // kutuların sırası: önce verilen iki gösterim, üretilecek olan en altta
   const order = (t) => ORD.filter((k) => k !== t.miss).concat(t.miss);
   const GOAL = {
-    mic: (r) => `Kaptaki gözlem ve denklem sana verildi. Kapta oluşan ${precipName(r) ? precipName(r) + ' ' : ''}katının <b>tanecik modelini</b> sen kuracaksın.`,
+    mic: (r) => `Kaptaki gözlem ve denklem sana verildi. Kapta oluşan ${precipName(r) ? precipName(r) + ' ' : ''}katının <b>tanecik modelini</b> sen oluşturacaksın.`,
     mac: () => 'Tanecik modeli ve denklem sana verildi. Kapta ne gözleneceğini, yani <b>makroskobik gözlemi</b> sen yazacaksın.',
     sym: () => 'Kaptaki gözlem ve tanecik modeli sana verildi. <b>Sembolik gösterimi</b>, yani denklemin katsayılarını ve hâllerini sen tamamlayacaksın.'
   };
@@ -43,7 +43,7 @@
     return 'Karışım berrak kalır; termometre sıcaklığın arttığını gösterir.';
   }
 
-  // verilen bir temsili incelerken öğrenciye neye bakacağını söyleyen soru
+  // verilen bir gösterimi incelerken öğrenciye neye bakacağını söyleyen soru
   function focus(t, k) {
     if (k === 'mac') return t.miss === 'mic' ? 'Kapta ne oluştu? Rengi ne, kabın neresinde toplandı?' : 'Kapta ne oluştu? Oluşan madde katı mı, gaz mı?';
     if (k === 'sym') return 'Denklemde hangi madde (k), yani katı olarak yazılmış?';
@@ -98,7 +98,7 @@
       });
       this.tabsEl.append(seg, h('span.s6-sub', { text: TASKS[this.idx].sub }));
     },
-    /* C tasarımı: öğretmenin üç kutusu solda sıralı. Verilen iki temsil üstte, üretilecek "?" en altta.
+    /* C tasarımı: öğretmenin üç kutusu solda sıralı. Verilen iki gösterim üstte, üretilecek "?" en altta.
        Öğrenci kutuları sırayla inceler; ikisini incelemeden "?" kutusu açılmaz. Her görev bir görev kartıyla başlar. */
     show(i) {
       this.idx = i; this.solo = null;
@@ -213,14 +213,14 @@
       const need = t.miss === 'mac' ? 900 : 740; // tanecik + sembolik daha geniş ister
       return w >= need && hh >= 340;
     },
-    /** Verilen bir temsilin sütunu */
+    /** Verilen bir gösterimin sütunu */
     givenCol(k, r) {
       if (k === 'mac') { const m = this.colMacro(r, 'after', true); return { col: m.col, mount: m.mount }; }
       if (k === 'mic') return this.colMicro(r);
       const s = this.colSym(r);
       return { col: s.col, mount: () => {} };
     },
-    /** Verilen bir kutu açık: temsil büyük, üstte odak sorusu, altta "İnceledim" */
+    /** Verilen bir kutu açık: gösterim büyük, üstte odak sorusu, altta "İnceledim" */
     viewGiven(t, r, k) {
       if (this.isPair()) return this.viewPair(t, r);
       const M = this.mainEl, g = order(t), i = g.indexOf(k), done = this.isDone();
@@ -251,7 +251,7 @@
       btn.addEventListener('click', () => { g.forEach((k) => { this.seen[k] = true; }); this.solo = null; this.nav(t.miss); });
       M.appendChild(h('div.s6-foot', null, h('div.s6-msg', { html: g.includes('mac') ? '<b>Önce / Sonra</b> düğmeleriyle kabın iki hâline bak.' : '' }), btn));
     },
-    /** Görev bitmişse "?" kutusunda öğrencinin ürettiği temsil */
+    /** Görev bitmişse "?" kutusunda öğrencinin ürettiği gösterim */
     viewMade(t, r) {
       const M = this.mainEl, c = this.givenCol(t.miss, r);
       c.col.classList.add('s6-made');
@@ -260,7 +260,7 @@
       c.mount();
       M.appendChild(h('div.s6-foot', null, h('div.s6-msg.ok', { html: this.note(t, r) }), this.nextBtn(false)));
       const all = this.allDone();
-      this.setAsk('Üç temsil aynı olayı anlatıyor', all ? '<b>Son aşama: Bozuk modeli onar</b> düğmesiyle devam et.' : 'Soldaki kutulara dokunarak üçünü yeniden inceleyebilirsin.', 'ok');
+      this.setAsk('Üç gösterim aynı olayı anlatıyor', all ? '<b>Son aşama: Hatalı modeli geliştir</b> düğmesiyle devam et.' : 'Soldaki kutulara dokunarak üçünü yeniden inceleyebilirsin.', 'ok');
     },
     allDone() { return TASKS.every((x) => S.data.tasks6[x.key] && S.data.tasks6[x.key].ok); },
     note(t, r) {
@@ -274,7 +274,7 @@
       let b;
       if (this.allDone()) {
         T.App.complete(6);
-        b = h('button.btn.success.pulse' + (block ? '.block' : ''), { type: 'button', text: 'Son aşama: Bozuk modeli onar →' });
+        b = h('button.btn.success.pulse' + (block ? '.block' : ''), { type: 'button', text: 'Son aşama: Hatalı modeli geliştir →' });
         b.addEventListener('click', () => T.App.go(7));
       } else {
         const nx = TASKS.findIndex((x) => !(S.data.tasks6[x.key] && S.data.tasks6[x.key].ok));
@@ -317,7 +317,7 @@
     /** Üretim doğruysa: sıradaki göreve geçiş */
     afterSuccess(fbEl) {
       const all = this.allDone();
-      this.setAsk('Doğru! ' + NM[TASKS[this.idx].miss] + ' tamam', all ? '<b>Son aşama: Bozuk modeli onar</b> düğmesiyle devam et.' : '<b>Sıradaki göreve geç</b> düğmesiyle devam et.', 'ok');
+      this.setAsk('Doğru! ' + NM[TASKS[this.idx].miss] + ' tamam', all ? '<b>Son aşama: Hatalı modeli geliştir</b> düğmesiyle devam et.' : '<b>Sıradaki göreve geç</b> düğmesiyle devam et.', 'ok');
       this.renderLadder();
       fbEl.appendChild(this.nextBtn(true));
       this.reveal(fbEl);
@@ -455,7 +455,7 @@
       const msg = h('div.s6-msg');
       const foot = h('div.s6-foot', null, msg, tip, chk);
       M.append(h('div.s6w', null, bf, mid, af, pool, cnt), foot);
-      this.taskBar(null, 'Kaptaki ' + (precipName(r) ? precipName(r) + ' ' : '') + 'katıyı iyonlarından kur', '');
+      this.taskBar(null, 'Kaptaki ' + (precipName(r) ? precipName(r) + ' ' : '') + 'katıyı iyonlarından oluştur', '');
       const todoEl = h('ol.s6w-todo', { 'aria-label': 'Yapılacaklar' });
       const askT = this.askEl && this.askEl.querySelector('.s6-askt');
       if (askT) { const p = askT.querySelector('p'); if (p) p.remove(); askT.appendChild(todoEl); }
@@ -611,7 +611,7 @@
       const fb = h('div');
       this.builder.rightSlot.appendChild(fb);
       const lbl = crys ? T.speciesLabel(crys) : '';
-      this.taskBar(this.builder.regEl.after, crys ? 'Yeni oluşan katıyı iyonlardan kur' : 'Tepkime sonrasındaki tanecikleri yerleştir',
+      this.taskBar(this.builder.regEl.after, crys ? 'Yeni katıyı iyonlarından oluştur' : 'Tepkime sonrasındaki tanecikleri yerleştir',
         crys ? `Deneyin sonucu ve denklem verildi; tepkime öncesi ve çözeltide kalan iyonlar hazır. Havuzdan katıyı oluşturan iyonları <b>Tepkime sonrası</b> bölümüne ekle, <b>⬚ Kristal yap</b> ile birleştir, sonra <b>Modelimi kontrol et</b>.`
           : `Deneyin sonucu ve denklem verildi, tepkime öncesi tanecikler hazır. Bitince sağdaki <b>Modelimi kontrol et</b> düğmesine bas.`);
       // ⬚ Kristal yap: iyonlar doğru oranda olunca açılır; oran yanlışsa yük dengesine yönlendirir
@@ -691,7 +691,7 @@
       const A = this.mainEl;
       const q = this.qCol('Makroskobik gözlem', 'Kapta ne görürsün?');
       const mi = this.colMicro(r), s = this.colSym(r);
-      // verilen iki temsil solda, üretilecek olan en sonda
+      // verilen iki gösterim solda, üretilecek olan en sonda
       const grid = h('div.grid-tasks', null, mi.col, s.col, q.col);
       A.appendChild(grid);
       mi.mount();

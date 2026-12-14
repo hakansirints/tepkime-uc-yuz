@@ -374,7 +374,7 @@
       reaction: 'tut_agno3_nacl',
       before: { 'Ag+': 1, 'NO3-': 1, 'NaCl(k)': 1 },
       after: { 'AgCl(k)': 1, 'NaNO3(k)': 1 },
-      story: 'Bir öğrenci <b>gümüş nitrat + sodyum klorür</b> tepkimesi için bu modeli kurmuş. Deneyde iki berrak çözelti karışınca beyaz bir çökelek oluşmuştu.'
+      story: 'Bir öğrenci <b>gümüş nitrat + sodyum klorür</b> tepkimesi için bu modeli oluşturmuş. Deneyde iki berrak çözelti karışınca beyaz bir çökelek oluşmuştu.'
     }
   };
 
@@ -395,7 +395,7 @@
       reaction: 'caco3_hcl',
       before: { 'CaCO3(k)': 1, 'HCl': 1 },
       after: { 'CaCl2(k)': 1, 'H2O': 1, 'CO2': 1 },
-      story: 'Bir öğrenci <b>kalsiyum karbonat (mermer) + hidroklorik asit</b> tepkimesi için bu modeli kurmuş. Deneyde mermerden kabarcıklar çıkmış ve katı küçülmüştü.',
+      story: 'Bir öğrenci <b>kalsiyum karbonat (mermer) + hidroklorik asit</b> tepkimesi için bu modeli oluşturmuş. Deneyde mermerden kabarcıklar çıkmış ve katı küçülmüştü.',
       // yanılgı: güçlü asit molekül hâlinde kalır, çözünen tuz katıdır
       fix: 'Asidi H⁺ ve Cl⁻ iyonları, çözünen tuzu da Ca²⁺ ve Cl⁻ iyonları olarak gösterince hem atom türleri hem atom sayıları korundu.'
     },
@@ -403,7 +403,7 @@
       reaction: 'cacl2_na2co3',
       before: { 'CaCl2(k)': 1, 'Na+': 1, 'CO3 2-': 1 },
       after: { 'CaCO3(k)': 1, 'NaCl(k)': 1 },
-      story: 'Bir öğrenci <b>kalsiyum klorür + sodyum karbonat</b> tepkimesi için bu modeli kurmuş. Deneyde iki çözelti karışınca beyaz bir çökelek oluşmuştu.',
+      story: 'Bir öğrenci <b>kalsiyum klorür + sodyum karbonat</b> tepkimesi için bu modeli oluşturmuş. Deneyde iki çözelti karışınca beyaz bir çökelek oluşmuştu.',
       // yanılgı: seyirci iyonlar da çöker, çözünmüş tuz kristaldir
       fix: 'Çözünen tuzları ayrı iyonlar olarak, yalnızca çöken CaCO₃’ü katı olarak gösterince ve Na⁺ ile Cl⁻ sayılarını eşitleyince atom türleri, atom sayıları ve toplam yük korundu.'
     },
@@ -411,7 +411,7 @@
       reaction: 'h2o2_ki',
       before: { 'H2O2': 1, 'K+': 1, 'I-': 1 },
       after: { 'H2O': 2, 'O2': 1 },
-      story: 'Bir öğrenci <b>hidrojen peroksit + potasyum iyodür</b> tepkimesi için bu modeli kurmuş. Deneyde kaptan yoğun köpük taşmış ve kap ısınmıştı.',
+      story: 'Bir öğrenci <b>hidrojen peroksit + potasyum iyodür</b> tepkimesi için bu modeli oluşturmuş. Deneyde kaptan yoğun köpük taşmış ve kap ısınmıştı.',
       // yanılgı: katalizör harcanıp kaybolur, katsayı önemsizdir
       fix: 'K⁺ ve I⁻ iyonlarını tepkimeden sonra da gösterince (katalizör harcanmaz) ve 2 H₂O₂ alınca hem atom türleri hem atom sayıları korundu.'
     },
@@ -419,7 +419,7 @@
       reaction: 'pbno32_ki',
       before: { 'Pb2+': 1, 'NO3-': 2, 'K+': 1, 'I-': 1 },
       after: { 'PbI2(k)': 1, 'K+': 1, 'NO3-': 2 },
-      story: 'Bir öğrenci <b>kurşun(II) nitrat + potasyum iyodür</b> tepkimesi için bu modeli kurmuş. Deneyde iki renksiz çözelti karışınca parlak sarı bir çökelek oluşmuştu.',
+      story: 'Bir öğrenci <b>kurşun(II) nitrat + potasyum iyodür</b> tepkimesi için bu modeli oluşturmuş. Deneyde iki renksiz çözelti karışınca parlak sarı bir çökelek oluşmuştu.',
       // yanılgı: iyon oranı önemsiz, her iyondan bir tane yeter
       fix: 'Bir PbI₂ için iki I⁻ gerektiğini, KI’nin K⁺ ve I⁻’yi eşit sayıda getirdiğini düşünüp 2 K⁺ ve 2 I⁻ alınca atom sayıları ve toplam yük korundu.'
     },
@@ -427,7 +427,7 @@
       reaction: 'nh3_hcl',
       before: { 'NH3': 1, 'HCl': 1 },
       after: { 'NH3': 1, 'HCl': 1 },
-      story: 'Bir öğrenci <b>amonyak + hidroklorik asit</b> tepkimesi için bu modeli kurmuş. Deneyde kabın ağzında beyaz bir duman oluşmuş, karışım ısınmıştı.',
+      story: 'Bir öğrenci <b>amonyak + hidroklorik asit</b> tepkimesi için bu modeli oluşturmuş. Deneyde kabın ağzında beyaz bir duman oluşmuş, karışım ısınmıştı.',
       // yanılgı: duman yalnızca gazların karışımıdır, yeni madde oluşmaz (korunum var ama tepkime yok)
       fix: 'NH₃ ve HCl moleküllerinin birleşip katı NH₄Cl oluşturduğunu gösterince atomlar korunarak yeniden düzenlendi; böylece gözlenen beyaz dumanı oluşturan yeni madde de modelde yer aldı.'
     },
@@ -435,7 +435,7 @@
       reaction: 'hcl_naoh',
       before: { 'H+': 1, 'Cl-': 1, 'Na+': 1, 'OH-': 1 },
       after: { 'Na+': 1, 'Cl-': 1 },
-      story: 'Bir öğrenci <b>hidroklorik asit + sodyum hidroksit</b> tepkimesi için bu modeli kurmuş. Deneyde gözle görülür bir değişiklik olmamış ama termometre sıcaklığın arttığını göstermişti.',
+      story: 'Bir öğrenci <b>hidroklorik asit + sodyum hidroksit</b> tepkimesi için bu modeli oluşturmuş. Deneyde gözle görülür bir değişiklik olmamış ama termometre sıcaklığın arttığını göstermişti.',
       // yanılgı: nötrleşmede asit ve baz birbirini yok eder
       fix: 'H⁺ ile OH⁻’nin yok olmadığını, birleşip su oluşturduğunu gösterince hem atom türleri hem atom sayıları korundu.'
     }

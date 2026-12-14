@@ -245,7 +245,7 @@
       const wrap = h('div.opt-list.s5-opts', { role: 'group', 'aria-label': 'Seçenekler' });
       const fb = h('div.s5-fb', { hidden: true, 'aria-live': 'polite' });
       el.append(kick, qtxt, wrap, fb);
-      const next = () => { const nb = h('button.btn.success.pulse.s5-next', { text: 'Temsil değiştirmeye geç →' }); nb.addEventListener('click', () => T.App.go(6)); return nb; };
+      const next = () => { const nb = h('button.btn.success.pulse.s5-next', { text: 'Gösterimler arasında geçiş yap →' }); nb.addEventListener('click', () => T.App.go(6)); return nb; };
       const markDone = (b) => {
         b.classList.add('right');
         wrap.querySelectorAll('.opt').forEach((x) => { x.disabled = true; x.classList.remove('wrong'); });
@@ -264,7 +264,7 @@
             T.Audio.success();
             markDone(b);
             T.App.complete(5);
-            T.App.task({ target: el, step: [2, 2], text: 'Doğru bağlantı!', hint: 'Gözle gördüğün değişimi taneciklerle ve formüllerle ilişkilendirdin. <b>Temsil değiştirmeye geç</b> düğmesiyle devam et.' });
+            T.App.task({ target: el, step: [2, 2], text: 'Doğru bağlantı!', hint: 'Gözle gördüğün değişimi taneciklerle ve formüllerle ilişkilendirdin. <b>Gösterimler arasında geçiş yap</b> düğmesiyle devam et.' });
           } else {
             void b.offsetWidth; // sallanma her yanlışta yeniden oynasın
             b.classList.add('wrong');
@@ -291,7 +291,7 @@
       if (S.data.done[5]) {
         const rb = Array.from(wrap.querySelectorAll('.opt')).find((x) => x.textContent === T.speciesLabel(q.ans));
         if (rb) markDone(rb);
-        T.App.task({ target: el, step: [2, 2], text: 'Doğru bağlantı!', hint: '<b>Temsil değiştirmeye geç</b> düğmesiyle devam et.' });
+        T.App.task({ target: el, step: [2, 2], text: 'Doğru bağlantı!', hint: '<b>Gösterimler arasında geçiş yap</b> düğmesiyle devam et.' });
       } else {
         T.App.task({ target: el, step: [2, 2], text: phone() ? '❓ Soruyu cevapla' : 'Gösterimleri birleştir',
           hint: 'Sembolik karttaki soruyu cevapla. Takılırsan ipucu kapta hangi bölgeye bakacağını söyler.' });

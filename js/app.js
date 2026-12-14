@@ -4,12 +4,12 @@
   const U = T.U, S = T.State;
 
   const META = {
-    2: { title: 'Modelini kur', sub: 'Ürünleri hazır vermek yerine sen kuruyorsun: tepkime öncesindeki ve sonrasındaki tanecikleri havuzdan seçip yerleştir.' },
-    3: { title: 'Atomun izini sür', sub: 'Seçtiğin atomun tepkime öncesinden sonrasına nasıl taşındığını izle ve sonunda hangi tanecikte olduğunu bul.' },
-    4: { title: 'Modeli çalıştır ve test et', sub: 'Modelin çalıştırılır. Sistem doğru cevabı söylemez; hatanın hangi atom ya da tanecikte olduğunu görünür kılar.' },
-    5: { title: 'Üç gösterimi ilişkilendir', sub: 'Bir öğeye dokun: aynı öğe diğer iki gösterimde de aynı anda vurgulanır.' },
-    6: { title: 'Temsil değiştir', sub: 'Her görevde bir gösterim eksik. Eksik olanı sen üreteceksin.' },
-    7: { title: 'Bozuk modeli onar', sub: 'Hata türleri verilmez. Modeli bilimsel açıdan incele, düzelt, yeniden çalıştır ve gerekçelendir.' }
+    2: { sub: 'Ürünleri hazır vermek yerine sen oluşturuyorsun: tepkime öncesindeki ve sonrasındaki tanecikleri havuzdan seçip yerleştir.' },
+    3: { sub: 'Seçtiğin atomun tepkime öncesinden sonrasına nasıl taşındığını izle ve sonunda hangi tanecikte olduğunu bul.' },
+    4: { sub: 'Modelin çalıştırılır. Sistem doğru cevabı söylemez; hatanın hangi atom ya da tanecikte olduğunu görünür kılar.' },
+    5: { sub: 'Bir öğeye dokun: aynı öğe diğer iki gösterimde de aynı anda vurgulanır.' },
+    6: { sub: 'Her görevde bir gösterim eksik. Eksik olanı sen üreteceksin.' },
+    7: { sub: 'Hata türleri verilmez. Modeli bilimsel açıdan incele, düzelt, yeniden çalıştır ve gerekçelendir.' }
   };
 
   const App = {
@@ -146,7 +146,7 @@
       const d = S.data, done = d.done || {};
       const cur = d.reaction ? (this.current || 1) : 0;
       // yedi aşama: ilerleme halkası + ikonlu liste; renkler evreyi gösterir
-      // (Keşfet = makroskobik turuncu, Modelle = tanecik mavi, Bağla = sembolik mor, Eleştir = kırmızı)
+      // (Keşfet = makroskobik turuncu, Modelini oluştur = tanecik mavi, Bağla = sembolik mor, Eleştir = kırmızı)
       const IC = {
         1: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
         2: '<circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
@@ -171,7 +171,7 @@
       const sub = cur ? `Kaldığın yer: ${S.STAGES[cur - 1].short}` : 'Her tepkimede aynı yol';
       // giriş sayfasında “Nasıl çalışır?” turu (rehber burada tanıtılır; aşamalarda adın yanındaki “?”)
       const secRight = first ? '<button class="wl-tour" id="wl-tour" type="button"><span aria-hidden="true">🎓</span> Nasıl çalışır? <small>· 1 dk</small></button>' : `<span>${sub}</span>`;
-      const stepsHtml = `<div class="wl-sec"><b>Yolun · 7 aşama</b>${secRight}</div>
+      const stepsHtml = `<div class="wl-sec"><b>Etkinlik aşamaları</b>${secRight}</div>
               <div class="wl-prog" aria-label="Yedi aşama${cur ? ', şu an ' + cur + '. aşama' : ''}">
                 <div class="wl-ring" aria-hidden="true"><svg viewBox="0 0 150 150">${arcs}</svg><div class="wl-ring-mid">${mid}</div></div>
                 <ol class="wl-plist">${items}</ol>
@@ -327,7 +327,7 @@
         T.Viewer.init(U.$('#model-canvas'));
         const m = META[n];
         U.$('#ws-kicker').textContent = `Aşama ${n}/7 — ${S.STAGES[n - 1].short}`;
-        U.$('#ws-title').textContent = m.title;
+        U.$('#ws-title').textContent = S.STAGES[n - 1].short;
         U.$('#ws-sub').textContent = m.sub;
         U.$('#ws-head').classList.remove('show-title');
         this.reactionChip(S.reaction);

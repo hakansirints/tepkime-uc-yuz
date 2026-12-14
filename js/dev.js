@@ -151,7 +151,7 @@
         st.setModel({ before: st.r.before, after: st.r.after });
         await wait(300);
         st.run();
-        if (!(await until(() => d.s7 && d.s7.fixed, 20000))) { toast('🧪 Test: model onarılamadı.'); return; }
+        if (!(await until(() => d.s7 && d.s7.fixed, 20000))) { toast('🧪 Test: model geliştirilemedi.'); return; }
         await wait(600);
       }
       if (!(d.s7 && d.s7.justified)) {
@@ -165,7 +165,7 @@
   };
 
   /* ---------- tek aşamayı sıfırla ---------- */
-  const STAGE_NAMES = { 1: 'Gözlem', 2: 'Modelle', 3: 'Atom Takibi', 4: 'Test Et', 5: 'Üç Gösterim', 6: 'Temsil Değiştir', 7: 'Bozuk Model' };
+  const STAGE_NAMES = Object.fromEntries(T.State.STAGES.map((s) => [s.n, s.short]));
   function resetStage(n) {
     const d = S().data;
     if (n === 1) {

@@ -1,6 +1,6 @@
 # Tepkimenin Üç Yüzü — Sanal Kimya Laboratuvarı
 
-Lise öğrencileri için 7 aşamalı, three.js tabanlı bir tepkime modelleme stüdyosu. Öğrenci gerçekçi bir okul laboratuvarında deney yapar. Sonra tepkimeyi tanecik düzeyinde modeller, modeli test eder ve tepkimeyi üç gösterimle (makroskobik, tanecik, sembolik) ilişkilendirir.
+Lise öğrencileri için 7 aşamalı, three.js tabanlı bir tepkime modelleme stüdyosu. Öğrenci gerçekçi bir okul laboratuvarında deney yapar. Sonra tepkimeyi tanecik düzeyinde modeller, modeli sınar ve tepkimeyi üç gösterimle (makroskobik, tanecik, sembolik) ilişkilendirir.
 
 ## Çalıştırma
 
@@ -25,12 +25,12 @@ Masaüstünde deney masasının çevresinde bir laboratuvar odası görünür. T
 | # | Aşama | Öğrenci ne yapar? |
 |---|-------|-------------------|
 | 1 | **Gözlem** | 12 tepkimeden birini seçer, beheri sürükleyerek döker. Kabarcık, çökelek, sıcaklık değişimi ve duman gibi değişimleri izler, termometreyi okur. Gözlemini kendi cümleleriyle yazar. Bu aşamada formül yoktur, yalnızca madde adları kullanılır. Geri bildirim cevabı söylemez, yönlendirir. |
-| 2 | **Modelini kur** | Tanecik havuzundan *Tepkime öncesi* ve *Tepkime sonrası* bölümlerine tanecik yerleştirir. Ortadaki *Tanecikler etkileşirken* bölümünde atomların yeniden düzenlenmesini izler. Canlı atom ve yük sayacı ve üç düzeyli destek vardır: yönlendirme, tanecik ipucu ve formül ipucu. |
+| 2 | **Modelini oluştur** | Tanecik havuzundan *Tepkime öncesi* ve *Tepkime sonrası* bölümlerine tanecik yerleştirir. Ortadaki *Tanecikler etkileşirken* bölümünde atomların yeniden düzenlenmesini izler. Canlı atom ve yük sayacı ve üç düzeyli destek vardır: yönlendirme, tanecik ipucu ve formül ipucu. |
 | 3 | **Atom takibi** | İzlenecek atomu içeren taneciğe dokunur, işaretli atomu animasyonda takip eder ve sonunda atomun hangi tanecikte olduğunu seçer. Ayrıca seyirci iyonu izler. |
-| 4 | **Test et** | Modeli çalıştırır. Yok olan ya da yoktan ortaya çıkan atomlar kırmızı görünür. Model beş ölçüte göre test edilir: atom türleri, her türün atom sayısı, toplam yük, iyon/kristal gösterimi ve tanecik türleri. Geri bildirim cevabı vermez (örneğin “oksijen atomlarını yeniden say…”). |
+| 4 | **Modeli sına** | Modeli çalıştırır. Yok olan ya da yoktan ortaya çıkan atomlar kırmızı görünür. Model beş ölçüte göre sınanır: atom türleri, her türün atom sayısı, toplam yük, iyon/kristal gösterimi ve tanecik türleri. Geri bildirim cevabı vermez (örneğin “oksijen atomlarını yeniden say…”). |
 | 5 | **Üç gösterim** | Makroskobik kap, tanecik modeli ve denklem yan yana durur. Birinde bir öğe seçilince diğer ikisinde karşılığı vurgulanır. Hâl sembolleri (k, s, g, suda), katsayılar ve katalizör açıklanır. Aşama bir bağlantı sorusuyla biter. |
-| 6 | **Temsil değiştir** | Üç görevde iki gösterim verilir, eksik olanı öğrenci oluşturur: makro + denklem → tanecik modeli, model + denklem → gözlem tahmini, makro + model → katsayı ve hâl. |
-| 7 | **Bozuk model** | Başka bir öğrencinin hatalı modeli verilir; hatalar baştan söylenmez. Öğrenci modeli çalıştırır, düzeltir ve düzeltmesini açık uçlu bir metinle gerekçelendirir. Sonunda öğrenme özeti gösterilir. |
+| 6 | **Gösterimler arasında geçiş yap** | Üç görevde iki gösterim verilir, eksik olanı öğrenci oluşturur: makro + denklem → tanecik modeli, model + denklem → gözlem tahmini, makro + model → katsayı ve hâl. |
+| 7 | **Hatalı modeli geliştir** | Başka bir öğrencinin hatalı modeli verilir; hatalar baştan söylenmez. Öğrenci modeli çalıştırır, düzeltir ve düzeltmesini açık uçlu bir metinle gerekçelendirir. Sonunda öğrenme özeti gösterilir. |
 
 ## Aşama rehberi
 
