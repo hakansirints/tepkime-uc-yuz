@@ -656,6 +656,9 @@
     if (r.obs.gas) { Lab.bubbles.mixPoint = Lab.fixed.group.worldToLocal(at.clone()); }
   };
 
+  /** Model zamanı ölçeği: izlenen 1 sn, modelde 12 sn (süre barı ve grafik aynı ölçeği kullanır) */
+  Lab.TIME_SCALE = 12;
+
   Lab._updateSim = function (dt) {
     const r = Lab.reaction, s = Lab.sim;
     if (!r || !s || !s.started) return;
@@ -667,10 +670,12 @@
     const tEnd = Lab.obsDuration(r) - 0.6, steady = t >= tEnd;
     const rise = steady ? 1 : (1 - Math.exp(-t / 2.4)) / (1 - Math.exp(-tEnd / 2.4));
     const temp = T0 + (Tf - T0) * Math.pow(m, 0.9) * rise;
+    const was = Lab.thermo.shown;
     Lab.thermo.set(steady ? temp : temp + (Math.random() - 0.5) * 0.02);
     // sıcaklık–zaman kaydı (grafik için): 0,1 sn simülasyon aralıkla, gözlem penceresi + birkaç sn
     s.log = s.log || [];
     if (t < Lab.obsDuration() + 4 && (!s.log.length || t - s.log[s.log.length - 1][0] >= 0.1)) s.log.push([t, Lab.thermo.temp]);
+    if (Lab.thermo.shown !== was) Lab.emit('temp'); // grafik, göstergeyle aynı karede yenilenir
 
     let liqC = s.baseColor ? s.baseColor.clone() : new THREE.Color(r.fixed.color);
     let liqO = s.baseOpacity != null ? s.baseOpacity : r.fixed.opacity;

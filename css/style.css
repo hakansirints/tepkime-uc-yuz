@@ -311,12 +311,6 @@ body.lab-focus #focus-veil { opacity: 1; visibility: visible; transition: opacit
 .rs-item > span { display: flex; flex-direction: column; min-width: 0; }
 .rs-item small { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .rs-item b { font-size: 13px; font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-/* dökülen beher: küçük beherdeki madde büyük behere aktarılır; madde adını örtmesin diye sağda */
-.rs-mix { align-self: flex-end; flex: none; width: 30px; height: 30px; margin: -13px 22px -13px 0; z-index: 1; border-radius: 50%; display: grid; place-items: center;
-  background: var(--glass-solid, var(--bg)); color: var(--muted); } /* düğme değil, işaret: mavi dolgu ve gölge yok */
-.rs-mix svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
-.rs-mix .dr { fill: currentColor; stroke: none; }
-.rs-item:first-child { padding-right: 58px; }
 
 /* liste gövdesi */
 .rp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; transition: opacity .3s, transform .4s var(--ease); }
@@ -427,7 +421,10 @@ html.lab-busy #lab-dock .dock-hint { display: none; }
 .tg-head { display: flex; align-items: baseline; gap: 6px; font-size: 12px; }
 .tg-title { font-weight: 650; color: var(--text); }
 .tg-now { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 13px; }
-#tg-canvas { display: block; width: 100%; height: 118px; }
+#tg-canvas { display: block; width: auto; height: 118px; margin-left: 13px; }
+.tg-y, .tg-x { font-size: 11px; font-weight: 650; line-height: 1.2; color: var(--text); white-space: nowrap; }
+.tg-y { position: absolute; left: 13px; top: 52%; transform: translate(-50%, -50%) rotate(-90deg); }
+.tg-x { text-align: center; padding-left: 26px; }
 
 /* Güvenlik adımı: tek dokunuş; uyarı rengi yok, ceza yok */
 .safety-card { position: fixed; left: 50%; bottom: 108px; transform: translateX(-50%); z-index: 32; display: flex; align-items: center; gap: 12px;
@@ -1570,8 +1567,6 @@ ol.track-steps li::before { content: counter(ts); }
   #notebook { top: calc(60px + var(--st)); bottom: calc(6px + var(--sb)); padding: 10px; border-radius: 20px; }
   #reaction-panel { --rp-top: calc(60px + var(--st)); --rp-gap: calc(6px + var(--sb)); width: 228px; left: calc(6px + var(--sl)); padding: 9px; gap: 7px; border-radius: 20px; }
   .rp-titles h2 { font-size: 15px; }
-  .rs-item:first-child { padding-right: 52px; }
-  .rs-mix { margin-right: 16px; }
   .rp-search { height: 30px; }
   .rs-item { padding: 5px 8px; gap: 7px; border-radius: 12px; }
   .rs-item i { width: 22px; height: 22px; font-size: 12px; border-radius: 7px; }
@@ -3060,3 +3055,21 @@ html.phone-l.m-lab #reaction-panel.closed .rp-body { display: none; }
 html.phone-l #notebook:not(.nt-on) .nt-cell.done { min-height: 44px; padding-top: 3px; padding-bottom: 3px; }
 html.phone-l #notebook:not(.nt-on) .nt-cell.done .nt-v { min-height: 22px; font-size: 16px; }
 @media (max-height: 700px) { html.phone-p:not(.m-typing) #notebook:not(.nt-on) textarea { height: 84px; min-height: 84px; } }
+/* sonuç cümlesi ve model koşulları */
+.nt-note { margin: 7px 4px 8px; font-size: 12.5px; line-height: 1.4; color: var(--text); }
+.nt-note p { margin: 0; }
+.nt-note summary { width: max-content; margin-top: 2px; padding: 3px 0; cursor: pointer; font-weight: 650; color: var(--accent); }
+.nt-note ul { margin: 2px 0 0; padding-left: 17px; }
+.nt-short { display: none; }
+/* kısa telefon ekranı: sonuç cümlesi tek satıra iner, dokununca tamamı açılır; düğme ekranda kalır */
+@media (max-height: 700px) {
+  html.phone-l .nt-note { margin: 2px 4px 4px; }
+  html.phone-l .nt-note > p, html.phone-l .nt-note summary > span:not(.nt-short) { display: none; }
+  html.phone-l .nt-note .nt-short { display: revert; margin: 0 0 4px; }
+  html.phone-l #notebook:has(#nt-note:not([hidden])) > h2 { display: none; }
+  html.phone-l:not(.m-typing) #notebook:has(#nt-note:not([hidden])) textarea { height: 58px; min-height: 58px; }
+}
+/* dar yatay telefonda defter ve grafik birlikte açıkken görünüm düğmelerine yer kalmaz */
+@media (max-width: 760px) { html.phone-l:not(.phone-p).m-lab.m-p-nb.m-p-graph .cam-ctl { display: none; } }
+/* koşullar açıkken alttaki yarı saydam düğme yazının üstüne binmesin */
+html.phone-l #notebook:has(.nt-note details[open]) #btn-check-obs { position: static; }

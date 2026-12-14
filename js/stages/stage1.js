@@ -72,6 +72,7 @@
       T.Lab.on('mixStart', () => { U.$('#btn-pour').disabled = true; this.timer('start'); this.graph('start'); });
       T.Lab.on('state', (st) => { if (st === 'idle' || st === 'ready') this.graph('hide'); this.syncSafety(); });
       T.Lab.on('done', () => this.graph('draw'));
+      T.Lab.on('temp', () => { if (U.$('#temp-graph').classList.contains('show')) this.drawGraph(); });
       // güvenlik: ilk dökümden önce tek dokunuşla gözlük + eldiven
       T.Lab.beforePour = () => {
         if (T.Lab.safetyWorn()) {
@@ -198,9 +199,11 @@
       if (el.classList.contains('show')) this.drawGraph();
     },
     drawGraph() {
-      const SPEED = 12, T0 = 22;
+      const SPEED = T.Lab.TIME_SCALE, T0 = 22;
       const cv = U.$('#tg-canvas'), s = T.Lab.sim;
-      const log = (s && s.log) || [];
+      // son nokta, termometrenin o anda gösterdiği ölçümdür (kayıt aralığı beklenmez)
+      let log = (s && s.log) || [];
+      if (log.length && s.t > log[log.length - 1][0] && s.t < T.Lab.obsDuration() + 4) log = log.concat([[s.t, T.Lab.thermo.temp]]);
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const W = cv.clientWidth, H = cv.clientHeight;
       if (!W || !H) return;
@@ -278,11 +281,11 @@
     leave() {
       U.$('#lab-ui').classList.add('hidden');
     },
-    /* ---------- Gözlem süresi barı ----------
-       Tepkimeyi değil, gözlem süresini gösterir: "tepkime" demez, türüne dair ipucu vermez.
+    /* ---------- Model zamanı barı ----------
+       Tepkimeyi değil, geçen model zamanını gösterir: "tepkime" demez, türüne dair ipucu vermez.
        Simülasyon hızlandırıldığı için saat ölçekli akar ve bu açıkça yazılır. */
     timer(cmd) {
-      const SPEED = 12; // 1 sn simülasyon ≈ 12 sn gerçek zaman
+      const SPEED = T.Lab.TIME_SCALE; // izlenen 1 sn = 12 sn model zamanı
       const el = U.$('#obs-timer');
       const fill = U.$('.ot-fill', el), time = U.$('.ot-time', el), lbl = U.$('.ot-lbl', el);
       const fmt = (s) => { s = Math.round(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
@@ -292,7 +295,7 @@
         const dur = T.Lab.obsDuration();
         fill.style.transform = 'scaleX(1)';
         time.textContent = fmt(Math.max(dur, (T.Lab.sim && T.Lab.sim.t) || 0) * SPEED);
-        lbl.textContent = 'Gözlem süresi doldu · şimdi defterine yaz';
+        lbl.textContent = 'Model süresi doldu · defterine yaz';
         el.classList.add('show', 'done');
         U.$('#notebook').classList.remove('nb-glow'); void U.$('#notebook').offsetWidth; U.$('#notebook').classList.add('nb-glow');
         return;
@@ -300,7 +303,7 @@
       // start
       el.classList.remove('done');
       el.classList.add('show');
-      lbl.textContent = 'Gözlem süresi';
+      lbl.textContent = 'Model zamanı';
       const dur = T.Lab.obsDuration();
       const tick = () => {
         const t = (T.Lab.sim && T.Lab.sim.t) || 0;
@@ -353,7 +356,6 @@
         sum.dataset.id = r.id;
         sum.innerHTML = `
           <span class="rs-item"><i>${r.fixed.solid ? '🪨' : '🧪'}</i><span><small>Büyük beher</small><b>${r.fixed.name}</b></span></span>
-          <span class="rs-mix" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(3.6 -1.2) rotate(-52 12 11) scale(.82)"><path d="M6 3.5h13"/><path d="M8 3.5V17a2.5 2.5 0 0 0 2.5 2.5h4A2.5 2.5 0 0 0 17 17V3.5"/><path d="M14 10.5h3M14 14.5h3"/></g><path class="dr" d="M5 14.8c1.3 1.7 2.2 2.9 2.2 4.1a2.2 2.2 0 0 1-4.4 0c0-1.2.9-2.4 2.2-4.1Z"/></svg></span>
           <span class="rs-item"><i>⚗️</i><span><small>Küçük beher</small><b>${r.added.name}</b></span></span>${r.virtual ? '<span class="r-virt">Yalnızca sanal deney</span>' : ''}`;
       }
       this.applyPanel(false);
@@ -422,6 +424,14 @@
         this.tempError('');
       }
       box.hidden = !need;
+      const nt = U.$('#nt-note'), nk = d.tFirst && d.tLast ? [d.reaction, d.tFirst, d.tLast].join('|') : '';
+      if (nt.dataset.k !== nk) {
+        nt.dataset.k = nk;
+        nt.innerHTML = nk ? `<p>${this.tempResult()}</p><details><summary><span>Model koşulları</span><span class="nt-short">Değerler model koşullarına aittir</span></summary><p class="nt-short">${this.tempResult()}</p><ul>${this.modelRules().map((x) => '<li>' + x + '</li>').join('')}</ul></details>` : '';
+        const dt = U.$('details', nt);
+        if (dt) dt.addEventListener('toggle', () => { if (dt.open) U.revealRange(U.$('#nt-note'), dt); });
+      }
+      nt.hidden = !nk;
       card.hidden = !S.reaction || (!!d.done[1] && !d.tFirst && !d.tLast);
       U.$('#notebook').classList.toggle('nt-on', !!need);
       T.Lab.setReadThermo(!!need);
@@ -458,10 +468,28 @@
         if (!matchMedia('(pointer: coarse)').matches) U.$('#obs-text').focus({ preventScroll: true });
       }
     },
+    /** Sonuç cümlesi: termometrenin gösterdiği model değerleri (öğrenci 0,1 °C farklı okusa da koşullarla çelişmez) */
+    tempResult() {
+      const f = (v) => '<b>' + v.toFixed(1).replace('.', ',') + '\u00a0°C</b>';
+      return `Bu sanal deneyde başlangıç sıcaklığı ${f(22)}, son sıcaklık ${f(S.reaction.obs.temp || 22)}’dir. Değerler seçilen model koşullarına aittir.`;
+    },
+    /** Model koşulları. Derişim tanımlı değildir: sıcaklıklar tepkimeye özel model değerleridir. */
+    modelRules() {
+      const r = S.reaction;
+      return [
+        `Büyük beher: ${r.fixed.vol ? r.fixed.vol + ' mL' : 'katı madde'}, küçük beher: ${r.added.vol} mL`,
+        'Başlangıç sıcaklığı: 22,0 °C',
+        'Sıcaklıklar model değeridir; derişimden hesaplanmaz.',
+        'Ortamla ısı alışverişi hesaba katılmaz.',
+        `Saat ${T.Lab.TIME_SCALE} kat hızlı: 1 saniye, modelde ${T.Lab.TIME_SCALE} saniyedir.`
+      ];
+    },
     /** Özet ve rapor için sıcaklık kaydı (yazılmadıysa boş) */
     tempNote() {
       const d = S.data, f = (v) => T.escapeHtml(v) + ' °C';
-      return [d.tFirst && 'İlk sıcaklık: ' + f(d.tFirst), d.tLast && 'Son sıcaklık: ' + f(d.tLast)].filter(Boolean).join(' · ');
+      const rec = [d.tFirst && 'İlk sıcaklık: ' + f(d.tFirst), d.tLast && 'Son sıcaklık: ' + f(d.tLast)].filter(Boolean).join(' · ');
+      if (d.tFirst && d.tLast && S.reaction) return rec + '<br>' + this.tempResult() + '<br><small>Model koşulları: ' + this.modelRules().map((x) => x.replace(/\.$/, '')).join(' · ') + '</small>';
+      return rec;
     },
     canCheck() {
       return ['reacting', 'done'].includes(T.Lab.state) || S.data.done[1];
