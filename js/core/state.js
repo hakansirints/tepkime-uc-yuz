@@ -21,6 +21,7 @@
       maxStage: 1,            // açılmış en yüksek aşama
       done: {},               // {1:true, ...}
       observation: '',        // öğrencinin gözlem metni
+      tFirst: '', tLast: '',  // öğrencinin kaydettiği başlangıç ve son sıcaklık (°C)
       obsTries: 0,
       model: { before: {}, after: {} }, // öğrencinin modeli
       hintsUsed: { before: 0, after: 0 },

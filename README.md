@@ -14,7 +14,7 @@ Ardından tarayıcıda `http://localhost:8765` adresini açın. Site ayrıca Git
 
 Her yüklemede `index.html` içindeki ortak sürüm etiketi (`?v=…`) yenilenir; böylece tarayıcılar eski dosyaları önbellekten kullanmaz.
 
-İlerleme tarayıcıda (localStorage) saklanır. Sağ üstteki ⚙️ menüsünde **Baştan başla** ilerlemeyi sıfırlar, 🏠 düğmesi ana sayfaya döner.
+İlerleme tarayıcıda (localStorage) saklanır. Sağ üstteki dişli simgesiyle açılan **Ayarlar** menüsünde **Baştan başla** ilerlemeyi sıfırlar, ev simgesi ana sayfaya döner.
 
 Arayüz Apple'ın "Liquid Glass" tasarım dilinden esinlenir: yarı saydam, bulanık cam yüzeyler ve hap biçimli denetimler. Açık ve koyu tema vardır. İlk açılışta sistem tercihi uygulanır, ⚙️ menüsündeki **Tema** seçeneğiyle değiştirilebilir. Aynı menüde **Ses**, **Rehber** ve **Yardım ve aşama haritası** da bulunur.
 
@@ -24,13 +24,18 @@ Masaüstünde deney masasının çevresinde bir laboratuvar odası görünür. T
 
 | # | Aşama | Öğrenci ne yapar? |
 |---|-------|-------------------|
-| 1 | **Gözlem** | 12 tepkimeden birini seçer, beheri sürükleyerek döker. Kabarcık, çökelek, sıcaklık değişimi ve duman gibi değişimleri izler, termometreyi okur. Gözlemini kendi cümleleriyle yazar. Bu aşamada formül yoktur, yalnızca madde adları kullanılır. Geri bildirim cevabı söylemez, yönlendirir. |
+| 1 | **Gözlem** | 12 tepkimeden birini seçer, gözlüğünü ve eldivenini takar, küçük beherdeki çözeltiyi büyük behere aktarır. Kabarcık, çökelek, sıcaklık değişimi ve duman gibi değişimleri izler, aktarmadan önce ilk, tepkime bitince son sıcaklığı termometreden okuyup kaydeder (±0,1 °C dışındaki değer kabul edilmez). Gözlemini kendi cümleleriyle yazar. Bu aşamada formül yoktur, yalnızca madde adları kullanılır. Geri bildirim cevabı söylemez, yönlendirir. |
 | 2 | **Modelini oluştur** | Tanecik havuzundan *Tepkime öncesi* ve *Tepkime sonrası* bölümlerine tanecik yerleştirir. Ortadaki *Tanecikler etkileşirken* bölümünde atomların yeniden düzenlenmesini izler. Canlı atom ve yük sayacı ve üç düzeyli destek vardır: yönlendirme, tanecik ipucu ve formül ipucu. |
 | 3 | **Atom takibi** | İzlenecek atomu içeren taneciğe dokunur, işaretli atomu animasyonda takip eder ve sonunda atomun hangi tanecikte olduğunu seçer. Ayrıca seyirci iyonu izler. |
 | 4 | **Modeli sına** | Modeli çalıştırır. Yok olan ya da yoktan ortaya çıkan atomlar kırmızı görünür. Model beş ölçüte göre sınanır: atom türleri, her türün atom sayısı, toplam yük, iyon/kristal gösterimi ve tanecik türleri. Geri bildirim cevabı vermez (örneğin “oksijen atomlarını yeniden say…”). |
 | 5 | **Üç gösterim** | Makroskobik kap, tanecik modeli ve denklem yan yana durur. Birinde bir öğe seçilince diğer ikisinde karşılığı vurgulanır. Hâl sembolleri (k, s, g, suda), katsayılar ve katalizör açıklanır. Aşama bir bağlantı sorusuyla biter. |
 | 6 | **Gösterimler arasında geçiş yap** | Üç görevde iki gösterim verilir, eksik olanı öğrenci oluşturur: makro + denklem → tanecik modeli, model + denklem → gözlem tahmini, makro + model → katsayı ve hâl. |
 | 7 | **Hatalı modeli geliştir** | Başka bir öğrencinin hatalı modeli verilir; hatalar baştan söylenmez. Öğrenci modeli çalıştırır, düzeltir ve düzeltmesini açık uçlu bir metinle gerekçelendirir. Sonunda öğrenme özeti gösterilir. |
+
+## Güvenlik ve sanal deneyler
+
+- Kurşun(II) nitrat + potasyum iyodür ile amonyak + hidroklorik asit (derişik) tepkimeleri **Yalnızca sanal deney** olarak işaretlidir; öğrencilerin bunları gerçek ortamda bireysel olarak yapması önerilmez. İşaret `js/data/reactions.js` içindeki `virtual: true` alanından gelir.
+- Her tepkimenin gerçek laboratuvar notu vardır. Ağır metal içeren atıklar lavaboya dökülmez, ayrı toplanır.
 
 ## Aşama rehberi
 

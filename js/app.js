@@ -207,7 +207,7 @@
                 <li data-id="${r.id}" class="${r.id === d.reaction ? 'on' : ''}${comp[r.id] ? ' done-mark' : ''}" tabindex="0" role="button" style="--i:${i}">
                   <span class="r-no">${String(r.no).padStart(2, '0')}</span>
                   <div class="r-main"><div class="r-name">${r.name}</div>
-                    <div class="r-pair"><span class="r-chip">${r.fixed.solid ? 'katı' : 'çözelti'}</span><span class="r-plus">+</span><span class="r-chip">çözelti</span>${r.id === d.reaction ? `<span class="wl-badge">Devam ediyor · Aşama ${cur}</span>` : ''}</div></div>
+                    <div class="r-pair"><span class="r-chip">${r.fixed.solid ? 'katı' : 'çözelti'}</span><span class="r-plus">+</span><span class="r-chip">çözelti</span>${r.virtual ? '<span class="r-virt">Yalnızca sanal deney</span>' : ''}${r.id === d.reaction ? `<span class="wl-badge">Devam ediyor · Aşama ${cur}</span>` : ''}</div></div>
                   <span class="r-go" aria-hidden="true">›</span></li>`).join('');
       const nDone = Object.keys(comp).filter((k) => comp[k]).length;
       const right = `
@@ -356,7 +356,7 @@
       const cols = r ? [r.fixed && r.fixed.color, r.added && r.added.color] : [];
       this._rxHtml = r ? `<span class="rx-tx" title="${title || 'Seçtiğin tepkime'}">${parts.map((p, i) =>
         `<span class="rx-nm"><i class="rx-kp" style="--c:${hex(cols[i])}"></i>${p}${i < parts.length - 1 ? ' <span class="rx-pl">+</span>' : ''}</span>`).join('')}</span>` +
-        '<button type="button" class="rx-lab" title="Laboratuvara bak" aria-label="Laboratuvara bak"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 2.8h6M10 2.8v6.4L4.5 18.6A1.7 1.7 0 0 0 6 21.2h12a1.7 1.7 0 0 0 1.5-2.6L14 9.2V2.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '';
+        '<button type="button" class="rx-lab" title="Laboratuvara bak" aria-label="Laboratuvara bak"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 2.8h6M10 2.8v6.4L4.5 18.6A1.7 1.7 0 0 0 6 21.2h12a1.7 1.7 0 0 0 1.5-2.6L14 9.2V2.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lab</span></button>' : '';
       top.innerHTML = this._rxHtml;
       top.hidden = !r;
       U.$$('#ws-body .ws-rx-foot').forEach((x) => x.remove());

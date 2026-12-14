@@ -4,7 +4,7 @@
   const U = T.U, P = T.Props, FX = T.FX, Mol = T.Mol;
 
   const KEY_TEXT = {
-    fixed: 'Sabit kaptaki çözelti', added: 'Eklenen çözelti', fixedSolid: 'Katı parçalar',
+    fixed: 'Büyük beherdeki çözelti', added: 'Küçük beherdeki çözelti', fixedSolid: 'Katı parçalar',
     gas: 'Gaz kabarcıkları', solid: 'Dipteki katı (çökelek)', solution: 'Karışımdaki çözelti', heat: 'Sıcaklık artışı', smoke: 'Beyaz duman'
   };
 

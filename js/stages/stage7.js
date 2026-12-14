@@ -569,7 +569,7 @@
         });
       });
       det.appendChild(h('div.summary-grid', null,
-        h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br><span class="muted">' + d.obsTries + ' denemede tamamlandı</span>' }),
+        h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br>' + (T.Stage1.tempNote() ? T.Stage1.tempNote() + '<br>' : '') + '<span class="muted">' + d.obsTries + ' denemede tamamlandı</span>' }),
         h('div.sum-card', { html: '<b>2 · Modelini oluştur</b>Kullanılan en yüksek destek düzeyi: ' + (hints ? hints + '. düzey' : 'destek kullanılmadı') }),
         h('div.sum-card', { html: '<b>3 · Atom takibi</b>' + (d.trackLog.length ? d.trackLog.length + ' atom izlendi' : 'Tamamlandı') }),
         h('div.sum-card', { html: '<b>4 · Modeli sına</b>Model ' + (d.testRuns || 1) + ' kez çalıştırıldı' }),
@@ -624,7 +624,7 @@
       el.innerHTML = `
         <h1>Tepkimenin Üç Yüzü · Öğrenci raporu</h1>
         <table class="pr-id">${row('Ad Soyad', esc(who) || '&nbsp;')}${row('Sınıf', esc(cls) || '&nbsp;')}${row('Tarih', new Date().toLocaleDateString('tr-TR'))}${row('Tepkime', esc(r.name))}</table>
-        <h2>1 · Gözlem</h2><p>“${esc(d.observation || '')}”</p><p class="pr-m">${d.obsTries || 1}. denemede kabul edildi.</p>
+        <h2>1 · Gözlem</h2><p>“${esc(d.observation || '')}”</p>${T.Stage1.tempNote() ? `<p>${T.Stage1.tempNote()}</p>` : ''}<p class="pr-m">${d.obsTries || 1}. denemede kabul edildi.</p>
         <h2>2 · Modelini oluştur</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
         <h2>3 · Atom takibi</h2><p>${microTxt}</p>
         <h2>4 · Modeli sına</h2><p>Beş ölçüt sağlandı: ${T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ')}.</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>

@@ -35,10 +35,10 @@
     const btn = d.createElement('button');
     btn.type = 'button';
     btn.id = 'btn-fullscreen';
-    btn.className = 'icon-btn';
+    btn.className = 'icon-btn has-lbl';
     const sync = () => {
       const on = !!fsEl();
-      btn.textContent = on ? '🗗' : '⛶';
+      btn.innerHTML = '<span class="ib-i" aria-hidden="true">' + (on ? '🗗' : '⛶') + '</span><span class="ib-l">' + (on ? 'Küçült' : 'Tam ekran') + '</span>';
       btn.title = on ? 'Tam ekrandan çık' : 'Tam ekran';
       btn.setAttribute('aria-label', btn.title);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -75,7 +75,7 @@
       '<div class="a2-txt"><b>Tam ekran için ana ekrana ekle</b>' +
       '<span>Paylaş <span class="a2-share" aria-hidden="true">⬆︎</span> düğmesine dokun, sonra <b>Ana Ekrana Ekle</b>. Ana ekrandaki simgeden açınca adres çubuğu görünmez.</span>' +
       '<span class="a2-note">Not: Ana ekrandan açılan uygulamada ilerleme ayrı tutulur.</span></div>' +
-      '<button type="button" class="a2-x" aria-label="Kapat">✕</button>';
+      '<button type="button" class="a2-x">Kapat</button>';
     card.querySelector('.a2-x').addEventListener('click', () => {
       store.set('tuy-a2hs-kapali', '1');
       card.classList.remove('show');

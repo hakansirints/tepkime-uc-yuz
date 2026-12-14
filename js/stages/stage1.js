@@ -16,9 +16,10 @@
             U.h('div.r-name', { text: r.name }),
             // ad iki maddeyi zaten içerir; altta yalnızca kaplardaki hâlleri kısa etiketle gösterilir
             U.h('div.r-pair', null,
-              U.h('span.r-chip', { title: 'Sabit kap: ' + r.fixed.name, text: r.fixed.solid ? 'katı' : 'çözelti' }),
+              U.h('span.r-chip', { title: 'Büyük beher: ' + r.fixed.name, text: r.fixed.solid ? 'katı' : 'çözelti' }),
               U.h('span.r-plus', { text: '+' }),
-              U.h('span.r-chip', { title: 'Eklenen: ' + r.added.name, text: 'çözelti' }))),
+              U.h('span.r-chip', { title: 'Küçük beher: ' + r.added.name, text: 'çözelti' }),
+              r.virtual ? U.h('span.r-virt', { text: 'Yalnızca sanal deney' }) : null)),
           U.h('span.r-go', { 'aria-hidden': 'true', text: '›' }));
         li.dataset.q = U.normTR(r.name + ' ' + r.fixed.name + ' ' + r.added.name);
         li.addEventListener('click', () => this.choose(r.id));
@@ -35,11 +36,11 @@
       });
       // aç / topla
       U.$('#rp-toggle').addEventListener('click', () => this.setPanel(!this.panelOpen));
-      U.$('#rp-summary').addEventListener('click', () => this.setPanel(true));
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.panelOpen && S.data.reaction && !U.$('#lab-ui').classList.contains('hidden')) this.setPanel(false); });
       window.addEventListener('resize', () => { if (!this.panelOpen) this.measurePanel(); });
       U.$('#btn-pour').addEventListener('click', () => { if (T.Lab.pour()) T.Audio.click(); });
       U.$('#btn-reset-exp').addEventListener('click', () => {
+        if (!S.data.done[1]) { S.data.tLast = ''; S.save(); }
         T.Lab.resetExperiment();
         this.refresh();
       });
@@ -52,11 +53,19 @@
         if (this.passed) { this.passed = false; this.setMainButton(); }
         U.$('#btn-check-obs').disabled = !this.canCheck();
       });
+      // sıcaklık kaydı: dökmeden önce ilk, tepkime bitince son değer termometreden okunur (±0,1 °C)
+      const nv = U.$('#nt-val');
+      nv.addEventListener('input', () => {
+        const v = nv.value.replace(/[^\d.,-]/g, '').replace(/\./g, ',');
+        if (v !== nv.value) nv.value = v;
+        this.tempError('');
+      });
+      U.$('#nt-card').addEventListener('submit', (e) => { e.preventDefault(); this.saveTemp(); });
       U.$('#btn-check-obs').addEventListener('click', () => this.onMainButton());
       T.Lab.on('state', (st) => { this.refresh(); if (st === 'idle' || st === 'ready') this.timer('hide'); });
       T.Lab.on('done', () => {
         this.timer('done');
-        const ta2 = U.$('#obs-text');
+        const ta2 = U.$(this.needTemp() ? '#nt-val' : '#obs-text');
         // dokunmatik ekranda klavye açılıp sahneyi kapatmasın
         if (!ta2.disabled && !matchMedia('(pointer: coarse)').matches) ta2.focus({ preventScroll: true });
       });
@@ -65,7 +74,11 @@
       T.Lab.on('done', () => this.graph('draw'));
       // güvenlik: ilk dökümden önce tek dokunuşla gözlük + eldiven
       T.Lab.beforePour = () => {
-        if (T.Lab.safetyWorn()) return true;
+        if (T.Lab.safetyWorn()) {
+          if (!this.needTemp()) return true;
+          this.askTemp();
+          return false;
+        }
         if (this.wide()) {
           // geniş ekranda kart yok: çubuktaki "Tak" düğmesi dikkat çeker, takınca döküm başlar
           this._pourAfterWear = true;
@@ -113,11 +126,15 @@
         const r = S.reaction, safe = r && r.safety && !this.wide() ? r.safety : '';
         if (safe) this._safeToast = r.id;
         T.Lab.wearSafety(); T.Audio.click();
-        U.toast('🥽🧤 Gözlük ve eldiven takıldı. İyi deneyler!' + (safe ? `<br>⚠️ <b>Gerçek laboratuvarda:</b> ${safe}` : ''), safe ? 7000 : 2600);
+        U.toast('🥽🧤 Gözlük ve eldiven takıldı. İyi deneyler!' + (safe ? `<br>⚠️ <b>${this.safeLabel(r)}:</b> ${safe}` : ''), safe ? 7000 : 2600);
       }
       this.safetyCard(false);
-      if (go && T.Lab.state === 'ready') setTimeout(() => { if (T.Lab.pour()) T.Audio.click(); }, 450);
+      if (this.needTemp() === 'first') this.askTemp(true);
+      else if (go && T.Lab.state === 'ready') setTimeout(() => { if (T.Lab.pour()) T.Audio.click(); }, 450);
     },
+    /** Öğrencinin kendisinin yapmaması gereken deneyler yalnızca sanal olarak işaretlenir (reactions.js: virtual) */
+    safeLabel(r) { return r && r.virtual ? 'Yalnızca sanal deney' : 'Gerçek laboratuvarda'; },
+    wearText(r) { return 'Gözlüğünü ve uygun eldivenini tak.' + (r && r.virtual ? '' : ' Gerçek laboratuvarda öğretmen gözetiminde çalış.'); },
     /** Geniş ekran (masaüstü / tablet): güvenlik ayrı kart değil, deney akışının ilk adımı */
     wide() { return matchMedia('(min-width: 901px) and (min-height: 561px)').matches; },
     syncSafety() {
@@ -131,35 +148,37 @@
       else if (!want || wide) this.safetyCard(false);
       this.flow();
     },
-    /** Deney akışı: Güvenlik → Dök ve karıştır → İzle → Yaz (adım şeridi + çubuktaki açıklama) */
+    /** Deney akışı: Güvenlik → Ölç → Aktar ve karıştır → İzle → Yaz (adım şeridi + çubuktaki açıklama) */
     flow() {
       const d = S.data, st = T.Lab.state, r = S.reaction;
       const worn = T.Lab.safetyWorn() || !!d.done[1];
-      const done = [worn, ['reacting', 'done'].includes(st) || !!d.done[1], st === 'done' || !!d.done[1], !!d.done[1]];
+      const done = [worn, !!d.tFirst || !!d.done[1], ['reacting', 'done'].includes(st) || !!d.done[1], st === 'done' || !!d.done[1], !!d.done[1]];
       const cur = r ? done.indexOf(false) : -1;
       U.$$('#dock-flow li').forEach((li, i) => {
         li.classList.toggle('done', done[i]);
         li.classList.toggle('cur', i === cur);
-        li.querySelector('i').textContent = done[i] ? '✓' : ['🥽', '⤵', '👀', '✍️'][i];
+        li.querySelector('i').textContent = done[i] ? '✓' : ['🥽', '🌡', '⤵', '👀', '✍️'][i];
       });
       const hint = U.$('#dock-hint');
       let h;
       if (!r) h = '<b>Tepkime seç.</b> Soldaki listeden bir madde çifti seç.';
-      else if (!worn && st === 'ready') h = '<b>Önce güvenlik.</b> Deneye başlamadan gözlüğünü ve eldivenini tak.';
-      else if (st === 'ready') h = '<b>Hazırsın.</b> Beheri sabit kabın üzerine sürükle ya da otomatik dök.';
-      else if (st === 'pouring') h = '<b>Dökülüyor…</b> Kabın içini ve termometreyi izle.';
-      else if (st === 'reacting') h = '<b>Dikkatle izle.</b> Kabın içi ve termometre değişiyor mu?';
-      else if (st === 'done') h = '<b>Gözlemini yaz.</b> Gördüklerini sağdaki deftere yaz. Tekrar izlemek için ↺.';
+      else if (!worn && st === 'ready') h = '<b>Önce güvenlik.</b> ' + this.wearText(r);
+      else if (this.needTemp() === 'first') h = '<b>İlk sıcaklığı oku.</b> Termometredeki değeri sağdaki deftere yaz ve kaydet.';
+      else if (st === 'ready') h = '<b>Hazırsın.</b> Küçük beherdeki çözeltiyi büyük behere aktar: beheri sürükle ya da düğmeye bas.';
+      else if (st === 'pouring') h = '<b>Aktarılıyor…</b> Karışımı ve termometreyi gözlemle.';
+      else if (st === 'reacting') h = '<b>Dikkatle izle.</b> Karışım ve termometre değişiyor mu?';
+      else if (this.needTemp() === 'last') h = '<b>Son sıcaklığı oku.</b> Termometredeki değeri sağdaki deftere yaz ve kaydet.';
+      else if (st === 'done') h = '<b>Gözlemini yaz.</b> Gördüklerini sağdaki deftere yaz. Tekrar izlemek için Yenile.';
       else h = '<b>Hazırlanıyor…</b>';
       // gerçek laboratuvar güvenlik notu (tepkimeye özel): dökmeden önce görünür
       const safe = r && r.safety && st === 'ready' ? r.safety : '';
-      if (safe) h += `<span class="dock-safe"><b>⚠️ Gerçek laboratuvarda:</b> ${safe}</span>`;
+      if (safe) h += `<span class="dock-safe${r.virtual ? ' virt' : ''}"><b>⚠️ ${this.safeLabel(r)}:</b> ${safe}</span>`;
       if (hint.innerHTML !== h) hint.innerHTML = h;
       // dar ekranda açıklama satırı yok: not güvenlik kartında, kart yoksa (gözlük takılıysa) bir kez bildirim olarak çıkar
       const scTxt = U.$('#safety-card .sc-txt span');
-      const scH = 'Deneye başlamadan gözlüğünü ve eldivenini tak.' + (safe ? `<small class="sc-safe">⚠️ <b>Gerçek laboratuvarda:</b> ${safe}</small>` : '');
+      const scH = this.wearText(r) + (r && r.virtual ? '<em class="r-virt">Yalnızca sanal deney</em>' : '') + (safe ? `<small class="sc-safe${r.virtual ? ' virt' : ''}">⚠️ <b>${this.safeLabel(r)}:</b> ${safe}</small>` : '');
       if (scTxt.innerHTML !== scH) scTxt.innerHTML = scH;
-      if (safe && worn && !this.wide() && this._safeToast !== r.id) { this._safeToast = r.id; U.toast(`⚠️ <b>Gerçek laboratuvarda:</b><br>${safe}`, 6500); }
+      if (safe && worn && !this.wide() && this._safeToast !== r.id) { this._safeToast = r.id; U.toast(`⚠️ <b>${this.safeLabel(r)}:</b><br>${safe}`, 6500); }
     },
     /* ---------- Canlı sıcaklık–zaman grafiği ----------
        Termometredeki sayıyı eğriye çevirir: "ısındı" gözlemi nicel kanıta dönüşür.
@@ -193,7 +212,9 @@
       const col = (n, f) => (css.getPropertyValue(n).trim() || f);
       const cText = col('--text', '#fff'), cMuted = col('--muted', '#999'), cLine = col('--line-strong', 'rgba(127,127,127,.35)');
       const now = log.length ? log[log.length - 1][1] : T.Lab.thermo.temp;
-      U.$('#temp-graph .tg-now').textContent = now.toFixed(1).replace('.', ',') + ' °C';
+      // değer termometreden okunsun diye son sıcaklık kaydedilene kadar sayı burada yazmaz
+      const open = !!S.data.tLast || !!S.data.done[1];
+      U.$('#temp-graph .tg-now').textContent = open ? now.toFixed(1).replace('.', ',') + ' °C' : '';
       // eksen aralıkları: x tüm gözlem süresi; y başlangıç sıcaklığını ve ölçümleri kapsar
       const xMax = T.Lab.obsDuration() * SPEED;
       let lo = T0 - 1, hi = T0 + 1;
@@ -234,7 +255,7 @@
         const p = log[log.length - 1];
         g.fillStyle = cText; g.beginPath(); g.arc(px(Math.min(xMax, p[0] * SPEED)), py(p[1]), 3, 0, Math.PI * 2); g.fill();
       }
-      U.$('#tg-canvas').setAttribute('aria-label', `Sıcaklık ${T0} °C'den ${now.toFixed(1).replace('.', ',')} °C'ye`);
+      U.$('#tg-canvas').setAttribute('aria-label', open ? `Sıcaklık ${T0} °C'den ${now.toFixed(1).replace('.', ',')} °C'ye` : 'Sıcaklığın zamana göre değişimi');
     },
     enter() {
       this.build();
@@ -331,9 +352,9 @@
       if (r && sum.dataset.id !== r.id) {
         sum.dataset.id = r.id;
         sum.innerHTML = `
-          <span class="rs-item"><i>${r.fixed.solid ? '🪨' : '🧪'}</i><span><small>Sabit kap</small><b>${r.fixed.name}</b></span></span>
-          <span class="rs-plus" aria-hidden="true">+</span>
-          <span class="rs-item"><i>⚗️</i><span><small>Eklenen</small><b>${r.added.name}</b></span></span>`;
+          <span class="rs-item"><i>${r.fixed.solid ? '🪨' : '🧪'}</i><span><small>Büyük beher</small><b>${r.fixed.name}</b></span></span>
+          <span class="rs-mix" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(3.6 -1.2) rotate(-52 12 11) scale(.82)"><path d="M6 3.5h13"/><path d="M8 3.5V17a2.5 2.5 0 0 0 2.5 2.5h4A2.5 2.5 0 0 0 17 17V3.5"/><path d="M14 10.5h3M14 14.5h3"/></g><path class="dr" d="M5 14.8c1.3 1.7 2.2 2.9 2.2 4.1a2.2 2.2 0 0 1-4.4 0c0-1.2.9-2.4 2.2-4.1Z"/></svg></span>
+          <span class="rs-item"><i>⚗️</i><span><small>Küçük beher</small><b>${r.added.name}</b></span></span>${r.virtual ? '<span class="r-virt">Yalnızca sanal deney</span>' : ''}`;
       }
       this.applyPanel(false);
     },
@@ -356,7 +377,8 @@
       const tg = U.$('#rp-toggle');
       tg.hidden = !r;
       tg.setAttribute('aria-expanded', String(open));
-      tg.querySelector('.rp-toggle-txt').textContent = open ? 'Kapat' : 'Değiştir';
+      tg.title = open ? 'Listeyi kapat' : 'Tepkimeyi değiştir';
+      tg.setAttribute('aria-label', tg.title);
       U.$('#rp-kicker').textContent = open ? 'Deney dolabı' : 'Seçilen maddeler';
       U.$('#rp-title').hidden = !open; // toplanınca başlık yerine seçilen maddeler görünür
       if (!open) this.measurePanel();
@@ -372,6 +394,74 @@
       const cs = getComputedStyle(p);
       const h = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + U.$('.rp-head', p).offsetHeight + 10 + U.$('#rp-summary').offsetHeight;
       p.style.setProperty('--rp-ch', Math.ceil(h) + 'px');
+    },
+    /** Termometreden okunması gereken değer: 'first' (dökmeden önce), 'last' (tepkime bitince) ya da '' */
+    needTemp() {
+      const d = S.data, st = T.Lab.state;
+      if (!S.reaction || d.done[1]) return '';
+      if (st === 'ready' && !d.tFirst) return 'first';
+      if (st === 'done' && !d.tLast) return 'last';
+      return '';
+    },
+    syncTemps() {
+      const d = S.data, need = this.needTemp(), card = U.$('#nt-card'), box = U.$('#nt-in');
+      const changed = card.dataset.need !== need;
+      card.dataset.need = need;
+      [['first', d.tFirst], ['last', d.tLast]].forEach(([k, v]) => {
+        const c = U.$(`.nt-cell[data-t=${k}]`, card), on = need === k;
+        c.classList.toggle('on', on);
+        c.classList.toggle('done', !!v);
+        c.classList.toggle('wait', !on && !v);
+        const t = U.$('.nt-v', c), h = v ? `${T.escapeHtml(v)} <i>°C</i>` : on ? '' : k === 'last' ? 'Tepkimeden sonra' : '—';
+        if (t.innerHTML !== h) t.innerHTML = h;
+        if (on && box.parentNode !== c) c.appendChild(box);
+      });
+      if (changed) {
+        U.$('#nt-val').value = '';
+        U.$('#nt-val').setAttribute('aria-label', (need === 'last' ? 'Son' : 'İlk') + ' sıcaklık, °C');
+        this.tempError('');
+      }
+      box.hidden = !need;
+      card.hidden = !S.reaction || (!!d.done[1] && !d.tFirst && !d.tLast);
+      U.$('#notebook').classList.toggle('nt-on', !!need);
+      T.Lab.setReadThermo(!!need);
+    },
+    tempError(msg) {
+      const e = U.$('#nt-err'), i = U.$('#nt-val');
+      e.hidden = !msg; e.textContent = msg;
+      i.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      U.$('#nt-card').classList.toggle('bad', !!msg);
+    },
+    /** Defteri aç ve sıcaklık kartını göster */
+    askTemp(quiet) {
+      if (T.Mobile && T.Mobile.openPane) T.Mobile.openPane('nb', true);
+      const c = U.$('#nt-card');
+      c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+      if (!quiet) U.toast(this.needTemp() === 'last' ? '🌡 Önce son sıcaklığı termometreden oku ve kaydet.' : '🌡 Önce ilk sıcaklığı termometreden oku ve kaydet.');
+      if (!matchMedia('(pointer: coarse)').matches) U.$('#nt-val').focus({ preventScroll: true });
+    },
+    saveTemp() {
+      const need = this.needTemp(), i = U.$('#nt-val'), raw = i.value.trim();
+      if (!need) return;
+      const bad = (m) => { this.tempError(m); T.Audio.error(); if (matchMedia('(pointer: coarse)').matches) i.blur(); /* klavye kapansın, termometre görünsün */ else { i.focus({ preventScroll: true }); i.select(); } U.revealRange(U.$('#nt-card'), U.$('#nt-err')); };
+      if (!/^-?\d+(,\d+)?$/.test(raw)) { bad('Göstergedeki sayıyı yaz. Örnek yazım: 18,5'); return; }
+      const v = parseFloat(raw.replace(',', '.')), real = Math.round(T.Lab.thermo.temp * 10) / 10;
+      if (Math.abs(v - real) > 0.1 + 1e-6) { bad('Göstergeye yeniden bak: yazdığın değer termometreden 0,1 °C’den fazla farklı.'); return; }
+      S.data[need === 'first' ? 'tFirst' : 'tLast'] = /,/.test(raw) ? raw : raw + ',0';
+      S.save();
+      T.Audio.success();
+      i.blur();
+      this.refresh();
+      if (need === 'first') { if (T.Mobile && T.Mobile.openPane) T.Mobile.openPane('nb', false); }
+      else {
+        this.graph('draw');
+        if (!matchMedia('(pointer: coarse)').matches) U.$('#obs-text').focus({ preventScroll: true });
+      }
+    },
+    /** Özet ve rapor için sıcaklık kaydı (yazılmadıysa boş) */
+    tempNote() {
+      const d = S.data, f = (v) => T.escapeHtml(v) + ' °C';
+      return [d.tFirst && 'İlk sıcaklık: ' + f(d.tFirst), d.tLast && 'Son sıcaklık: ' + f(d.tLast)].filter(Boolean).join(' · ');
     },
     canCheck() {
       return ['reacting', 'done'].includes(T.Lab.state) || S.data.done[1];
@@ -389,13 +479,15 @@
       const chk = (id, done, now) => { const el = U.$('#' + id); el.classList.toggle('done', done); el.classList.toggle('now', !done && now); };
       const poured = ['reacting', 'done'].includes(st) || st === 'pouring';
       chk('chk-select', !!r, !r);
-      chk('chk-pour', ['reacting', 'done'].includes(st) || !!d.done[1], !!r && st === 'ready');
+      chk('chk-first', !!d.tFirst || !!d.done[1], !!r && st === 'ready');
+      chk('chk-pour', ['reacting', 'done'].includes(st) || !!d.done[1], !!r && st === 'ready' && !!d.tFirst);
       chk('chk-watch', st === 'done' || !!d.done[1], poured);
       chk('chk-write', !!d.done[1], st === 'done' || st === 'reacting');
       U.$('#btn-pour').disabled = st !== 'ready';
       U.$('#btn-reset-exp').disabled = !r || st === 'ready' || st === 'pouring';
       const ta = U.$('#obs-text');
       ta.disabled = !this.canCheck();
+      this.syncTemps();
       ta.placeholder = ta.disabled ? 'Önce deneyi yap, sonra gördüklerini buraya yaz…' : 'Örnek başlangıç: “Maddeler karıştırıldığında…”';
       this.flow();
       this.setMainButton();
@@ -414,6 +506,11 @@
     },
     onMainButton() {
       if (this.passed) { T.App.go(2); return; }
+      if (!S.data.done[1] && !S.data.tLast) {
+        if (this.needTemp() === 'last') this.askTemp();
+        else U.toast('🌡 Tepkime bitsin, sonra son sıcaklığı termometreden oku ve kaydet.');
+        return;
+      }
       const r = S.reaction;
       const text = U.$('#obs-text').value;
       this.tries = (this.tries || 0) + 1;

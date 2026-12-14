@@ -124,7 +124,8 @@
 
   def({
     id: 'nh3_hcl',
-    safety: 'Derişik amonyak ve derişik hidroklorik asidin buharları solunmamalıdır. Çeker ocakta ve öğretmen gözetiminde çalışılır.',
+    virtual: true, // öğrenci gerçek ortamda kendisi yapmaz
+    safety: 'Derişik amonyak ve hidroklorik asit buharları solunum yollarına zarar verir. Bu deneyi gerçek ortamda kendin yapma.',
     name: 'Amonyak + Hidroklorik asit',
     fixed: { name: 'Amonyak çözeltisi', state: 'sulu çözelti', vol: 90, color: 0xf3f6f8, opacity: 0.18 },
     added: { name: 'Hidroklorik asit çözeltisi (derişik)', state: 'sulu çözelti', vol: 50, color: 0xf2f8fc, opacity: 0.18 },
@@ -153,7 +154,8 @@
   /* ---------------- ÇÖKELEK ---------------- */
   def({
     id: 'pbno32_ki',
-    safety: 'Kurşun bileşikleri zehirlidir. Eldivenle ve öğretmen gözetiminde çalışılır; atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
+    virtual: true, // öğrenci gerçek ortamda kendisi yapmaz
+    safety: 'Kurşun bileşikleri zehirlidir. Bu deneyi gerçek ortamda kendin yapma. Ağır metal içeren atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Kurşun(II) nitrat + Potasyum iyodür',
     fixed: { name: 'Kurşun(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xf3f6f8, opacity: 0.17 },
@@ -174,7 +176,7 @@
 
   def({
     id: 'agno3_hcl',
-    safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır.',
+    safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Gümüş nitrat + Hidroklorik asit',
     fixed: { name: 'Gümüş nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 50, color: 0xf2f8fc, opacity: 0.18 },
@@ -237,7 +239,7 @@
 
   def({
     id: 'agno3_ki',
-    safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır.',
+    safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Gümüş nitrat + Potasyum iyodür',
     fixed: { name: 'Gümüş nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 50, color: 0xf3f6f8, opacity: 0.17 },

@@ -156,6 +156,10 @@
     });
     const camBtn = document.getElementById('btn-cam-reset');
     if (camBtn) camBtn.addEventListener('click', () => { if (Lab.reaction) Lab.autoView(); else Lab.setView('bench'); });
+    [['btn-cam-in', 0.8], ['btn-cam-out', 1.25]].forEach(([id, f]) => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', () => { Lab.controls._zoom(f); Lab.wake(1.5); });
+    });
 
     Lab._bindPointer(canvas);
     Lab._makeTags();
@@ -301,13 +305,13 @@
      2) Aşamaya göre görünüm: kapların kapladığı kutu, boş alanın belli bir oranını dolduracak uzaklıktan gösterilir. */
   const FOV = 40;
   const FRAME = { h: 0.55, w: 0.9 }; // kutu, boş alanın yüksekliğinin %55'ini, genişliğinin %90'ını geçmez
-  const COVER = ['#topbar', '#obs-timer', '#reaction-panel', '#m-rail', '#notebook', '#temp-graph', '#lab-dock', '#safety-card'];
+  const COVER = ['#topbar', '#obs-timer', '#reaction-panel', '#m-rail', '#notebook', '#temp-graph', '#lab-dock', '#safety-card', '#cam-ctl'];
   Lab.freeRect = function () {
     const W = Lab._cw || window.innerWidth, H = Lab._ch || window.innerHeight;
     const f = { l: 0, t: 0, r: W, b: H };
     COVER.forEach((sel) => {
       const el = document.querySelector(sel);
-      if (!el) return;
+      if (!el || (sel === '#cam-ctl' && document.documentElement.classList.contains('phone-l'))) return; // telefonda alan dar: görünüm düğmeleri sahnenin üstünde durur
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.3 || el.classList.contains('hidden')) return;
       const r = el.getBoundingClientRect();
@@ -357,9 +361,22 @@
     const F = Lab.fixedHome, A = Lab.addedHome, by = BY();
     const fx = Lab.fixed, ad = Lab.added;
     const thermoX = F.x - 0.14;
+    // küçük ekranda termometre okunurken kadraj termometre ve büyük behere daralır: sayı büyür
+    if (Lab.readThermo && document.documentElement.classList.contains('phone-l')) return [thermoX, F.x + 0.012, by, by + 0.1, F.z];
     if (state === 'reacting') return [thermoX, F.x + fx.R + 0.01, by, by + fx.H + 0.02, F.z];
     if (state === 'pouring') return [F.x - fx.R - 0.02, A.x + ad.R + 0.01, by, by + fx.H + 0.09, (F.z + A.z) / 2];
     return [thermoX, A.x + ad.R + 0.01, by, by + fx.H + 0.02, (F.z + A.z) / 2];
+  };
+  Lab.readThermo = false; // öğrenciden termometre değeri isteniyor mu (stage1.js)
+  Lab.thermoFocus = () => Lab.thermo.meter.position.clone().add(new THREE.Vector3(0, 0.05, 0));
+  Lab.setReadThermo = function (on) {
+    on = !!on;
+    if (on === Lab.readThermo) return;
+    Lab.readThermo = on;
+    if (!Lab.ready || !Lab.controls.focus) return;
+    const [x0, x1, y0, y1, z] = Lab._interest(Lab.state);
+    if (document.documentElement.classList.contains('phone-l') && !Lab.controls.userMoved) { Lab.autoView(); return; }
+    Lab.controls.focus = on ? Lab.thermoFocus() : new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, z);
   };
   Lab.autoView = function (state, instant) {
     if (!Lab.ready) return;
@@ -375,7 +392,8 @@
     const radius = U.clamp(Math.max(dh, dw) * 1.08, L.rMin, 1.2);
     const target = new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, z);
     const c = Lab.controls;
-    c.focus = target.clone();
+    // sıcaklık okunacakken yaklaşma termometreye doğru çekilir
+    c.focus = Lab.readThermo ? Lab.thermoFocus() : target.clone();
     // kaydırma kapların çevresinde kalır: kaplar boş alanın dışına itilemez
     const limits = Object.assign({}, L, { xMin: target.x - 0.28, xMax: target.x + 0.28, zMin: target.z - 0.22, zMax: target.z + 0.22 });
     // oda açıkken bakış alçalır: kapların arkasında oda görünür (tepkimede sıvı yüzeyi de görünsün diye biraz daha yukarıdan)
@@ -405,8 +423,8 @@
     for (const k in Lab.tags) {
       const t = Lab.tags[k];
       let html = '';
-      if (k === 'fixed') html = r ? `Sabit kap<small>${r.fixed.name}</small>` : 'Sabit kap<small>boş</small>';
-      if (k === 'added') html = r ? (Lab.state === 'ready' ? `Eklenen beher<small>${r.added.name}</small>` : `Eklenen beher<small>${r.added.name}</small>`) : '';
+      if (k === 'fixed') html = r ? `Büyük beher<small>${r.fixed.name}</small>` : 'Büyük beher<small>boş</small>';
+      if (k === 'added') html = r ? (Lab.state === 'ready' ? `Küçük beher<small>${r.added.name}</small>` : `Küçük beher<small>${r.added.name}</small>`) : '';
       if (k === 'temp') html = `🌡 ${Lab.thermo.temp.toFixed(1).replace('.', ',')} °C`;
       if (t.html !== html) { t.el.innerHTML = html; t.html = html; }
       t.el.classList.toggle('drag', k === 'added' && Lab.state === 'ready');
@@ -437,7 +455,7 @@
     Lab.sim = null;
     if (!r) {
       Lab.fixed.volume = 0; Lab.added.volume = 0;
-      Lab.fixed.setLabel('Sabit kap'); Lab.added.setLabel('Eklenen');
+      Lab.fixed.setLabel('Büyük beher'); Lab.added.setLabel('Küçük beher');
       Lab.state = 'idle';
       Lab.emit('state', Lab.state);
       return;
@@ -645,8 +663,11 @@
     const t = s.t, o = r.obs, m = s.mixed;
     // sıcaklık
     const T0 = 22.0, Tf = o.temp || 22;
-    const temp = T0 + (Tf - T0) * Math.pow(m, 0.9) * (1 - Math.exp(-t / 2.4));
-    Lab.thermo.set(temp + (Math.random() - 0.5) * 0.02);
+    // gözlem süresi dolmadan hemen önce değer sabitlenir: öğrenci son sıcaklığı sabit ekrandan okur
+    const tEnd = Lab.obsDuration(r) - 0.6, steady = t >= tEnd;
+    const rise = steady ? 1 : (1 - Math.exp(-t / 2.4)) / (1 - Math.exp(-tEnd / 2.4));
+    const temp = T0 + (Tf - T0) * Math.pow(m, 0.9) * rise;
+    Lab.thermo.set(steady ? temp : temp + (Math.random() - 0.5) * 0.02);
     // sıcaklık–zaman kaydı (grafik için): 0,1 sn simülasyon aralıkla, gözlem penceresi + birkaç sn
     s.log = s.log || [];
     if (t < Lab.obsDuration() + 4 && (!s.log.length || t - s.log[s.log.length - 1][0] >= 0.1)) s.log.push([t, Lab.thermo.temp]);

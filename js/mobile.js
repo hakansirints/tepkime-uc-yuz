@@ -490,5 +490,10 @@
     const k = secs.findIndex((s) => s.contains(el));
     return k >= 0 ? $$('button', tabsEl)[k] || null : null;
   }
-  T.Mobile = { apply, show: (i) => show(i, true), openTip: () => openTip(), closeTip, tabFor, get on() { return on; } };
+  /** 1. aşama: panel düğmesine basılmış gibi aç / kapat ('mat' | 'nb' | 'graph') */
+  function openPane(n, want) {
+    const b = on && rail && html.classList.contains('m-lab') ? $('[data-p=' + n + ']', rail) : null;
+    if (b && html.classList.contains('m-p-' + n) !== want) b.click();
+  }
+  T.Mobile = { openPane, apply, show: (i) => show(i, true), openTip: () => openTip(), closeTip, tabFor, get on() { return on; } };
 })();

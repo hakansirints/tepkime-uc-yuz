@@ -53,10 +53,12 @@
       if (L.state === 'ready') {
         if (!L.safetyWorn()) { if (T.Stage1.wear) T.Stage1.wear(); else L.wearSafety(); }
         await wait(300);
+        if (!S().data.tFirst) { S().data.tFirst = L.thermo.temp.toFixed(1).replace('.', ','); S().save(); T.Stage1.refresh(); }
         L.pour();
       }
       toast('🧪 Test: deney yapılıyor, gözlem süresi bekleniyor…');
       if (!(await until(() => L.state === 'done', 90000))) { toast('🧪 Test: deney bitmedi.'); return; }
+      if (!S().data.tLast) { S().data.tLast = L.thermo.temp.toFixed(1).replace('.', ','); S().save(); T.Stage1.refresh(); }
       const ta = $('#obs-text');
       ta.disabled = false;
       ta.value = R().okText || 'Karışımda gözle görülür bir değişim oldu.';
@@ -169,7 +171,7 @@
   function resetStage(n) {
     const d = S().data;
     if (n === 1) {
-      d.observation = ''; d.obsTries = 0;
+      d.observation = ''; d.obsTries = 0; d.tFirst = ''; d.tLast = '';
       if (T.Stage1) T.Stage1.passed = false;
       const fb = $('#obs-feedback'); if (fb) fb.classList.add('hidden');
     } else if (n === 2) {

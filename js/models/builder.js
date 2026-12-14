@@ -54,8 +54,8 @@
       // bölgeler
       const mk = (key, aq) => {
         const r = REG[key];
-        const focusBtn = h('button.pbtn', { title: 'Bu bölümü büyüt (diğerlerini gizle)', 'aria-label': 'Büyüt', text: '⤢' });
-        const hideBtn = h('button.pbtn', { title: 'Bu bölümü gizle', 'aria-label': 'Gizle', text: '−' });
+        const focusBtn = h('button.pbtn', { title: 'Bu bölümü büyüt (diğerlerini gizle)', 'aria-label': 'Büyüt', text: 'Büyüt' });
+        const hideBtn = h('button.pbtn', { title: 'Bu bölümü gizle', 'aria-label': 'Gizle', text: 'Gizle' });
         focusBtn.addEventListener('click', (e) => { e.stopPropagation(); this.focusRegion(key); });
         hideBtn.addEventListener('click', (e) => { e.stopPropagation(); this.toggleRegion(key, false); });
         const strip = h('button.pstrip', { title: r.title + ' — göster' }, h('span.n', { text: String(r.n) }), h('span.vt', { text: r.title }));
@@ -170,7 +170,8 @@
         this.regEl[k].classList.toggle('collapsed', !this.open[k]);
         const only = Object.keys(this.open).every((x) => this.open[x] === (x === k));
         const fb = this.regEl[k].querySelector('.pbtn');
-        fb.textContent = only ? '⤡' : '⤢';
+        fb.textContent = only ? 'Tümünü göster' : 'Büyüt';
+        fb.setAttribute('aria-label', fb.textContent);
         fb.title = only ? 'Tüm bölümleri göster' : 'Bu bölümü büyüt (diğerlerini gizle)';
       });
       // kameralar, panel boyutu değişince görüntüleyici tarafından yeniden sığdırılır
