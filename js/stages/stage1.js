@@ -48,6 +48,8 @@
       ta.addEventListener('input', () => {
         S.data.observation = ta.value;
         S.save();
+        // yazdıkça: anlaşılan ölçüt maviye döner (doğruluğu Kontrol et söyler)
+        clearTimeout(this._lv); this._lv = setTimeout(() => this.live(), 200);
         if (this.passed) { this.passed = false; this.setMainButton(); }
         U.$('#btn-check-obs').disabled = !this.canCheck();
       });
@@ -267,6 +269,7 @@
       U.$('#obs-text').value = d.observation || '';
       this.passed = !!d.done[1];
       this.criteria(this.passed ? (d.obsTeacher ? 't' : 'o') : '', this.passed ? (d.obsTeacher ? 't' : 'o') : '');
+      if (!this.passed) { this.checkedText = null; this.live(); }
       if (this.passed && d.obsTeacher) this.teacherNote();
       else if (this.passed) U.feedback(U.$('#obs-feedback'), 'ok', 'Gözlemin onaylandı', 'Bu aşamayı tamamladın. İstersen deneyi tekrar izleyebilirsin.');
       this.refresh();
@@ -326,7 +329,7 @@
         T.Lab.setReaction(T.REACTIONS[id]);
         U.$('#obs-text').value = '';
         this.criteria('', '');
-        this.lastText = ''; this.unsure = 0; this.misses = 0;
+        this.lastText = ''; this.checkedText = null; this.unsure = 0; this.misses = 0;
         U.$('#obs-feedback').classList.add('hidden');
         this.passed = false;
         this.tries = 0;
@@ -525,11 +528,19 @@
       const set = (k, st) => {
         const el = U.$('#obs-crit [data-c=' + k + ']');
         el.className = st ? 'c-' + st : '';
-        U.$('i', el).textContent = { o: '✓', x: '!', t: '…' }[st] || '○';
-        U.$('.sr-only', el).textContent = { o: ': tamam', w: ': eksik', x: ': yeniden bak', t: ': öğretmen değerlendirecek' }[st] || '';
+        U.$('i', el).textContent = { o: '✓', x: '!', t: '…', r: '•' }[st] || '○';
+        U.$('.sr-only', el).textContent = { o: ': tamam', w: ': eksik', x: ': yeniden bak', t: ': öğretmen değerlendirecek', r: ': anlaşıldı, henüz denetlenmedi' }[st] || '';
+        el.title = st === 'r' ? 'Yazdığın anlaşıldı. Doğru olup olmadığını Gözlemi kontrol et söyler.' : '';
       };
       if (see != null) { set('see', see); set('temp', temp); }
       set('num', S.data.tFirst && S.data.tLast ? 'o' : '');
+    },
+    /** yazarken tanıma: yalnızca anlaşıldı mı; denetlenen metin değişmediyse denetimin sonucu kalır */
+    live() {
+      const ta = U.$('#obs-text'), r = S.reaction;
+      if (!r || this.passed || U.normTR(ta.value) === this.checkedText) return;
+      const k = T.Eval.recognize(ta.value, r);
+      this.criteria(k.see ? 'r' : '', k.temp ? 'r' : '');
     },
     teacherNote() {
       U.feedback(U.$('#obs-feedback'), 'info', 'Öğretmenin değerlendirecek', 'Gözlemin yazdığın gibi kaydedildi. Sonundaki öğrenci raporunda “öğretmen değerlendirmesi bekliyor” yazar.');
@@ -586,6 +597,7 @@
         U.$('#obs-feedback [data-a=teacher]').addEventListener('click', () => this.toTeacher());
       }
       this.criteria(res.see, res.temp);
+      this.checkedText = U.normTR(text);
       if (res.kind === 'ok') {
         this.passed = true;
         S.data.observation = text;

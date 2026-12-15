@@ -68,7 +68,7 @@
         check: () => T.Lab.state === 'done' || !!d().done[1] },
       { short: 'Gözlemini yaz ve kontrol ettir',
         key: 'Gördüğünü <b>deftere yaz</b>, sonra <b>Kontrol et</b>.',
-        text: 'Önce <b>son sıcaklığı</b> termometreden oku ve kaydet. Sonra <b>kapta gördüğünü</b> ve <b>sıcaklığın yönünü</b> kendi cümlelerinle yaz. Formül ya da tanecik adı gerekmez. Üç ölçüt ayrı ayrı işaretlenir; eksikse cevap söylenmez, ipucu verilir.',
+        text: 'Önce <b>son sıcaklığı</b> termometreden oku ve kaydet. Sonra <b>kapta gördüğünü</b> ve <b>sıcaklığın yönünü</b> kendi cümlelerinle yaz. Formül ya da tanecik adı gerekmez. Yazdıkça anlaşılan ölçüt maviye döner; doğru olup olmadığını <b>Kontrol et</b> söyler. Eksikse cevap söylenmez, ipucu verilir.',
         target: first(() => (T.Stage1.needTemp() ? $('#nt-card') : null), () => $('#obs-text'), () => $('#m-rail [data-p=nb]')),
         check: () => !!d().done[1] }
     ] },

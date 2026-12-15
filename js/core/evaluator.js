@@ -7,8 +7,38 @@
   /* ----------------------------------------------------------
      1) GÖZLEM DEĞERLENDİRME
      ---------------------------------------------------------- */
+  /* Türkçe harfsiz yazım ("sicaklik dustu") Türkçe harfli yazımla aynı sayılır: metin de anahtar sözcükler de sadeleştirilir. */
+  const FOLD = { ı: 'i', ş: 's', ğ: 'g', ü: 'u', ö: 'o', ç: 'c', â: 'a', î: 'i', û: 'u' };
+  const fold = (s) => s.replace(/[ışğüöçâîû]/g, (c) => FOLD[c]);
+  const F = (re) => new RegExp(fold(re.source), re.flags);
+  /* tek harflik yazım hatası ("sıcaklı", "sıcalık", "kabarck") yalnızca uzun anahtar sözcüklerde düzeltilir */
+  const STEMS = ['sicaklik', 'sicaklig', 'termometre', 'kabarcik', 'baloncuk', 'cokelek', 'cokelti', 'bulanik', 'derece'];
+  function osa(a, b) {
+    const d = [];
+    for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (let j = 0; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+  function fixTok(t) {
+    if (t.length < 6 || STEMS.some((s) => t.startsWith(s))) return t;
+    for (const s of STEMS) {
+      for (const L of [s.length, s.length - 1, s.length + 1]) {
+        if (L <= t.length && osa(t.slice(0, L), s) <= 1) return s + t.slice(L);
+      }
+    }
+    return t;
+  }
+  /** karşılaştırmaya hazır metin: küçük harf, Türkçe harfsiz, uzun sözcüklerde tek harflik hata düzeltilmiş */
+  const norm = (text) => fold(U.normTR(text)).split(' ').map(fixTok).join(' ');
+
   const KW = {
-    GAS: ['kabarcık', 'kabarcik', 'baloncuk', 'gaz', 'köpük', 'köpür', 'fokurda', 'fışırda', 'fışır', 'hava kabarc'],
+    GAS: ['kabarcık', 'kabarcik', 'baloncuk', 'balon', 'gaz', 'köpük', 'köpür', 'fokur', 'fıkır', 'fışırda', 'fışır', 'hava kabarc'],
     FOAM: ['köpük', 'köpür'],
     PRECIP: ['çökelti', 'çöktü', 'çökel', 'çöker', 'çökme', 'tortu', 'dibe', 'dipte', 'bulanık', 'bulanıklaş', 'bulandı', 'topak', 'katı oluş', 'katı madde oluş', 'katı oluş', 'jel', 'pelte', 'süt gibi', 'sütümsü'],
     WARM: ['ısın', 'ısıt', 'sıcaklık art', 'sıcaklığı art', 'sıcaklık yüksel', 'sıcaklığı yüksel', 'sıcaklık çık', 'ısı açığa', 'ısı çık', 'ısı ver', 'sıcak oldu', 'sıcaklaştı', 'derece art', 'derece yüksel', 'termometre yüksel', 'termometre art', 'ekzoterm'],
@@ -18,12 +48,16 @@
     SOLID_SHRINK: ['küçül', 'eridi', 'eriy', 'çözün', 'azald', 'kayboldu', 'yok oldu', 'aşın', 'ufal'],
     CLEAR: ['berrak', 'renksiz', 'saydam']
   };
-  const NEG_RE = /(m[ıi]yor|mad[ıi]|med[ıi]|mam[ıi]ş|memiş|maz|mez|mıyordu|miyordu)$/;
-  const NEG_WORDS = ['yok', 'değil', 'hiç', 'olmadı', 'görmedim', 'görülmedi', 'gözlenmedi', 'gözlemlenmedi'];
+  Object.keys(KW).forEach((g) => { KW[g] = KW[g].map(fold); });
+  /** 3 harflik kısa anahtarlar (gaz, sis, jel, süt) yalnızca sözcük başında: "ısısı" → "isisi" sis değildir */
+  const has = (cl, k) => (k.length > 3 ? cl.includes(k) : cl.split(/\s+/).some((t) => t.startsWith(k)));
+  const NEG_RE = F(/(m[ıi]yor|mad[ıi]|med[ıi]|mam[ıi]ş|memiş|maz|mez|mıyordu|miyordu)$/);
+  const NEG_WORDS = ['yok', 'değil', 'hiç', 'olmadı', 'görmedim', 'görülmedi', 'gözlenmedi', 'gözlemlenmedi'].map(fold);
 
   function clauses(text) {
-    return U.normTR(text)
+    return norm(text)
       .replace(/(\d)[.,](\d)/g, '$1·$2') // ondalık virgül cümleciği bölmesin
+      .replace(/ (?=sicakli[kg]|termometre)/g, ' ; ') // noktalamasız yazımda "…oluştu sıcaklık değişmedi": sıcaklık ayrı cümlecik
       .split(/[.,;!?\n]+|\s(?:ama|fakat|ancak|ve|ile|sonra|daha sonra)\s/)
       .map((s) => s.trim()).filter(Boolean);
   }
@@ -36,8 +70,8 @@
   /** Termometreden okunan sayılar: "sıcaklık 22'den 29,5 °C'ye çıktı" → 'up'.
       Yalnızca sıcaklıkla ilgili bir sözcük varsa; ilk ve son sayı karşılaştırılır (en az 1 °C fark). */
   function tempTrend(text) {
-    const n = U.normTR(text);
-    if (!/sıcaklı|derece|°|termometre|santigrat/.test(n)) return null;
+    const n = norm(text);
+    if (!/sicakli|derece|°|termometre|santigrat/.test(n)) return null;
     const nums = (n.match(/\d+(?:[.,]\d+)?/g) || []).map((x) => parseFloat(x.replace(',', '.'))).filter((x) => x > -50 && x < 150);
     if (nums.length < 2) return null;
     const d = nums[nums.length - 1] - nums[0];
@@ -52,7 +86,7 @@
     const keys = KW[group];
     let res = null;
     for (const cl of clauses(text)) {
-      if (keys.some((k) => cl.includes(k))) {
+      if (keys.some((k) => has(cl, k))) {
         if (clauseNegated(cl)) { if (!res) res = 'neg'; } else return 'pos';
       }
     }
@@ -88,26 +122,27 @@
   /* ---------- gözlem ölçütleri ----------
      Üç ölçüt ayrı izlenir: kapta görülen · sıcaklığın yönü · sayısal veri (kaydedilen iki sıcaklık). */
   const T0 = 22;
-  const NEG_IN = /(ma|me)(d[ıi]|m[ıi]ş|z|yacak|yecek)|m[ıiuü]yor/;
+  const NEG_IN = F(/(ma|me)(d[ıi]|m[ıi]ş|z|yacak|yecek)|m[ıiuü]yor/);
   const isNeg = (toks) => toks.some((t) => NEG_WORDS.includes(t) || (t.length > 4 && NEG_IN.test(t)));
-  const TEMP_NOUN = /^(sıcaklı[kğ]|derece|termometre|santigrat|ısı$|ısısı|ısıs|ısıy|°)/;
-  const V_UP = /^(art|yüksel|çık|çıkı|fazlala|açığa|ver[di])/, V_DOWN = /^(düş|azal|in(di|iyor|miş|er|iş)|geril|alçal|eksil)/;
-  const V_SAME = /^(aynı|sabit)/, V_CHG = /^(değiş|fark)/;
-  const SELF_UP = /^(ısın|sıcakla[şn]|ılı[dkmyşn]|sıcaktı)/, SELF_DOWN = /^(soğu|serin)/;
+  const TEMP_NOUN = F(/^(sıcaklı[kğ]|derece|termometre|santigrat|ısı$|ısısı|ısıs|ısıy|°)/);
+  // "artık" (zaman) ve "düşün" (akıl) yön sözcüğü değildir
+  const V_UP = F(/^(art(?!ık)|yüksel|çık|çıkı|fazlala|açığa|ver[di])/), V_DOWN = F(/^(düş(?!ün)|azal|in(di|iyor|miş|er|iş)|geril|alçal|eksil)/);
+  const V_SAME = F(/^(aynı|sabit)/), V_CHG = F(/^(değiş|fark)/);
+  const SELF_UP = F(/^(ısın|sıcakla[şn]|ılı[dkmyşn]|sıcaktı)/), SELF_DOWN = F(/^(soğu|serin)/);
   const OTHER = ['GAS', 'PRECIP', 'SMOKE', 'COLOR'].reduce((a, g) => a.concat(KW[g]), []).filter((w) => !w.includes(' ') && w !== 'sis');
-  const UNSURE = /bilmiyorum|bilemedim|anlamadım|emin değil|bakmadım/;
+  const UNSURE = F(/bilmiyorum|bilemedim|anlamadım|emin değil|bakmadım/);
 
   /** Sıcaklık için yazılan yön(ler): up · down · same · changed (yönü belirtilmemiş). Yalnızca sıcaklıkla ilgili sözcüğe bağlı eylem sayılır:
       "kabarcıklar arttı" sıcaklık değildir. Yön sözcüğü yoksa ilk ve son sayı karşılaştırılır. */
   function tempDirs(text) {
     const out = new Set(), neg = new Set();
-    let carry = false, nums = [];
+    let carry = false, nums = [], sign = null;
     for (const cl of clauses(text)) {
       if (UNSURE.test(cl)) { carry = false; continue; }
       const toks = cl.split(/\s+/).map((t) => t.replace(/^["“(]+|["”)]+$/g, ''));
       const at = toks.findIndex((t) => TEMP_NOUN.test(t) || /°/.test(t));
       // araya kabarcık, duman gibi başka bir şeyin adı girerse eylem ona aittir
-      const isOther = (t) => OTHER.some((w) => t.includes(w));
+      const isOther = (t) => OTHER.some((w) => has(t, w));
       const find = (from, to) => {
         for (let n = from; n < to; n++) {
           if (isOther(toks[n])) return false;
@@ -121,6 +156,7 @@
       };
       toks.forEach((t, n) => { const v = SELF_UP.test(t) ? 'up' : SELF_DOWN.test(t) ? 'down' : null; if (v) (isNeg(toks.slice(n, n + 2)) ? neg : out).add(v); });
       if ((at >= 0 || carry) && /(^|\s)ne \S+ ne /.test(cl)) { out.add('same'); carry = 'sonra'; continue; }
+      if (at >= 0 || carry) { const m = cl.match(/(?:^|\s)([-+−])\s?\d/); if (m) sign = m[1] === '+' ? 'up' : 'down'; }
       if (at >= 0) {
         nums = nums.concat((cl.match(/\d+(?:·\d+)?/g) || []).map((x) => parseFloat(x.replace('·', '.'))).filter((x) => x < 120));
         const found = find(at, toks.length) || (at > 0 && !(at > 1 && isOther(toks[at - 2])) && find(at - 1, at));
@@ -136,6 +172,11 @@
     if (!out.has('up') && !out.has('down') && nums.length > 1) {
       const d = nums[nums.length - 1] - nums[0];
       out.add(d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'same');
+    }
+    if (!out.has('up') && !out.has('down') && !out.has('same')) {
+      // "-2,4 derece değişti" · "termometre 19,6 gösterdi" (tek okuma başlangıçla karşılaştırılır; 15'ten küçük sayı farktır, okuma değil)
+      if (sign) { out.delete('changed'); out.add(sign); }
+      else if (nums.length === 1 && nums[0] >= 15) { const d = nums[0] - T0; out.delete('changed'); out.add(d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'same'); }
     }
     if (!out.size && neg.size) out.add('same');
     if (out.has('up') || out.has('down')) { out.delete('changed'); out.delete('same'); }
@@ -157,34 +198,37 @@
 
   /* kaynama: "kaynar gibi" benzetmesi sayılmaz, "kaynamadı" da */
   function saysBoil(text) {
-    return clauses(text).some((cl) => { const t = cl.split(/\s+/), n = t.findIndex((x) => /^kayn(a|ıyor)/.test(x) && !/^kaynak/.test(x)); return n >= 0 && !isNeg(t.slice(n, n + 3)) && !t.slice(n + 1, n + 3).includes('gibi'); });
+    return clauses(text).some((cl) => { const t = cl.split(/\s+/), n = t.findIndex((x) => /^kayn(a|iyor)/.test(x) && !/^kaynak/.test(x)); return n >= 0 && !isNeg(t.slice(n, n + 3)) && !t.slice(n + 1, n + 3).includes('gibi'); });
   }
   /* gazın adı yalnızca gaz çıkışıyla birlikte söylenirse: "sodyum hidrojen karbonat" bir gaz adı değildir */
   const GASES = { CO2: /karbon ?dioksit|(^|\s)co2/, O2: /oksijen|(^|\s)o2(\s|$)/, H2: /hidrojen|(^|\s)h2(\s|$)/, CL2: /klor( gaz|un|$)/, NH3: /amonyak/, N2: /azot/, CO: /karbon ?monoksit/, HE: /helyum/ };
+  const GAS_CTX = F(/gaz|çık|kabarc|oluş|açığa/), NOT_GAS = F(/hidrojen (karbonat|peroksit|klorür)|karbon ?dioksit/g);
   function namedGas(text) {
     const set = new Set();
     for (const c0 of clauses(text)) {
-      const cl = c0.replace(/hidrojen (karbonat|peroksit|klorür)|karbon ?dioksit/g, (m) => (m[0] === 'k' ? 'karbondioksit' : ' '));
-      if (clauseNegated(cl) || isNeg(cl.split(/\s+/)) || !/gaz|çık|kabarc|oluş|açığa/.test(cl)) continue;
+      const cl = c0.replace(NOT_GAS, (m) => (m[0] === 'k' ? 'karbondioksit' : ' '));
+      if (clauseNegated(cl) || isNeg(cl.split(/\s+/)) || !GAS_CTX.test(cl)) continue;
       Object.keys(GASES).forEach((g) => { if (GASES[g].test(cl)) set.add(g); });
     }
     return [...set];
   }
-  const SEEN_GAS = ['kabarc', 'kabarcik', 'baloncuk', 'köpük', 'köpür', 'fokurda', 'fışır'];
-  const INTERP = /tepkime|reaksiyon|yeni (bir )?madde|madde(ler)? oluş|kimyasal|nötr|iyon|bileşik|dönüştü|birleşti|ayrıştı/;
-  const solidSaid = (text) => clauses(text).some((c) => /katı[^.,;!?]*?(oluş|meydana|birik|görül|çök)/.test(c) && !isNeg(c.split(/\s+/)));
+  const SEEN_GAS = ['kabarc', 'kabarcik', 'baloncuk', 'balon', 'köpük', 'köpür', 'fokur', 'fıkır', 'fışır'].map(fold);
+  const INTERP = F(/tepkime|reaksiyon|yeni (bir )?madde|madde(ler)? oluş|kimyasal|nötr|iyon|bileşik|dönüştü|birleşti|ayrıştı/);
+  const SOLID = F(/katı[^.,;!?]*?(oluş|meydana|birik|görül|çök)/), TEMP_WORD = F(/sıcaklı|derece|termometre|°/), CLEAR_SAID = F(/berrak|saydam|renksiz|aynı (kaldı|görün)/),
+    NO_CHANGE = F(/değiş|fark|bir ?şey|olay|görünüş|renk|renği|rengi|kabarc|köpük|çök|duman|gaz|katı/);
+  const solidSaid = (text) => clauses(text).some((c) => SOLID.test(c) && !isNeg(c.split(/\s+/)));
   /** görünüş değişmedi: sıcaklıktan söz etmeyen bir cümlecikte "değişmedi, aynı kaldı, berrak, bir şey görmedim" */
   const noVisualChange = (text) => clauses(text).some((c) => {
-    if (/sıcaklı|derece|termometre|°/.test(c)) return false;
+    if (TEMP_WORD.test(c)) return false;
     const neg = clauseNegated(c) || isNeg(c.split(/\s+/));
-    return /berrak|saydam|renksiz|aynı (kaldı|görün)/.test(c) ? !neg : neg && /değiş|fark|bir ?şey|olay|görünüş|renk|renği|rengi|kabarc|köpük|çök|duman|gaz|katı/.test(c);
+    return CLEAR_SAID.test(c) ? !neg : neg && NO_CHANGE.test(c);
   });
 
   /**
    * @returns {kind:'ok'|'warn'|'bad', title, text, see, temp, unsure}  see/temp: 'o' | 'w' | 'x' · unsure: sistem metni tanıyamadı
    */
   function evaluateObservation(text, reaction, tries) {
-    const ev = reaction.evidence, type = reaction.obs.type, norm = U.normTR(text);
+    const ev = reaction.evidence, type = reaction.obs.type, nt = norm(text);
     const tm = tempState(text, reaction), hint = (GUIDE[type] || GUIDE.gas)[tries >= 2 ? 1 : 0];
     const ASK = 'Sıcaklık arttı mı, azaldı mı, yoksa aynı mı kaldı?';
     const tail = tm.st === 'x' ? ' Grafikteki ilk ve son sıcaklığı da karşılaştır.' : tm.st === 'w' ? ' Termometreye de bak: ' + ASK.toLocaleLowerCase('tr-TR') : '';
@@ -203,7 +247,7 @@
       : type === 'precipitate' ? mention(text, 'PRECIP') === 'pos' || solidSaid(text)
         : type === 'smoke' ? mention(text, 'SMOKE') === 'pos' : noVisualChange(text);
     if (!seen && ev.custom && type !== 'heat') {
-      for (const c of ev.custom) if (c.keys.some((w) => norm.includes(w))) return res('bad', 'Tekrar incele', c.fb + tail, 'x');
+      for (const c of ev.custom) if (c.keys.some((w) => nt.includes(norm(w)))) return res('bad', 'Tekrar incele', c.fb + tail, 'x');
     }
     for (const w of ev.wrong) {
       if ((mention(text, w) === 'pos' || (w === 'PRECIP' && solidSaid(text))) && !(w === 'GAS' && type === 'gas')) return res('bad', 'Tekrar incele', wrongFeedback(w, type) + tail, 'x');
@@ -230,12 +274,17 @@
 
     // 5) Eksik: fark ettiğini söyle, eksiği sor
     if (seen) return res('warn', 'Biraz eksik', saw + ' fark ettin. ' + (tm.said === 'changed' ? 'Sıcaklığın değiştiğini yazmışsın; arttı mı, azaldı mı?' : 'Termometredeki değişimi de belirt: ' + ASK.toLocaleLowerCase('tr-TR')), see);
-    if (gases.length || (INTERP.test(norm) && !(type === 'precipitate' && mention(text, 'COLOR') === 'pos')))
+    if (gases.length || (INTERP.test(nt) && !(type === 'precipitate' && mention(text, 'COLOR') === 'pos')))
       return res('warn', 'Bu bir yorum', gases.length ? 'Gazın adı gözle görülmez. Gaz çıktığını düşündüren ne gördün?' + tail : 'Yeni madde oluştuğunu düşündüren ne gördün? Kaptaki ve termometredeki değişimi yaz.', see);
     if (tm.st === 'o') return res('warn', 'Biraz eksik', 'Sıcaklıktaki durumu belirledin. Kapta ne gördüğünü de yaz. ' + hint, see);
     if (type !== 'heat' && mention(text, 'COLOR') === 'pos') return res('warn', 'Biraz eksik', 'Rengi fark ettin. ' + hint + tail, see);
     if (tm.said === 'changed') return res('warn', 'Biraz eksik', 'Sıcaklığın değiştiğini yazmışsın; arttı mı, azaldı mı? Kapta ne gördüğünü de yaz. ' + hint, see);
     return res('warn', 'Gözlemini anlayamadım', 'Gördüğünü başka sözcüklerle yeniden yaz: Kapta ne değişti? Termometre ne gösterdi?', see, { unsure: true });
+  }
+  /** yazarken: metinde kapta görülen bir şey ve sıcaklığın yönü ANLAŞILDI mı (doğru mu değil; cevabı ele vermez) */
+  function recognize(text) {
+    const any = ['GAS', 'PRECIP', 'SMOKE', 'COLOR', 'FOAM', 'SOLID_SHRINK', 'CLEAR'].some((g) => mention(text, g));
+    return { see: any || solidSaid(text) || noVisualChange(text) || saysBoil(text) || namedGas(text).length > 0, temp: tempDirs(text).size > 0 };
   }
   /** sıcaklık yönünü söyleyen kısa cümle (geliştirici aracının örnek cevabı) */
   const tempSentence = (r) => ({ up: 'Sıcaklık arttı.', down: 'Sıcaklık azaldı.', same: 'Sıcaklık değişmedi.' })[expected(r)];
@@ -423,5 +472,5 @@
     return { words, hits, missing: IDEAS.filter((i) => !hits.includes(i)) };
   }
 
-  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, mention, tempSentence, scaleOf, CRITERIA, tempTrend };
+  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, mention, tempSentence, recognize, scaleOf, CRITERIA, tempTrend };
 })(window.TUY);
