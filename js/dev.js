@@ -52,6 +52,7 @@
       if (!S().data.reaction || L.state === 'idle') { toast('🧪 Test: önce soldan bir tepkime seç.'); return; }
       if (L.state === 'ready') {
         if (!L.safetyWorn()) { if (T.Stage1.wear) T.Stage1.wear(); else L.wearSafety(); }
+        if (T.Stage1._safePending) T.Stage1.safeModal(false);
         await wait(300);
         if (!S().data.tFirst) { S().data.tFirst = L.thermo.temp.toFixed(1).replace('.', ','); S().save(); T.Stage1.refresh(); }
         L.pour();

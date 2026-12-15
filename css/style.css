@@ -3164,3 +3164,86 @@ html.phone-l:not(.phone-p) .eq-tag,html.phone-l:not(.phone-p) .eq-in{display:non
 html.phone-l.m-lab #temp-graph.big { width: min(470px, calc(100vw - 84px - var(--sl) - var(--sr))); }
 html.phone-p.phone-l.m-lab #temp-graph.big { width: auto; }
 #btn-cam-thermo.on { background: var(--accent); color: #fff; }
+
+/* ===== 1. aşama sadeleştirme: alt şerit (tek satır), görünüm düğmeleri (sağ alt), defter (sade), güvenlik onayı ===== */
+.dock-ring, #btn-safe-info, .obs-lock, .oc-s, .ob-s { display: none; }
+.dock-hint .dh-s { color: var(--text); }
+/* güvenlik onay kartı */
+.safe-modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(10, 12, 16, .45); }
+.safe-modal.hidden { display: none; }
+.sm-card { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 18px 20px 16px; border-radius: 24px; animation: smIn .25s var(--ease); }
+@keyframes smIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.sm-title { margin: 0 0 3px; font-size: 19px; }
+.sm-sub { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.sm-virt { margin: 0 0 10px; padding: 7px 10px; border-radius: 10px; font-size: 13px; line-height: 1.4; background: color-mix(in srgb, #7a3db8 18%, transparent); color: var(--text); }
+.sm-list { list-style: none; margin: 0 0 14px; padding: 0; }
+.sm-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; font-size: 14px; line-height: 1.4; border-top: 1px solid var(--line); }
+.sm-list li:first-child { border-top: 0; }
+.sm-list li i { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-style: normal; background: var(--fill); }
+.sm-list li.hz i { background: rgba(255, 159, 10, .18); }
+.sm-acts { display: flex; justify-content: flex-end; }
+.sm-acts .btn { min-height: 42px; }
+@media (max-height: 560px), (max-width: 900px) { .sm-card { padding: 14px 16px 12px; } .sm-list li { padding: 6px 0; font-size: 13px; } }
+
+@media (min-width: 901px) and (min-height: 561px) {
+  /* alt şerit: halka + adım + cümle + düğmeler tek satır */
+  #lab-dock { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 7px; border-radius: 999px; width: min(700px, calc(100vw - 760px)); min-width: 520px; max-width: none; }
+  #lab-dock .dock-flow { display: none; }
+  .dock-ring { display: grid; flex: none; position: relative; width: 42px; height: 42px; border-radius: 50%; place-items: center; background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), var(--fill-2) 0); }
+  .dock-ring.s1 { background: conic-gradient(#ff9f0a calc(var(--p, 0) * 1%), var(--fill-2) 0); }
+  .dock-ring.all { background: var(--ok); }
+  .dock-ring span { position: absolute; inset: 4px; border-radius: 50%; display: grid; place-items: center; background: var(--glass-solid); color: var(--text); font-size: 12px; font-weight: 800; }
+  #lab-dock .dock-hint { flex: 1; min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.3; color: var(--text); }
+  #lab-dock .dock-hint .dh-s { display: block; font-size: 11.5px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  html.lab-busy #lab-dock .dock-hint { display: block; }
+  #lab-dock .dock-row { flex: none; flex-wrap: nowrap; gap: 8px; justify-content: flex-end; }
+  #lab-dock .dock-row .btn { height: 38px; border-radius: 999px; }
+  #btn-safe-info:not([hidden]) { display: grid; }
+  .dock-ic { flex: none; width: 38px; height: 38px; padding: 0; border-radius: 50%; place-items: center; border: 1px solid var(--line-strong); background: var(--fill); color: var(--text); font-size: 15px; cursor: pointer; }
+  .dock-ic.warn-ic { border-color: rgba(255, 159, 10, .6); background: rgba(255, 159, 10, .14); color: #ffb340; }
+  [data-theme="light"] .dock-ic.warn-ic { color: #7a4a00; }
+  .dock-ic:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #lab-dock #btn-reset-exp { width: 38px; padding: 0; justify-content: center; }
+  #lab-dock #btn-reset-exp .lbl-long, #lab-dock #btn-reset-exp .lbl-short { display: none !important; }
+  #lab-dock #btn-reset-exp .bi { display: inline !important; font-size: 17px; }
+  /* görünüm düğmeleri: sağ altta yatay */
+  .cam-ctl { top: auto; bottom: calc(12px + var(--sb)); right: calc(12px + var(--er)); transform: none; flex-direction: row; align-items: center; padding: 3px; border-radius: 999px; }
+  .cam-ctl button { width: 36px; height: 36px; border-radius: 999px; }
+  .cam-ctl svg { width: 18px; height: 18px; }
+  #btn-cam-reset { margin: 0 0 0 5px; position: relative; }
+  #btn-cam-reset::before { content: ""; position: absolute; left: -3px; top: 9px; bottom: 9px; width: 1px; background: var(--line-strong); }
+  #notebook { max-height: calc(100vh - 136px - var(--st) - var(--sb)); }
+  /* defter: adım listesi şeritte, başlık sorunun içinde; gözlem sırası gelince açılır */
+  #notebook #nb-steps { display: none; }
+  #notebook > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #notebook .panel-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #notebook .nb-temps { margin: 10px 0 8px; }
+  #notebook .nt-cell { min-height: 52px; padding-top: 5px; padding-bottom: 5px; }
+  #notebook.obs-locked > :is(.field-label, textarea, .obs-crit, #obs-feedback, #btn-check-obs) { display: none; }
+  #notebook.obs-locked .obs-lock { display: block; margin: 8px 0 0; padding: 9px 11px; border-radius: 12px; border: 1px dashed var(--line-strong); font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+}
+/* genişte ölçütler ve düğme aynı satırda (kısa adlarla); daha darda alt alta */
+@media (min-width: 1281px) and (min-height: 561px) {
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-content: start; }
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) > * { grid-column: 1 / -1; }
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) > .obs-crit { grid-column: 1; flex-wrap: nowrap; gap: 3px; margin: 8px 0; align-self: center; }
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) > .obs-crit li { padding: 3px 6px; font-size: 11px; }
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) > #btn-check-obs:not(.success) { grid-column: 2; width: auto; height: 34px; min-height: 0; padding: 0 14px; align-self: center; }
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) .oc-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) .oc-s { display: inline; }
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) #btn-check-obs:not(.success) .ob-l { display: none; }
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) #btn-check-obs:not(.success) .ob-s { display: inline; }
+}
+/* tablet genişliği: şerit grafik ile defterin arasında, gerekirse cümle iki satır */
+@media (min-width: 901px) and (max-width: 1240px) and (min-height: 561px) {
+  #lab-dock { width: calc(100vw - 676px); min-width: 0; border-radius: 26px; }
+}
+@media (min-width: 901px) and (max-width: 1100px) and (min-height: 561px) {
+  #lab-dock { width: calc(100vw - 624px); flex-wrap: wrap; }
+  #lab-dock .dock-hint { flex-basis: calc(100% - 52px); }
+  #lab-dock .dock-row { flex-basis: 100%; }
+}
+/* geniş ekran: defter uzayınca (ör. "Bu gözlem ne anlatıyor?" açılınca) ana düğme defterin altında görünür kalır */
+@media (min-width: 901px) and (min-height: 561px) {
+  #notebook #btn-check-obs { position: sticky; bottom: -16px; z-index: 2; box-shadow: 0 -12px 14px -8px var(--glass-strong); }
+}

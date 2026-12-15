@@ -86,6 +86,7 @@
       // güvenlik: ilk dökümden önce tek dokunuşla gözlük + eldiven
       T.Lab.beforePour = () => {
         if (T.Lab.safetyWorn()) {
+          if (this._safePending) { this.safeModal(true); return false; }
           if (!this.needTemp()) return true;
           this.askTemp();
           return false;
@@ -103,6 +104,13 @@
       };
       U.$('#btn-wear').addEventListener('click', () => this.wear());
       U.$('#btn-wear-dock').addEventListener('click', () => this.wear());
+      U.$('#sm-ok').addEventListener('click', () => this.safeModal(false));
+      U.$('#btn-safe-info').addEventListener('click', () => this.safeModal(true, true));
+      // onay kartı açıkken odak düğmede kalır; Esc yalnızca yeniden açılan notu kapatır
+      U.$('#safe-modal').addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') { e.preventDefault(); U.$('#sm-ok').focus(); }
+        if (e.key === 'Escape') { e.stopPropagation(); if (this._review) this.safeModal(false); }
+      });
       T.Lab.on('safetyTap', () => this.wear());
       T.Lab.on('safety', () => this.syncSafety());
       if (T.Lab.safetyWorn() && T.Lab.safetyGear) T.Lab.safetyGear.visible = false;
@@ -130,16 +138,45 @@
       else c.style.bottom = '';
     },
     wear() {
-      const go = this._pourAfterWear;
+      this._afterSafe = this._pourAfterWear;
       this._pourAfterWear = false;
-      if (!T.Lab.safetyWorn()) {
-        // dar ekranda kart kısa: tepkimeye özel güvenlik notu "takıldı" bildirimine eklenir
-        const r = S.reaction, safe = r && r.safety && !this.wide() ? r.safety : '';
-        if (safe) this._safeToast = r.id;
-        T.Lab.wearSafety(); T.Audio.click();
-        U.toast('🥽🧤 Gözlük ve eldiven takıldı. İyi deneyler!' + (safe ? `<br>⚠️ <b>${this.safeLabel(r)}:</b> ${safe}` : ''), safe ? 7000 : 2600);
-      }
+      this._safePending = true; // onaylanana kadar adım Güvenlik'te kalır
+      if (!T.Lab.safetyWorn()) { T.Lab.wearSafety(); T.Audio.click(); }
       this.safetyCard(false);
+      // güvenlik notu açılır: öğrenci okuyup onaylayınca deney sürer (her deneyde bir kez)
+      this.safeModal(true);
+    },
+    /** Güvenlik onay kartı. review: öğrenci ⚠ ile notu yeniden açtı (yalnızca "Kapat") */
+    safeModal(show, review) {
+      const m = U.$('#safe-modal');
+      if (show) {
+        const r = S.reaction, virt = !!(r && r.virtual);
+        this._review = !!review;
+        if (!review) this._safePending = true;
+        U.$('#sm-title').textContent = (virt ? '🟣 ' : '⚠️ ') + this.safeLabel(r);
+        U.$('#sm-sub').textContent = review ? 'Bu deneyin güvenlik notu.' : 'Bu deneye başlamadan önce oku.';
+        const parts = ((r && r.safety) || '').split(/(?<=\.)\s+/).filter(Boolean);
+        const own = parts.filter((p) => /kendin yapma/i.test(p)), hz = parts.filter((p) => !/kendin yapma/i.test(p));
+        const v = U.$('#safe-modal .sm-virt');
+        v.hidden = !virt;
+        v.textContent = own.join(' ') || 'Bu deneyi gerçek ortamda kendin yapma; yalnızca bu sanal ortamda incele.';
+        const li = [['🥽', virt ? 'Gözlüğün ve eldivenin takıldı.' : 'Gözlüğün ve eldivenin takıldı. Gerçek laboratuvarda da deney boyunca çıkarma.', '']];
+        hz.forEach((p, i) => li.push([i && /yüz|buhar|solu|gaz/i.test(p) ? '💨' : '⚠️', i ? p : `<b>${p}</b>`, 'hz']));
+        if (!virt) li.push(['👩‍🏫', 'Gerçek laboratuvarda öğretmen gözetiminde çalış.', '']);
+        U.$('#safe-modal .sm-list').innerHTML = li.map(([ic, t, c]) => `<li class="${c}"><i aria-hidden="true">${ic}</i><span>${t}</span></li>`).join('');
+        U.$('#sm-ok').textContent = review ? 'Kapat' : '✓ Anladım, onaylıyorum';
+        m.classList.remove('hidden'); m.classList.toggle('virt', virt);
+        requestAnimationFrame(() => U.$('#sm-ok').focus({ preventScroll: true }));
+        return;
+      }
+      if (m.classList.contains('hidden')) return;
+      m.classList.add('hidden');
+      if (this._review) { this._review = false; if (!U.$('#btn-safe-info').hidden) U.$('#btn-safe-info').focus({ preventScroll: true }); return; }
+      if (!this._safePending) return;
+      this._safePending = false;
+      U.toast('🥽🧤 <b>Güvenlik onaylandı.</b> İyi deneyler!', 2600);
+      this.syncSafety();
+      const go = this._afterSafe; this._afterSafe = false;
       if (this.needTemp() === 'first') this.askTemp(true);
       else if (go && T.Lab.state === 'ready') setTimeout(() => { if (T.Lab.pour()) T.Audio.click(); }, 450);
     },
@@ -151,6 +188,7 @@
     syncSafety() {
       const worn = T.Lab.safetyWorn();
       U.$('#safety-badge').hidden = !worn;
+      U.$('#btn-safe-info').hidden = !(worn && !this._safePending && !!S.reaction);
       const want = !worn && !!S.reaction && T.Lab.state === 'ready' && !U.$('#lab-ui').classList.contains('hidden');
       const wide = this.wide();
       U.$('#btn-wear-dock').hidden = !(want && wide);
@@ -162,7 +200,7 @@
     /** Deney akışı: Güvenlik → Ölç → Aktar ve karıştır → İzle → Yaz (adım şeridi + çubuktaki açıklama) */
     flow() {
       const d = S.data, st = T.Lab.state, r = S.reaction;
-      const worn = T.Lab.safetyWorn() || !!d.done[1];
+      const worn = T.Lab.safetyWorn() && !this._safePending;
       const done = [worn, !!d.tFirst || !!d.done[1], ['reacting', 'done'].includes(st) || !!d.done[1], st === 'done' || !!d.done[1], !!d.done[1]];
       const cur = r ? done.indexOf(false) : -1;
       U.$$('#dock-flow li').forEach((li, i) => {
@@ -170,26 +208,33 @@
         li.classList.toggle('cur', i === cur);
         li.querySelector('i').textContent = done[i] ? '✓' : ['🥽', '🌡', '⤵', '👀', '✍️'][i];
       });
-      const hint = U.$('#dock-hint');
-      let h;
-      if (!r) h = '<b>Tepkime seç.</b> Soldaki listeden bir madde çifti seç.';
-      else if (!worn && st === 'ready') h = '<b>Önce güvenlik.</b> ' + this.wearText(r);
-      else if (this.needTemp() === 'first') h = '<b>İlk sıcaklığı oku.</b> Termometredeki değeri sağdaki deftere yaz ve kaydet.';
-      else if (st === 'ready') h = '<b>Hazırsın.</b> Küçük beherdeki çözeltiyi büyük behere aktar: beheri sürükle ya da düğmeye bas.';
-      else if (st === 'pouring') h = '<b>Aktarılıyor…</b> Karışımı ve termometreyi gözlemle.';
-      else if (st === 'reacting') h = '<b>Dikkatle izle.</b> Karışım ve termometre değişiyor mu?';
-      else if (this.needTemp() === 'last') h = '<b>Son sıcaklığı oku.</b> Termometredeki değeri sağdaki deftere yaz ve kaydet.';
-      else if (st === 'done') h = '<b>Gözlemini yaz.</b> Gördüklerini sağdaki deftere yaz. Tekrar izlemek için Yenile.';
-      else h = '<b>Hazırlanıyor…</b>';
-      // gerçek laboratuvar güvenlik notu (tepkimeye özel): dökmeden önce görünür
+      const hint = U.$('#dock-hint'), wide = this.wide();
+      // çubuk: adım halkası (1/5) + adım adı + tek cümle
+      const ring = U.$('#dock-ring');
+      ring.style.setProperty('--p', (cur >= 0 ? cur + 1 : r ? 5 : 0) * 20);
+      ring.classList.toggle('s1', cur === 0);
+      ring.classList.toggle('all', !!r && cur < 0);
+      U.$('span', ring).textContent = cur >= 0 ? `${cur + 1}/5` : r ? '✓' : '–';
+      const step = !r ? 'Başla' : cur >= 0 ? ['Güvenlik', 'Ölç', 'Aktar', 'İzle', 'Yaz'][cur] : 'Tamamlandı';
+      let t;
+      if (!r) t = 'Soldaki listeden bir madde çifti seç.';
+      else if (!worn && st === 'ready') t = wide ? 'Gözlüğünü ve uygun eldivenini tak.' : this.wearText(r);
+      else if (this.needTemp() === 'first') t = 'Termometredeki ilk sıcaklığı oku ve sağdaki deftere kaydet.';
+      else if (st === 'ready') t = 'Küçük beherdeki çözeltiyi büyük behere aktar: beheri sürükle ya da düğmeye bas.';
+      else if (st === 'pouring') t = 'Aktarılıyor… Karışımı ve termometreyi gözlemle.';
+      else if (st === 'reacting') t = 'Karışım ve termometre değişiyor mu? Dikkatle izle.';
+      else if (this.needTemp() === 'last') t = 'Termometredeki son sıcaklığı oku ve sağdaki deftere kaydet.';
+      else if (st === 'done') t = 'Gördüklerini sağdaki deftere yaz. Tekrar izlemek için ↺ Yenile.';
+      else t = 'Hazırlanıyor…';
+      let h = `<b class="dh-s">${step}</b> ${t}`;
+      // gerçek laboratuvar güvenlik notu: geniş ekranda onay kartında, dar ekranda çubukta ve güvenlik kartında
       const safe = r && r.safety && st === 'ready' ? r.safety : '';
-      if (safe) h += `<span class="dock-safe${r.virtual ? ' virt' : ''}"><b>⚠️ ${this.safeLabel(r)}:</b> ${safe}</span>`;
+      if (safe && !wide) h += `<span class="dock-safe${r.virtual ? ' virt' : ''}"><b>⚠️ ${this.safeLabel(r)}:</b> ${safe}</span>`;
       if (hint.innerHTML !== h) hint.innerHTML = h;
       // dar ekranda açıklama satırı yok: not güvenlik kartında, kart yoksa (gözlük takılıysa) bir kez bildirim olarak çıkar
       const scTxt = U.$('#safety-card .sc-txt span');
       const scH = this.wearText(r) + (r && r.virtual ? '<em class="r-virt">Yalnızca sanal deney</em>' : '') + (safe ? `<small class="sc-safe${r.virtual ? ' virt' : ''}">⚠️ <b>${this.safeLabel(r)}:</b> ${safe}</small>` : '');
       if (scTxt.innerHTML !== scH) scTxt.innerHTML = scH;
-      if (safe && worn && !this.wide() && this._safeToast !== r.id) { this._safeToast = r.id; U.toast(`⚠️ <b>${this.safeLabel(r)}:</b><br>${safe}`, 6500); }
     },
     /* ---------- Canlı sıcaklık–zaman grafiği ----------
        Termometredeki sayıyı eğriye çevirir: "ısındı" gözlemi nicel kanıta dönüşür.
@@ -538,6 +583,8 @@
       U.$('#btn-reset-exp').disabled = !r || st === 'ready' || st === 'pouring';
       const ta = U.$('#obs-text');
       ta.disabled = !this.canCheck();
+      // deney bitene kadar gözlem bölümü tek satırlık not olarak bekler (geniş ekran)
+      U.$('#notebook').classList.toggle('obs-locked', ta.disabled && !d.done[1]);
       this.syncTemps();
       ta.placeholder = ta.disabled ? 'Önce deneyi yap, sonra gördüklerini buraya yaz…' : 'Örnek başlangıç: “Maddeler karıştırıldığında…”';
       this.flow();
@@ -580,13 +627,14 @@
     },
     setMainButton() {
       this.criteria();
+      if (this.passed) this.flow(); // geçince şerit halkası ✓ Tamamlandı
       const b = U.$('#btn-check-obs');
       if (this.passed) {
         b.textContent = 'Tanecik düzeyine geç →';
         b.className = 'btn success block pulse';
         b.disabled = false;
       } else {
-        b.textContent = 'Gözlemi kontrol et';
+        b.innerHTML = '<span class="ob-l">Gözlemi kontrol et</span><span class="ob-s">Kontrol et</span>';
         b.className = 'btn primary block';
         b.disabled = !this.canCheck() || U.wordCount(U.$('#obs-text').value) < 1;
       }

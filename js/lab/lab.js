@@ -105,10 +105,13 @@
     // güvenlik ekipmanı: gözlük ve eldivenler masada, termometrenin solunda
     {
       const P = T.Props;
-      Lab.SAFETY_HOME = new THREE.Vector3(-0.30, BY(), 0.115);
+      Lab.SAFETY_HOME = new THREE.Vector3(-0.29, BY(), 0.15);
+      Lab.SAFETY_SCALE = 0.44; Lab.SAFETY_ROT = 0.25;
       if (P.safetyGear) { // önbellekte eski props.js kalmışsa laboratuvar yine açılsın
         Lab.safetyGear = P.safetyGear();
         Lab.safetyGear.position.copy(Lab.SAFETY_HOME);
+        Lab.safetyGear.scale.setScalar(Lab.SAFETY_SCALE);
+        Lab.safetyGear.rotation.y = Lab.SAFETY_ROT;
         scene.add(Lab.safetyGear);
       }
     }
@@ -365,10 +368,16 @@
     const fx = Lab.fixed, ad = Lab.added;
     const thermoX = F.x - 0.14;
     // küçük ekranda termometre okunurken kadraj termometre ve büyük behere daralır: sayı büyür
-    if (Lab.readThermo && document.documentElement.classList.contains('phone-l')) return [thermoX, F.x + 0.012, by, by + 0.1, F.z];
+    const gearOn = Lab.safetyGear && Lab.safetyGear.visible && !Lab.safetyAnim && state === 'ready';
+    // (gözlük ve eldiven masadayken önce onlar görünsün)
+    if (Lab.readThermo && !gearOn && document.documentElement.classList.contains('phone-l')) return [thermoX, F.x + 0.012, by, by + 0.1, F.z];
     if (state === 'reacting') return [thermoX, F.x + fx.R + 0.01, by, by + fx.H + 0.02, F.z];
     if (state === 'pouring') return [F.x - fx.R - 0.02, A.x + ad.R + 0.01, by, by + fx.H + 0.09, (F.z + A.z) / 2];
-    return [thermoX, A.x + ad.R + 0.01, by, by + fx.H + 0.02, (F.z + A.z) / 2];
+    // gözlük ve eldiven masadayken kadraja girer: her ekranda tamamı görünür
+    let xMin = thermoX;
+    const g = Lab.safetyGear;
+    if (g && g.visible && !Lab.safetyAnim && state === 'ready') { const b = new THREE.Box3().setFromObject(g); xMin = Math.min(xMin, b.min.x - 0.01 - Math.max(0, b.max.z - (F.z + A.z) / 2) * 0.5); }
+    return [xMin, A.x + ad.R + 0.01, by, by + fx.H + 0.02, (F.z + A.z) / 2];
   };
   Lab.readThermo = false; // öğrenciden termometre değeri isteniyor mu (stage1.js)
   Lab.thermoFocus = () => Lab.thermo.meter.position.clone().add(new THREE.Vector3(0, 0.05, 0));
@@ -478,6 +487,8 @@
 
   Lab.resetExperiment = function () {
     const r = Lab.reaction;
+    // her deney (yeni tepkime ya da Yenile) güvenlik adımıyla başlar: gözlük ve eldiven masaya döner
+    if (r) Lab.resetSafety();
     Lab._cancelPour();
     Lab.bubbles.clear(); Lab.foam.clear(); Lab.precip.clear(); Lab.smoke.clear(); Lab.stream.hide();
     T.Audio.stopLoop('fizz', 0.1); T.Audio.stopLoop('pour', 0.1); T.Audio.stopLoop('hiss', 0.1);
@@ -551,7 +562,7 @@
     Lab._safetyMem = false;
     try { localStorage.removeItem(SAFETY_KEY); } catch (e) { /* */ }
     const g = Lab.safetyGear;
-    if (g) { g.visible = true; g.scale.setScalar(1); g.position.copy(Lab.SAFETY_HOME); }
+    if (g) { g.visible = true; g.scale.setScalar(Lab.SAFETY_SCALE || 1); g.position.copy(Lab.SAFETY_HOME); g.rotation.y = Lab.SAFETY_ROT || 0; }
     Lab.safetyAnim = null;
     Lab.emit('safety', false);
   };
@@ -563,8 +574,12 @@
     const k = U.easeInOut(Math.min(1, a.t / 0.7));
     const to = Lab.camera.position.clone().lerp(a.from, 0.55);
     g.position.lerpVectors(a.from, to, k);
-    g.scale.setScalar(1 - 0.85 * k);
-    if (a.t >= 0.7) { g.visible = false; g.position.copy(a.from); g.scale.setScalar(1); Lab.safetyAnim = null; }
+    g.scale.setScalar((Lab.SAFETY_SCALE || 1) * (1 - 0.85 * k));
+    if (a.t >= 0.7) {
+      g.visible = false; g.position.copy(a.from); g.scale.setScalar(Lab.SAFETY_SCALE || 1); Lab.safetyAnim = null;
+      // ekipman masadan kalkınca kadraj yalnızca kaplara daralır
+      if (Lab.ready && Lab.state === 'ready' && !Lab.controls.userMoved && !Lab.thermoZoom) { Lab._fr = null; Lab.autoView(); }
+    }
   }
 
   Lab.pour = function () {
