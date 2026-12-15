@@ -33,7 +33,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=2026-12-15g">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-15k">
   <script>
     /* Güvenli alan payları (çentik / dinamik ada). Paylar düşüldükten sonra kalan genişlik
        dar yatay telefon düzenine iniyorsa html'e .narrow-l sınıfı eklenir. TUY_SA = {l,r,t,b} piksel. */
@@ -90,6 +90,7 @@
         <div class="settings-menu hidden" id="settings-menu" role="menu" aria-label="Ayarlar">
           <button class="sm-item" id="btn-theme" role="menuitem"><span class="sm-ic" aria-hidden="true"></span><span class="sm-lbl">Tema</span><span class="sm-val"></span></button>
           <button class="sm-item" id="btn-sound" role="menuitem"><span class="sm-ic" aria-hidden="true">🔊</span><span class="sm-lbl">Ses</span><span class="sm-val">Açık</span></button>
+          <button class="sm-item" id="btn-letters" role="menuitemcheckbox" aria-checked="true"><span class="sm-ic" aria-hidden="true">🔤</span><span class="sm-lbl">Atom harfleri</span><span class="sm-val">Açık</span></button>
           <button class="sm-item" id="btn-room" role="menuitem" hidden><span class="sm-ic" aria-hidden="true">🏫</span><span class="sm-lbl">Ortam</span><span class="sm-val"></span></button>
           <div class="sm-sep" role="separator"></div>
           <button class="sm-item" id="btn-guide-sm" role="menuitem"><span class="sm-ic" aria-hidden="true">🎓</span><span class="sm-lbl">Rehber</span></button>
@@ -160,7 +161,7 @@
 
     <!-- Canlı sıcaklık–zaman grafiği: termometredeki sayıyı eğriye çevirir -->
     <figure id="temp-graph" class="temp-graph glass-panel" aria-label="Sıcaklık–zaman grafiği">
-      <figcaption class="tg-head"><span class="tg-title">🌡 Sıcaklık–zaman grafiği</span><b class="tg-now"></b></figcaption>
+      <figcaption class="tg-head"><span class="tg-title">🌡 Sıcaklık–zaman grafiği</span><b class="tg-now"></b><button id="tg-big" class="tg-big" type="button" aria-pressed="false" title="Grafiği büyüt">⤢ Büyüt</button></figcaption>
       <span class="tg-y" aria-hidden="true">Sıcaklık (°C)</span>
       <canvas id="tg-canvas" role="img" aria-label="Sıcaklığın zamana göre değişimi"></canvas>
       <span class="tg-x" aria-hidden="true">Zaman (dk:sn)</span>
@@ -178,6 +179,7 @@
       <button id="btn-cam-in" type="button" title="Yaklaştır" aria-label="Yaklaştır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
       <button id="btn-cam-out" type="button" title="Uzaklaştır" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13"/></svg></button>
       <button id="btn-cam-reset" type="button" title="Görünümü sıfırla" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button id="btn-cam-thermo" type="button" title="Termometreye yaklaş" aria-label="Termometreye yaklaş" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg></button>
     </div>
 
     <div id="lab-dock" class="glass-panel">
@@ -237,48 +239,47 @@
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
-  <div id="rotate-hint"><div>📱↻<br>Telefonu yatay çevir</div></div>
 
   <!-- Three.js (UMD) -->
   <script src="js/vendor/three.min.js?v=r158"></script>
 
-  <script src="js/core/util.js?v=2026-12-15g"></script>
-  <script src="js/data/species.js?v=2026-12-15g"></script>
-  <script src="js/data/reactions.js?v=2026-12-15g"></script>
-  <script src="js/core/state.js?v=2026-12-15g"></script>
-  <script src="js/core/evaluator.js?v=2026-12-15g"></script>
-  <script src="js/core/audio.js?v=2026-12-15g"></script>
+  <script src="js/core/util.js?v=2026-12-15k"></script>
+  <script src="js/data/species.js?v=2026-12-15k"></script>
+  <script src="js/data/reactions.js?v=2026-12-15k"></script>
+  <script src="js/core/state.js?v=2026-12-15k"></script>
+  <script src="js/core/evaluator.js?v=2026-12-15k"></script>
+  <script src="js/core/audio.js?v=2026-12-15k"></script>
 
-  <script src="js/lab/textures.js?v=2026-12-15g"></script>
-  <script src="js/lab/environment.js?v=2026-12-15g"></script>
-  <script src="js/lab/controls.js?v=2026-12-15g"></script>
-  <script src="js/lab/safety-gear-data.js?v=2026-12-15g"></script>
-  <script src="js/lab/props.js?v=2026-12-15g"></script>
-  <script src="js/lab/room.js?v=2026-12-15g"></script>
-  <script src="js/lab/glassware.js?v=2026-12-15g"></script>
-  <script src="js/lab/effects.js?v=2026-12-15g"></script>
-  <script src="js/lab/lab.js?v=2026-12-15g"></script>
+  <script src="js/lab/textures.js?v=2026-12-15k"></script>
+  <script src="js/lab/environment.js?v=2026-12-15k"></script>
+  <script src="js/lab/controls.js?v=2026-12-15k"></script>
+  <script src="js/lab/safety-gear-data.js?v=2026-12-15k"></script>
+  <script src="js/lab/props.js?v=2026-12-15k"></script>
+  <script src="js/lab/room.js?v=2026-12-15k"></script>
+  <script src="js/lab/glassware.js?v=2026-12-15k"></script>
+  <script src="js/lab/effects.js?v=2026-12-15k"></script>
+  <script src="js/lab/lab.js?v=2026-12-15k"></script>
 
-  <script src="js/models/molecule.js?v=2026-12-15g"></script>
-  <script src="js/models/viewer.js?v=2026-12-15g"></script>
-  <script src="js/models/rearrange.js?v=2026-12-15g"></script>
-  <script src="js/models/builder.js?v=2026-12-15g"></script>
-  <script src="js/models/macro.js?v=2026-12-15g"></script>
+  <script src="js/models/molecule.js?v=2026-12-15k"></script>
+  <script src="js/models/viewer.js?v=2026-12-15k"></script>
+  <script src="js/models/rearrange.js?v=2026-12-15k"></script>
+  <script src="js/models/builder.js?v=2026-12-15k"></script>
+  <script src="js/models/macro.js?v=2026-12-15k"></script>
 
-  <script src="js/stages/stage1.js?v=2026-12-15g"></script>
-  <script src="js/stages/stage2.js?v=2026-12-15g"></script>
-  <script src="js/stages/stage3.js?v=2026-12-15g"></script>
-  <script src="js/stages/stage4.js?v=2026-12-15g"></script>
-  <script src="js/stages/stage5.js?v=2026-12-15g"></script>
-  <script src="js/stages/stage6.js?v=2026-12-15g"></script>
-  <script src="js/stages/stage7.js?v=2026-12-15g"></script>
-  <script src="js/tutorial.js?v=2026-12-15g"></script>
-  <script src="js/app.js?v=2026-12-15g"></script>
-<script src="js/mobile.js?v=2026-12-15g"></script>
-<script src="js/fullscreen.js?v=2026-12-15g"></script>
-<script src="js/scrollaid.js?v=2026-12-15g"></script>
-<script src="js/peekev.js?v=2026-12-15g"></script>
-<script src="js/dev.js?v=2026-12-15g"></script><!-- TEST MODU: yayından önce bu satırı ve js/dev.js'i sil -->
+  <script src="js/stages/stage1.js?v=2026-12-15k"></script>
+  <script src="js/stages/stage2.js?v=2026-12-15k"></script>
+  <script src="js/stages/stage3.js?v=2026-12-15k"></script>
+  <script src="js/stages/stage4.js?v=2026-12-15k"></script>
+  <script src="js/stages/stage5.js?v=2026-12-15k"></script>
+  <script src="js/stages/stage6.js?v=2026-12-15k"></script>
+  <script src="js/stages/stage7.js?v=2026-12-15k"></script>
+  <script src="js/tutorial.js?v=2026-12-15k"></script>
+  <script src="js/app.js?v=2026-12-15k"></script>
+<script src="js/mobile.js?v=2026-12-15k"></script>
+<script src="js/fullscreen.js?v=2026-12-15k"></script>
+<script src="js/scrollaid.js?v=2026-12-15k"></script>
+<script src="js/peekev.js?v=2026-12-15k"></script>
+<script src="js/dev.js?v=2026-12-15k"></script><!-- TEST MODU: yayından önce bu satırı ve js/dev.js'i sil -->
 
 </body>
 </html>

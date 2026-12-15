@@ -5,7 +5,7 @@
   const P = T.Props, Tex = T.Tex;
 
   const BENCH_Y = 0.92; // masa üst yüzeyi
-  // masa ölçüleri (m): beherler ortada, defter solda
+  // masa ölçüleri (m): beherler ortada
   const DESK = { w: 1.6, d: 0.9, cx: 0, cz: 0.12 };
 
   function buildRoom(scene) {
@@ -63,9 +63,6 @@
       g.add(P.box(0.012, 0.13, 0.02, M.brushed, [xx + (i % 2 ? -1 : 1) * (dw / 2 - 0.05), 0.1 + bodyH - 0.12, zf + 0.018], { cast: false }));
     }
 
-    // açık laboratuvar defteri ve tükenmez kalem
-    const nb = P.notebook(); nb.position.set(-0.55, BENCH_Y, 0.36); nb.rotation.y = 0.22; g.add(nb);
-    const pen = P.pen(); pen.position.set(0.1, 0.0125, 0.02); pen.rotation.y = 0.5; nb.add(pen);
     return g;
   }
 

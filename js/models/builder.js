@@ -32,7 +32,7 @@
       const pool = h('div.pool',
         null,
         h('h3', { text: 'Tanecik havuzu' }),
-        h('div.pool-hint', { html: 'Bir karta <b>tıkla</b>: seçili bölüme eklenir. Ya da kartı bölüme <b>sürükle</b>.' }),
+        this.poolHintEl = h('div.pool-hint', { html: 'Bir karta <b>tıkla</b>: seçili bölüme eklenir. Ya da kartı bölüme <b>sürükle</b>.' }),
         this.switchEl = o.lockBefore ? null : h('div.target-switch', null,
           h('button.btn.sm.ghost', { 'data-t': 'before', title: 'Tıkladığın kartlar “Tepkime öncesi” bölümüne eklenir' }, h('span.sn.r-before', { text: '1' }), 'Öncesine'),
           h('button.btn.sm.ghost', { 'data-t': 'after', title: 'Tıkladığın kartlar “Tepkime sonrası” bölümüne eklenir' }, h('span.sn.r-after', { text: this.two ? '2' : '3' }), 'Sonrasına')),
@@ -180,7 +180,9 @@
       if (this.o.lockBefore && t === 'before') return;
       this.target = t;
       ['before', 'after'].forEach((k) => this.regEl[k].classList.toggle('target', k === t));
-      if (this.switchEl) this.switchEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+      if (this.switchEl) this.switchEl.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
+      // seçim yalnızca görünüşle değil, yazıyla da belli olsun
+      if (this.poolHintEl && this.switchEl) this.poolHintEl.innerHTML = 'Bir karta <b>tıkla</b>: <b>' + (t === 'before' ? '1 · Tepkime öncesi' : (this.two ? '2' : '3') + ' · Tepkime sonrası') + '</b> bölümüne eklenir. Ya da kartı bölüme <b>sürükle</b>.';
       if (this.o.hints !== false) this._renderHints();
       this._renderCounts();
     }

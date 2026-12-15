@@ -79,6 +79,11 @@
         });
       }
       paintTheme();
+      // 3B atomların üstündeki element harfleri (C, O, Na…): renk tek başına yetmesin
+      const letBtn = U.$('#btn-letters');
+      const paintLetters = () => { const on = T.Viewer.letters; letBtn.setAttribute('aria-checked', String(on)); letBtn.querySelector('.sm-val').textContent = on ? 'Açık' : 'Kapalı'; };
+      paintLetters();
+      letBtn.addEventListener('click', () => { T.Viewer.setLetters(!T.Viewer.letters); paintLetters(); });
       U.$('#btn-sound').addEventListener('click', () => {
         const on = T.Audio.toggle();
         U.$('#btn-sound .sm-ic').textContent = on ? '🔊' : '🔇';

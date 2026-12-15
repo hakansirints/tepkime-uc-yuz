@@ -365,6 +365,7 @@
           p.center.y + p.dist * Math.sin(p.pitch),
           p.center.z + p.dist * Math.cos(p.yaw) * cp);
         p.camera.lookAt(p.center);
+        Viewer._letters(p, time);
         p.camera.aspect = rect.width / rect.height;
         p.camera.updateProjectionMatrix();
         const y = H - rect.bottom;
@@ -391,6 +392,50 @@
       }
     };
     loop();
+  };
+
+  /* ---------------- Atom harfleri ----------------
+     Renk tek başına yetmesin: her atomun kameraya bakan yüzeyine element simgesi (C, O, Na…) yazılır.
+     Harf öndeki atomların arkasında kalır (derinlik sınaması açık). Ayarlar'daki "Atom harfleri" ile kapatılabilir. */
+  const LKEY = 'tuy-atom-harf';
+  Viewer.letters = (function () { try { return localStorage.getItem(LKEY) !== '0'; } catch (e) { return true; } })();
+  Viewer.setLetters = function (on) { Viewer.letters = !!on; try { localStorage.setItem(LKEY, on ? '1' : '0'); } catch (e) { /* */ } };
+  const letterTex = {};
+  function letterMap(sym) {
+    if (letterTex[sym]) return letterTex[sym];
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    x.font = `800 ${sym.length > 1 ? 70 : 84}px "Segoe UI", system-ui, Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    x.lineWidth = 14; x.strokeStyle = 'rgba(0,0,0,.82)'; x.strokeText(sym, 64, 68); x.fillStyle = '#fff'; x.fillText(sym, 64, 68);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return (letterTex[sym] = t);
+  }
+  const _cp = new THREE.Vector3();
+  Viewer._letters = function (p, time) {
+    // yeni eklenen atomları yarım saniyede bir ara (model değişince harfler kendiliğinden gelir)
+    if (!p._lAt || time - p._lAt > 0.5) {
+      p._lAt = time;
+      const list = [];
+      p.root.traverse((o) => {
+        if (!o.isMesh || !o.userData || !o.userData.el || !T.ELEMENTS[o.userData.el]) return;
+        let s = o.userData.letter;
+        if (!s) {
+          s = new THREE.Sprite(new THREE.SpriteMaterial({ map: letterMap(o.userData.el), transparent: true, depthWrite: false }));
+          s.scale.set(1.35, 1.35, 1); s.userData.isLetter = true; s.raycast = () => {}; // dokunmayı atoma bırak
+          o.add(s); o.userData.letter = s;
+        }
+        list.push(o);
+      });
+      p._letters = list;
+    }
+    if (!p._letters) return;
+    for (const o of p._letters) {
+      const s = o.userData.letter; if (!s) continue;
+      s.visible = Viewer.letters;
+      if (!Viewer.letters) continue;
+      o.worldToLocal(_cp.copy(p.camera.position)).normalize().multiplyScalar(1.02);
+      s.position.copy(_cp);
+      const m = o.material; s.material.opacity = m && m.transparent && m.opacity != null ? m.opacity : 1;
+    }
   };
 
   /* ---------------- Küçük resimler (havuz kartları) ---------------- */

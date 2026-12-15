@@ -155,7 +155,9 @@
       if (s !== 'idle' && Lab.ready) Lab.autoView(s);
     });
     const camBtn = document.getElementById('btn-cam-reset');
-    if (camBtn) camBtn.addEventListener('click', () => { if (Lab.reaction) Lab.autoView(); else Lab.setView('bench'); });
+    if (camBtn) camBtn.addEventListener('click', () => { Lab.thermoZoom = false; Lab._syncThermoBtn(); if (Lab.reaction) Lab.autoView(); else Lab.setView('bench'); });
+    const thBtn = document.getElementById('btn-cam-thermo');
+    if (thBtn) thBtn.addEventListener('click', () => Lab.toggleThermo());
     [['btn-cam-in', 0.8], ['btn-cam-out', 1.25]].forEach(([id, f]) => {
       const b = document.getElementById(id);
       if (b) b.addEventListener('click', () => { Lab.controls._zoom(f); Lab.wake(1.5); });
@@ -290,6 +292,7 @@
   };
 
   Lab.setView = function (name) {
+    if (name !== 'close') { Lab.thermoZoom = false; Lab._syncThermoBtn(); }
     // 'close': deneyin aşamasına göre kapları ekrana sığdıran görünüm
     if (name === 'close' && Lab.reaction) { Lab.autoView(); Lab.viewName = 'close'; return; }
     if (VIEWS[name]) {
@@ -373,15 +376,45 @@
     on = !!on;
     if (on === Lab.readThermo) return;
     Lab.readThermo = on;
+    if (Lab.thermoZoom) return; // öğrenci termometreye yaklaşmışsa görünüm olduğu gibi kalır
     if (!Lab.ready || !Lab.controls.focus) return;
     const [x0, x1, y0, y1, z] = Lab._interest(Lab.state);
     if (document.documentElement.classList.contains('phone-l') && !Lab.controls.userMoved) { Lab.autoView(); return; }
     Lab.controls.focus = on ? Lab.thermoFocus() : new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, z);
   };
+  /* ---------------- Termometreye yaklaş ----------------
+     Öğrenci 🌡 düğmesine ya da termometreye dokununca kamera termometrenin ekranına yaklaşır.
+     Aşama değişse de yakın görünüm korunur; aynı düğme ya da ⌖ kaplara geri döndürür. */
+  Lab.thermoZoom = false;
+  Lab._syncThermoBtn = function () {
+    const b = document.getElementById('btn-cam-thermo');
+    if (!b) return;
+    b.classList.toggle('on', Lab.thermoZoom);
+    b.setAttribute('aria-pressed', String(Lab.thermoZoom));
+    b.title = Lab.thermoZoom ? 'Kaplara geri dön' : 'Termometreye yaklaş';
+    b.setAttribute('aria-label', b.title);
+  };
+  Lab.thermoView = function (instant) {
+    const f = Lab.thermoFocus(), c = Lab.controls;
+    Lab._fr = Lab._fitFr = Lab.freeRect();
+    c.focus = null;
+    const limits = Object.assign({}, Lab.DEFAULT_LIMITS, { rMin: 0.08, xMin: f.x - 0.3, xMax: f.x + 0.3, zMin: f.z - 0.3, zMax: f.z + 0.3 });
+    c.setView({ target: f, radius: 0.2, phi: 1.32, theta: 0.18, limits }, instant);
+    c.userMoved = false;
+    Lab.viewName = 'thermo';
+    Lab.wake(1.5);
+  };
+  Lab.toggleThermo = function (on) {
+    if (!Lab.ready || !Lab.reaction) return;
+    Lab.thermoZoom = on == null ? !Lab.thermoZoom : !!on;
+    Lab._syncThermoBtn();
+    if (Lab.thermoZoom) Lab.thermoView(); else Lab.autoView();
+  };
   Lab.autoView = function (state, instant) {
     if (!Lab.ready) return;
     state = state || Lab.state;
     if (state === 'idle') { Lab.setView('bench'); return; }
+    if (Lab.thermoZoom) { Lab.thermoView(instant); return; }
     const [x0, x1, y0, y1, z] = Lab._interest(state);
     const fr = Lab._fr = Lab._fitFr = Lab.freeRect();
     const t = Math.tan(FOV * Math.PI / 360);
@@ -439,6 +472,7 @@
   /* ---------------- Tepkime seçimi / sıfırlama ---------------- */
   Lab.setReaction = function (r) {
     Lab.reaction = r;
+    Lab.thermoZoom = false; Lab._syncThermoBtn();
     Lab.resetExperiment();
   };
 
@@ -770,6 +804,11 @@
     if (!Lab.paused && Lab.safetyGear && Lab.safetyGear.visible && !Lab.safetyAnim) {
       setNdc(e);
       if (ray.intersectObject(Lab.safetyGear, true).length) { T.Audio.init(); T.Audio.resume(); Lab.emit('safetyTap'); return true; }
+    }
+    // termometreye dokunmak yaklaşır / geri döner
+    if (!Lab.paused && Lab.reaction && Lab.thermo && !Lab.dragging) {
+      setNdc(e);
+      if (ray.intersectObject(Lab.thermo.meter, true).length && !hitAdded(e)) { Lab.toggleThermo(); return true; }
     }
     if (Lab.state !== 'ready' || Lab.paused) return false;
     if (!hitAdded(e)) return false;

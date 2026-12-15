@@ -60,6 +60,12 @@
         if (v !== nv.value) nv.value = v;
         this.tempError('');
       });
+      // sıcaklık kutusuna tıklanınca (ya da Tab ile gelinince) termometre yakın görünüme geçer; kaydedince geri döner
+      let tabKey = false;
+      document.addEventListener('keydown', (e) => { tabKey = e.key === 'Tab'; }, true);
+      const thermoNear = () => { if (this.needTemp() && !nv.disabled && T.Lab.reaction && !T.Lab.thermoZoom) T.Lab.toggleThermo(true); };
+      nv.addEventListener('pointerdown', thermoNear);
+      nv.addEventListener('focus', () => { if (tabKey) thermoNear(); });
       U.$('#nt-card').addEventListener('submit', (e) => { e.preventDefault(); this.saveTemp(); });
       U.$('#btn-check-obs').addEventListener('click', () => this.onMainButton());
       T.Lab.on('state', (st) => { this.refresh(); if (st === 'idle' || st === 'ready') this.timer('hide'); });
@@ -73,6 +79,10 @@
       T.Lab.on('state', (st) => { if (st === 'idle' || st === 'ready') this.graph('hide'); this.syncSafety(); });
       T.Lab.on('done', () => this.graph('draw'));
       T.Lab.on('temp', () => { if (U.$('#temp-graph').classList.contains('show')) this.drawGraph(); });
+      // grafiği büyüt / küçült: kamera kapları kalan boş alana yeniden sığdırır
+      const big = U.$('#tg-big');
+      big.addEventListener('click', () => this.bigGraph());
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && U.$('#temp-graph').classList.contains('big')) this.bigGraph(false); });
       // güvenlik: ilk dökümden önce tek dokunuşla gözlük + eldiven
       T.Lab.beforePour = () => {
         if (T.Lab.safetyWorn()) {
@@ -197,6 +207,15 @@
         }, 150);
       }
       if (el.classList.contains('show')) this.drawGraph();
+    },
+    bigGraph(on) {
+      const g = U.$('#temp-graph'), b = U.$('#tg-big');
+      on = on == null ? !g.classList.contains('big') : !!on;
+      g.classList.toggle('big', on);
+      b.textContent = on ? '⤡ Küçült' : '⤢ Büyüt';
+      b.title = on ? 'Grafiği küçült' : 'Grafiği büyüt';
+      b.setAttribute('aria-pressed', String(on));
+      requestAnimationFrame(() => { this.drawGraph(); T.Lab._fr = null; if (T.Lab.reaction && T.Lab.state !== 'idle' && !T.Lab.controls.userMoved) T.Lab.autoView(); });
     },
     drawGraph() {
       const SPEED = T.Lab.TIME_SCALE, T0 = 22;
@@ -464,6 +483,7 @@
       S.save();
       T.Audio.success();
       i.blur();
+      if (T.Lab.thermoZoom) T.Lab.toggleThermo(false); // kaydedince kaplara geri dönülür
       this.refresh();
       if (need === 'first') { if (T.Mobile && T.Mobile.openPane) T.Mobile.openPane('nb', false); }
       else {

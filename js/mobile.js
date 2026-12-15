@@ -12,7 +12,7 @@
   // genişlik sınırı yok: yeni büyük telefonlar (ör. Pro Max, yatayda 956 px ve üstü) de yakalansın.
   // Dokunmatik ekran şartı, kısa bir masaüstü penceresinin telefon düzenine geçmesini önler; tabletler 500 px'ten yüksektir.
   const mq = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
-  const mqp = window.matchMedia('(orientation: portrait) and (max-width: 500px)'); // dikey telefon
+  const mqp = window.matchMedia('(orientation: portrait) and (max-width: 700px)'); // dikey telefon (büyük ve katlanabilir telefonlar dahil)
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const cap = (t) => t.replace(/\p{L}/u, (c) => c.toLocaleUpperCase('tr'));
@@ -430,7 +430,7 @@
 
   /* ---------- Aç / kapat ---------- */
   /* Dikey telefon: şimdilik yalnızca model kurma aşamalarında (PORTRAIT_OK) dikey düzen açılır;
-     diğer aşamalarda "Telefonu yatay çevir" uyarısı kalır (html.p-ok bunu kapatır). */
+     bütün aşamalar dikeyde açık; eski "Telefonu yatay çevir" uyarısı kaldırıldı. */
   const PORTRAIT_OK = [1, 2, 3, 4, 5, 6, 7];
   function syncPortrait() {
     const ws = $('#workspace');
