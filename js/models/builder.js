@@ -1,4 +1,4 @@
-﻿/* Model kurucu: tanecik havuzu + "Tepkime öncesi / Etkileşirken / Tepkime sonrası" 3B bölgeleri
+/* Model kurucu: tanecik havuzu + "Tepkime öncesi / Etkileşirken / Tepkime sonrası" 3B bölgeleri
    + canlı atom sayacı + kademeli destek (ipucu) düzeyleri. Aşama 2, 4, 6 ve 7'de kullanılır. */
 (function (T) {
   'use strict';
@@ -45,7 +45,7 @@
         const card = h('div.pcard', { draggable: 'true', title: sp.name + ' — eklemek için tıkla', 'data-sid': sid },
           h('img', { alt: '', src: V().thumb(sid) }),
           h('div.f', { text: T.speciesLabel(sid) }),
-          h('div.nm', { text: sp.name }));
+          h('div.nm', { text: sp.card || sp.name }));
         card.addEventListener('click', () => this.add(this.target, sid));
         card.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', sid); e.dataTransfer.effectAllowed = 'copy'; });
         this.gridEl.appendChild(card);
@@ -240,7 +240,12 @@
       this._asp[k] = asp;
       // dikey telefonda uzun panel: daha az sütun, daha büyük tanecik (6 tanecik 3×2 yerine 2×3)
       const lay = document.documentElement.classList.contains('phone-p') && asp < 1 ? Math.max(0.4, asp * 0.75) : asp;
-      const pos = Mol.layout(gs, { gap: 0.7, aspect: lay, jitter: true });
+      const pos = k === 'after' ? this._zoneLayout(gs, lay) : Mol.layout(gs, { gap: 0.7, aspect: lay, jitter: true });
+      if (k === 'after') {
+        if (this._zone) p.root.remove(this._zone);
+        this._zone = pos.zone || null;
+        if (this._zone) p.root.add(this._zone);
+      }
       // canlandırma Önce kartında oynuyorsa (iki kart düzeni) yeni tanecikler gizli kalır
       const hide = this.two && k === 'before' && this.rearr && this.rearr.group.visible;
       gs.forEach((g, i) => { g.position.copy(pos[i]); g.userData.home = pos[i].clone(); g.userData.ph = Math.random() * 6.28; if (hide) g.visible = false; p.root.add(g); });
@@ -248,6 +253,37 @@
       if (hide) p.fit(true, this.rearr.fitBoth()); else p.fit();
       const empty = this.regEl[k].querySelector('.pempty');
       empty.textContent = ids.length ? '' : (k === 'before' ? 'Boş. Havuzdan tepkime öncesindeki tanecikleri ekle.' : 'Boş. Havuzdan tepkime sonrasındaki tanecikleri ekle.');
+    }
+    /** Tepkime sonrası: gazlar üstte (kabın üstüne çıkar), sulu çözelti altta; aralarında kesikli çizgi */
+    _zoneLayout(gs, lay) {
+      const isGas = (g) => !!T.SPECIES[g.userData.sid].gas;
+      const gas = gs.filter(isGas), aq = gs.filter((g) => !isGas(g));
+      if (!gas.length || !aq.length) return Mol.layout(gs, { gap: 0.7, aspect: lay, jitter: true });
+      // iki bölge alt alta: her bölge tek sıra (en çok 3 sütun) kalsın ki tanecikler küçülmesin
+      const lg = Mol.layout(gas, { gap: 0.7, cols: Math.min(gas.length, 3), jitter: true });
+      const la = Mol.layout(aq, { gap: 0.7, cols: Math.min(aq.length, 3), jitter: true });
+      const rad = (arr) => Math.max(...arr.map((g) => g.userData.radius));
+      const rg = rad(gas), ra = rad(aq), LBL = 0.85, GAP = 0.9;
+      const gMin = Math.min(...lg.map((v) => v.y)), aMax = Math.max(...la.map((v) => v.y));
+      const dyG = GAP - (gMin - rg - LBL), dyA = -GAP - (aMax + ra);
+      lg.forEach((v) => { v.y += dyG; }); la.forEach((v) => { v.y += dyA; });
+      const all = lg.concat(la), list = gas.concat(aq);
+      const x0 = Math.min(...all.map((v, i) => v.x - list[i].userData.radius)), x1 = Math.max(...all.map((v, i) => v.x + list[i].userData.radius));
+      const z = new THREE.Group();
+      z.userData.isZone = true;
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x0 - 0.3, 0, 0), new THREE.Vector3(x1 + 0.3, 0, 0)]),
+        new THREE.LineDashedMaterial({ color: 0x2f6f9f, dashSize: 0.16, gapSize: 0.12, transparent: true, opacity: 0.85, depthTest: false }));
+      line.computeLineDistances(); line.renderOrder = 40; z.add(line);
+      const tag = (text, y) => {
+        const s = Mol.label(text, { h: 0.56, bg: 'rgba(255,255,255,0.92)', color: '#164e7a' });
+        s.center.set(0, 0.5); s.position.set(x0 - 0.3, y, 0.6); z.add(s);
+      };
+      tag('↑ Gaz (g) · kabın üstüne çıkar', 0.38);
+      tag('Sulu çözelti', -0.38);
+      // asıl tanecik dizisi ile aynı sırada konumlar
+      const out = gs.map((g) => (isGas(g) ? lg[gas.indexOf(g)] : la[aq.indexOf(g)]));
+      out.zone = z;
+      return out;
     }
     _bob(k, t) {
       this.groups[k].forEach((g) => {

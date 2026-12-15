@@ -84,7 +84,7 @@
   // üçgen piramit, H–N–H ≈ 107°
   def('NH3', { f: 'NH₃', name: 'Amonyak molekülü', kind: 'molecule',
     atoms: [at('N', 0, 0.1, 0), at('H', 0, -0.14, 0.6), at('H', 0.52, -0.14, -0.3), at('H', -0.52, -0.14, -0.3)] });
-  def('HCl', { f: 'HCl', name: 'Hidrojen klorür molekülü', kind: 'molecule',
+  def('HCl', { f: 'HCl', name: 'Hidrojen klorür molekülü', card: 'Hidrojen klorür molekülü · gaz hâlinde', kind: 'molecule', gas: true,
     atoms: [at('Cl', 0.18, 0, 0), at('H', -0.58, 0, 0)] });
   def('Cl2', { f: 'Cl₂', name: 'Klor molekülü', kind: 'molecule', gas: true,
     atoms: [at('Cl', -0.6, 0, 0), at('Cl', 0.6, 0, 0)] });

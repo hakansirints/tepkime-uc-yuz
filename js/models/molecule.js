@@ -1,4 +1,4 @@
-﻿/* Tanecik (atom/iyon/molekül/kristal) 3B modelleri — CPK renkleri, yumuşak plastik görünüm. */
+/* Tanecik (atom/iyon/molekül/kristal) 3B modelleri — CPK renkleri, yumuşak plastik görünüm. */
 (function (T) {
   'use strict';
   const Mol = {};
@@ -23,16 +23,20 @@
     return m;
   };
 
+  const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−' };
+  const SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
   /** Metinli sprite (etiket) */
   Mol.label = function (text, opts) {
     opts = opts || {};
     const c = document.createElement('canvas');
-    const fs = 64;
+    const fs = 64, ss = 48;
     const x = c.getContext('2d');
-    x.font = `700 ${fs}px "Segoe UI", system-ui, Arial`;
-    const w = Math.ceil(x.measureText(text).width) + 40;
+    const F = (n) => `700 ${n}px "Segoe UI", system-ui, Arial`;
+    // üst/alt simgeler (⁺ ⁻ ² ₂ …) yazı tipindeki küçük karakterler yerine büyük çizilir: okunurluk
+    const parts = [...text].map((ch) => (SUP[ch] ? [SUP[ch], 1] : SUB[ch] ? [SUB[ch], -1] : [ch, 0]));
+    const pw = (p) => { x.font = F(p[1] ? ss : fs); return x.measureText(p[0]).width; };
+    const w = Math.ceil(parts.reduce((s, p) => s + pw(p), 0)) + 40;
     c.width = w; c.height = fs + 34;
-    x.font = `700 ${fs}px "Segoe UI", system-ui, Arial`;
     const bg = opts.bg || 'rgba(6,18,34,0.78)';
     const r = 26;
     x.fillStyle = bg;
@@ -40,8 +44,10 @@
     x.lineTo(r, c.height); x.quadraticCurveTo(0, c.height, 0, c.height - r); x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0); x.fill();
     if (opts.border) { x.strokeStyle = opts.border; x.lineWidth = 5; x.stroke(); }
     x.fillStyle = opts.color || '#eaf6ff';
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(text, w / 2, c.height / 2 + 3);
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    const base = c.height / 2 + fs * 0.36;
+    let px = 20;
+    parts.forEach((p) => { x.font = F(p[1] ? ss : fs); x.fillText(p[0], px, p[1] > 0 ? base - fs * 0.4 : p[1] < 0 ? base + fs * 0.15 : base); px += pw(p); });
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
