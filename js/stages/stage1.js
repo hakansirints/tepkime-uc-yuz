@@ -560,7 +560,8 @@
       return rec;
     },
     canCheck() {
-      return ['reacting', 'done'].includes(T.Lab.state) || S.data.done[1];
+      // gözlem, son sıcaklık kaydedilince açılır (deney sürerken yazılamaz)
+      return (T.Lab.state === 'done' && !!S.data.tLast) || S.data.done[1];
     },
     refresh() {
       if (!this.built) return;

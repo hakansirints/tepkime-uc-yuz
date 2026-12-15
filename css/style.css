@@ -3226,7 +3226,7 @@ html.phone-p.phone-l.m-lab #temp-graph.big { width: auto; }
 @media (min-width: 1281px) and (min-height: 561px) {
   #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-content: start; }
   #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) > * { grid-column: 1 / -1; }
-  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) > .obs-crit { grid-column: 1; flex-wrap: nowrap; gap: 3px; margin: 8px 0; align-self: center; }
+  #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) > .obs-crit { grid-column: 1; flex-wrap: wrap; gap: 3px; margin: 8px 0; align-self: center; min-width: 0; }
   #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) > .obs-crit li { padding: 3px 6px; font-size: 11px; }
   #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) > #btn-check-obs:not(.success) { grid-column: 2; width: auto; height: 34px; min-height: 0; padding: 0 14px; align-self: center; }
   #notebook:not(.obs-locked):not(:has(#obs-feedback:not(.hidden))) .oc-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -3247,3 +3247,33 @@ html.phone-p.phone-l.m-lab #temp-graph.big { width: auto; }
 @media (min-width: 901px) and (min-height: 561px) {
   #notebook #btn-check-obs { position: sticky; bottom: -16px; z-index: 2; box-shadow: 0 -12px 14px -8px var(--glass-strong); }
 }
+
+/* Aşama 2 · "Model hakkında": başlıkta rozetli düğme + bağlamsal not balonları */
+.model-note.mn-head { margin: 0; position: relative; }
+.model-note.mn-head > summary { display: inline-flex; align-items: center; gap: 6px; height: 40px; box-sizing: border-box; padding: 0 12px 0 14px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, var(--glass-solid, #fff));
+  color: var(--accent-text, var(--accent)); font-weight: 700; font-size: 14px; text-decoration: none; }
+.model-note.mn-head > summary:hover { text-decoration: none; background: color-mix(in srgb, var(--accent) 16%, var(--glass-solid, #fff)); }
+.model-note .mn-n { min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; display: inline-grid; place-items: center; }
+.model-note.mn-new > summary::after { content: ""; position: absolute; inset: -4px; border-radius: 999px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+  animation: mnPulse 1.6s ease-in-out infinite; pointer-events: none; }
+@keyframes mnPulse { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .model-note.mn-new > summary::after { animation: none; opacity: .8; } }
+/* telefonda madde adları satırı: yalnızca ⓘ + sayı */
+.model-note.mn-rx { flex: none; margin: 0 2px 0 0; }
+.model-note.mn-rx > summary { height: 26px; padding: 0 5px 0 7px; gap: 4px; font-size: 13px; }
+.model-note.mn-rx .mn-l { display: none; }
+.model-note.mn-rx .mn-n { min-width: 17px; height: 17px; font-size: 11px; padding: 0 4px; }
+.model-note.mn-rx.mn-new > summary::after { inset: -3px; }
+html.phone-l:not(.phone-p) .model-note.mn-rx > summary { font-size: 13px; padding: 0 5px 0 7px; }
+.mn-tip { position: fixed; z-index: 85; box-sizing: border-box; padding: 11px 13px 10px; border-radius: 16px; background: var(--glass-solid, #fff); color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--glass-border)); box-shadow: 0 12px 30px rgba(0, 0, 0, .22); font-size: 14px; line-height: 1.42;
+  animation: mnTipIn .18s ease-out; }
+.mn-tip::before { content: ""; position: absolute; top: -8px; left: var(--ax, 26px); width: 14px; height: 14px; background: inherit;
+  border-left: 1px solid color-mix(in srgb, var(--accent) 40%, var(--glass-border)); border-top: 1px solid color-mix(in srgb, var(--accent) 40%, var(--glass-border)); transform: rotate(45deg); }
+.mn-tip .mt-k { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text, var(--accent)); margin-bottom: 3px; }
+.mn-tip .mt-a { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.mn-tip .mt-ok { flex: none; height: 30px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+@keyframes mnTipIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+/* telefonda eski satır içi kuralı ezilmesin: dokunma alanı 26 px */
+html .model-note.mn-head > summary { display: inline-flex; }
