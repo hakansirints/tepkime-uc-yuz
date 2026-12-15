@@ -3137,3 +3137,12 @@ html.phone-p .trk-side > .trk-note, html.phone-l .trk-side > .trk-note { display
 .eq-in span{color:var(--muted);font-weight:700}
 html.phone-l:not(.phone-p) .eq-tag,html.phone-l:not(.phone-p) .eq-in{display:none}
 .mn-pop{overflow-y:auto}
+
+/* Aşama 7: gerekçedeki konu işaretleri yalnızca ipucu (mavi, puan değil) ve çelişki uyarısı */
+.idea-list small i { font-style: normal; color: var(--muted); }
+.idea.seen { color: #1f5fa8; background: #e6f0fb; }
+.idea-warn { flex-basis: 100%; font-size: 12.5px; line-height: 1.4; padding: 6px 10px; border-radius: 10px; background: var(--warn-bg); color: var(--text); }
+.idea-warn b { color: var(--warn); }
+#print-report table.pr-rub { border-collapse: collapse; width: 100%; margin-top: 4pt; font-size: 10pt; }
+#print-report table.pr-rub th, #print-report table.pr-rub td { border: 1px solid #999; padding: 3pt 6pt; text-align: left; }
+#print-report table.pr-rub td.c { white-space: nowrap; width: 32%; }

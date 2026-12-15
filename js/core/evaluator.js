@@ -460,17 +460,32 @@
      4) AÇIK UÇLU GEREKÇE (Aşama 7)
      ---------------------------------------------------------- */
   const IDEAS = [
-    { key: 'tür', keys: ['atom tür', 'türü', 'türler', 'yeni atom', 'farklı atom', 'aynı atom', 'element'], label: 'atom türlerinin korunması' },
-    { key: 'sayı', keys: ['sayı', 'sayısı', 'sayıları', 'eşit', 'aynı kal', 'kadar', 'adet'], label: 'atom sayılarının korunması' },
-    { key: 'korun', keys: ['korun', 'yok olmaz', 'yoktan var', 'kaybolmaz', 'yok edil', 'yeniden düzen', 'yeniden diz', 'yer değiştir', 'kütle'], label: 'atomların yok olmayıp yeniden düzenlenmesi' },
-    { key: 'iyon', keys: ['iyon', 'sulu', 'çözün', 'kristal', 'çökel', 'katı'], label: 'sulu iyonlar / iyon örgüsü' }
+    { key: 'tür', keys: ['atom tür', 'türü', 'türler', 'yeni atom', 'farklı atom', 'aynı atom', 'element'], label: 'atom türleri' },
+    { key: 'sayı', keys: ['sayı', 'sayısı', 'sayıları', 'eşit', 'aynı kal', 'kadar', 'adet'], label: 'atom sayıları' },
+    { key: 'korun', keys: ['korun', 'yok olmaz', 'yoktan var', 'kaybolmaz', 'yok edil', 'yeniden düzen', 'yeniden diz', 'yer değiştir', 'kütle'], label: 'korunum / yeniden düzenlenme' },
+    { key: 'iyon', keys: ['iyon', 'sulu', 'çözün', 'kristal', 'örgü', 'çökel', 'katı'], label: 'iyonlar / örgü' }
+  ];
+  /* Korunum ilkesiyle çelişen ifadeler: yalnızca biçimlendirici uyarı içindir, puan değildir.
+     Eşleşen ifade konu işaretinden önce metinden çıkarılır ("korunmaz" korunum sayılmaz). */
+  const CONTRA = [
+    /(\batom (tür|sayı)\S* )?\bkorunm(az|uyor|adı|amış|ayabilir)\w*/g,
+    /(\S+ )?\b(yok|kayıp) ?ol(ur|uyor|du|muş|acak)\w*/g,
+    /(\S+ )?\bkaybol(ur|uyor|du|muş)\w*/g,
+    /\byoktan var ol(ur|uyor|du)\w*/g,
+    /\byeni atom\w* (\S+ )?oluş(ur|uyor|tu|abilir)\w*/g,
+    /\batom (tür|sayı)\S* (\S+ )?(değiş(ir|iyor|ti|ebilir)|art(ar|ıyor|tı)|azal(ır|ıyor|dı))\w*/g,
+    /\bkütle\S* (\S+ )?(azal(ır|ıyor|dı)|art(ar|ıyor|tı))\w*/g
   ];
   function evaluateJustification(text) {
-    const n = U.normTR(text);
+    let n = U.normTR(text);
+    const contra = [];
+    CONTRA.forEach((re) => { n = n.replace(re, (m) => { contra.push(m.trim().replace(/^(ve|ama|ile|da|de|ya) /, '')); return ' '; }); });
     const hits = IDEAS.filter((i) => i.keys.some((k) => n.includes(k)));
     const words = U.wordCount(text);
-    return { words, hits, missing: IDEAS.filter((i) => !hits.includes(i)) };
+    return { words, hits, missing: IDEAS.filter((i) => !hits.includes(i)), contra: [...new Set(contra)] };
   }
+  /* Öğretmenin dereceli puanlama ölçütleri (0 yok/yanlış · 1 kısmen · 2 doğru ve kanıtla destekli). Puanı öğretmen verir. */
+  const RUBRIC = ['Hatayı tanımlama', 'Bilimsel düzeltme', 'Atom / yük korunumu', 'Gözlem ve model ilişkisi'];
 
-  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, mention, tempSentence, recognize, scaleOf, CRITERIA, tempTrend };
+  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, RUBRIC, mention, tempSentence, recognize, scaleOf, CRITERIA, tempTrend };
 })(window.TUY);

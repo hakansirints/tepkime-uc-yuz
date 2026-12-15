@@ -31,6 +31,7 @@
 
   const V = () => T.Viewer;
   /* Öğretmen şablonundaki açık uçlu soru (sözcüğü sözcüğüne) */
+  const IDEAS_ORDER = (ev) => ev.hits.concat(ev.missing).sort((a, b) => ['tür', 'sayı', 'korun', 'iyon'].indexOf(a.key) - ['tür', 'sayı', 'korun', 'iyon'].indexOf(b.key));
   const QUESTION = 'Modelde yaptığınız düzeltmelerin, kimyasal tepkimelerde atom türlerinin ve atom sayılarının korunması açısından neden gerekli olduğunu açıklayınız.';
   const SIDES = ['before', 'after'];
   const clone = (m) => ({ before: Object.assign({}, m.before), after: Object.assign({}, m.after) });
@@ -352,8 +353,10 @@
       const upd = () => {
         const ev = T.Eval.evaluateJustification(ta.value);
         ideas.innerHTML = '';
-        ideas.appendChild(h('small', { text: 'Yanıtındaki fikirler:' }));
-        ev.hits.concat(ev.missing).forEach((i) => ideas.appendChild(h('span.idea' + (ev.hits.includes(i) ? '.hit' : ''), { text: (ev.hits.includes(i) ? '✓ ' : '') + i.label })));
+        // sözcük eşleşmesi yalnızca ipucu: doğruluğa karar vermez (öğretmen değerlendirir)
+        ideas.appendChild(h('small', { html: 'Yanıtında geçen konular <i>· ipucu, puan değildir</i>' }));
+        IDEAS_ORDER(ev).forEach((i) => ideas.appendChild(h('span.idea' + (ev.hits.includes(i) ? '.seen' : ''), { text: (ev.hits.includes(i) ? '• ' : '') + i.label })));
+        if (ev.contra.length) ideas.appendChild(h('div.idea-warn', { html: '⚠ <b>Yeniden oku:</b> ' + ev.contra.map((c) => '“' + T.escapeHtml(c) + '”').join(', ') + ' korunum ilkesiyle çelişiyor gibi görünüyor. Arkadaşının modelindeki hatayı anlatıyorsan sorun yok.' }));
         return ev;
       };
       ta.addEventListener('input', () => { S.data.justification = ta.value; S.save(); upd(); });
@@ -378,23 +381,19 @@
           : 'Arkadaşımın modelinde atom türleri ve sayıları korunuyordu ama tanecikler hiç değişmemişti; yani tepkime olmamıştı. Korunum gereklidir ama tek başına yetmez. ') +
         (T.totalCharge(B.before) !== T.totalCharge(B.after) ? 'Toplam yük de korunmamıştı (' + T.fmtCharge(T.totalCharge(B.before)) + ' → ' + T.fmtCharge(T.totalCharge(B.after)) + '). ' : '') +
         (B.fix || 'Suda çözünen maddeleri ayrı iyonlar, katıları kristal olarak ve doğru sayıda gösterince hem atom türleri hem atom sayıları korundu.');
+      let warnedFor = null; // çelişki uyarısı bir kez gösterilir; aynı metinle ikinci basışta gönderilir
       send.addEventListener('click', () => {
-        const ev = upd(), has = (k) => ev.hits.some((i) => i.key === k);
+        const ev = upd();
         if (ev.words < 15) { T.Audio.error(); setMsg('warn', '<b>Biraz daha açıkla.</b> En az iki üç cümle yaz.'); return; }
-        if (!has('tür') || !has('sayı')) {
-          T.Audio.error();
-          setMsg('warn', '<b>Sorunun iki anahtarını kullan.</b> ' + (!has('tür') ? 'Atom <b>türleri</b> neden aynı kalmalı? ' : '') + (!has('sayı') ? 'Atom <b>sayıları</b> neden eşit olmalı?' : ''));
-          return;
-        }
-        if (ev.hits.length < 3) {
-          T.Audio.error();
-          setMsg('warn', '<b>Neredeyse.</b> ' + (has('iyon') ? 'Atomlar yok mu olur, yoksa yeniden mi düzenlenir?' : 'Kendi düzeltmenle bağ kur: sulu iyonları ve katıları nasıl gösterdin, bu korunumu nasıl sağladı?'));
+        if (ev.contra.length && warnedFor !== ta.value) {
+          warnedFor = ta.value;
+          setMsg('warn', '<b>Göndermeden önce yeniden oku.</b> Yanıtında korunum ilkesiyle çelişen ifadeler var: ' + ev.contra.map((c) => '“' + T.escapeHtml(c) + '”').join(', ') + '. Böyle mi düşünüyorsun? Yine de göndermek istersen düğmeye bir kez daha bas.');
           return;
         }
         T.Audio.success();
         st.justified = true; S.save();
         ta.readOnly = true; backB.remove(); send.remove(); panel.classList.add('done');
-        setMsg('ok', '<b>✓ Aşama tamamlandı.</b> Modeli eleştirdin, geliştirdin ve korunumla gerekçelendirdin.');
+        setMsg('ok', '<b>✓ Yanıtın kaydedildi.</b> Doğruluğunu öğretmenin değerlendirecek. Yanıtını aşağıdaki örnekle karşılaştır.');
         panel.insertBefore(h('details.s7-sample', { open: 'open' }, h('summary', { text: 'Örnek yanıtla karşılaştır' }), h('p', { text: SAMPLE })), fb);
         const nb = h('button.btn.success.pulse', { type: 'button', text: 'Öğrenme özetini gör →' });
         nb.addEventListener('click', () => this.showSummary());
@@ -481,7 +480,7 @@
         tagT(4, (d.testRuns || 1) + ' kez', (d.testRuns || 1) > 1),
         tagT(5, 'eşleşti', false),
         tagT(6, (tries('micro') + tries('macro') + tries('sym')) > 3 ? 'denedin' : 'hızlı', (tries('micro') + tries('macro') + tries('sym')) > 3),
-        tagT(7, 'gerekçeli', false)
+        tagT(7, 'öğretmen değerlendirecek', false)
       ];
       main.appendChild(sec('Etkinlik aşamaları', 'Puan değil, nasıl öğrendiğin'));
       main.appendChild(h('ol.fin-path', null, steps.map((s) => h('li', null,
@@ -631,6 +630,8 @@
         <h2>5 · Üç gösterim</h2><p class="pr-eq">${eq}</p>
         <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>
         <h2>7 · Hatalı modeli geliştir: gerekçem</h2><p>${esc(d.justification || '')}</p>
+        <p class="pr-m">Otomatik sözcük eşleşmesi yalnızca ipucudur; yanıtın doğruluğunu öğretmen değerlendirir.</p>
+        <table class="pr-rub"><tr><th>Ölçüt · 0 yok/yanlış · 1 kısmen doğru · 2 doğru ve kanıtla destekli</th><th>Öğretmen</th></tr>${T.Eval.RUBRIC.map((c) => `<tr><td>${c}</td><td class="c">☐ 0 &nbsp; ☐ 1 &nbsp; ☐ 2</td></tr>`).join('')}<tr><td><b>Toplam (8 üzerinden)</b></td><td></td></tr></table>
         <h2>Öz değerlendirme</h2><ul>${self}</ul>
         ${rec.reflect ? `<h2>Kendine sor</h2><p>${esc(rec.reflect)}</p>` : ''}
         <p class="pr-foot">Bu rapor öğrencinin kendi cihazında oluşturuldu. Puan değil, öğrenme sürecinin kaydıdır.</p>`;
