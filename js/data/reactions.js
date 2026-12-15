@@ -83,20 +83,22 @@
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 35, color: 0xf6f4ea, opacity: 0.2 },
     obs: { type: 'gas', gas: { rate: 1.0, foam: 1.0, dur: 13 }, temp: 31.5, tint: { color: 0xe7c46a, opacity: 0.42 } },
     evidence: { need: ['GAS'], support: ['WARM', 'FOAM', 'COLOR'], wrong: ['PRECIP', 'SMOKE'] },
-    okText: 'Yoğun gaz kabarcıkları ve köpük oluştu, karışım ısındı. Potasyum iyodür tepkimeyi hızlandırır ama kendisi harcanmaz.',
+    okText: 'Gaz kabarcıkları oluştu (köpük miktarı koşullara bağlıdır) ve karışım ısındı. Potasyum iyodür tepkimeyi hızlandırır ama kendisi harcanmaz.',
+    why: { q: 'Bu gözlem ne anlatıyor?', a: 'Gaz oluştuğunun temel kanıtı kabarcıklardır. <b>Yan olay:</b> kaptaki sarımsı renk, iyodür iyonlarının çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir; ana modelde gösterilmez. İyodür iyonları ana katalitik çevrimde yeniden oluşur.' },
     before: { 'H2O2': 2, 'K+': 1, 'I-': 1 },
     after: { 'H2O': 2, 'O2': 1, 'K+': 1, 'I-': 1 },
     distractors: ['H2', 'KNO3(k)', 'CO2', 'H+'],
     catalyst: 'KI',
-    notes: { 'I-': 'Kaptaki sarımsı renk, iyodür iyonlarının çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir. Bu yan değişim çok azdır; ana tepkime hidrojen peroksitin su ve oksijene ayrışmasıdır.' },
-    afterHint: 'Köpük ve kabarcıklar bir gaz oluştuğunu gösterir. Hidrojen peroksit moleküllerindeki atomlar hangi gazı ve hangi sıvıyı oluşturabilir? Potasyum ve iyodür iyonları tepkimede harcanmaz.',
+    notes: { 'I-': '<b>Yan olay:</b> Kaptaki sarımsı renk, iyodür iyonlarının çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir; ana modelde gösterilmez. İyodür iyonları ana katalitik çevrimde yeniden oluşur.' },
+    modelNotes: ['<b>Yan olay:</b> Kaptaki sarımsı renk, iyodürün çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir; ana modelde gösterilmez. İyodür iyonları ana katalitik çevrimde yeniden oluşur.'],
+    afterHint: 'Kabarcıklar bir gaz oluştuğunu gösterir. Hidrojen peroksit moleküllerindeki atomlar hangi gazı ve hangi sıvıyı oluşturabilir? Potasyum ve iyodür iyonları tepkimede harcanmaz.',
     eq: {
       cat: { f: 'KI', sp: ['K+', 'I-'], m: 'added' },
       r: [{ c: 2, f: 'H₂O₂', s: 'suda', sp: ['H2O2'], m: 'fixed' }],
       p: [{ c: 2, f: 'H₂O', s: 's', sp: ['H2O'], m: 'solution' }, { c: 1, f: 'O₂', s: 'g', sp: ['O2'], m: 'gas' }]
     },
     track: [{ el: 'H', from: 'H2O2', name: 'hidrojen' }, { el: 'K', from: 'K+', name: 'potasyum', spectator: true }],
-    quiz: { q: 'Köpüğün içindeki gaz kabarcıklarını hangi tanecikler oluşturur?', ans: 'O2' }
+    quiz: { q: 'Kabarcıklardaki gazı hangi tanecikler oluşturur?', ans: 'O2' }
   });
 
   /* ---------------- ISI DEĞİŞİMİ / DUMAN ---------------- */
@@ -131,19 +133,23 @@
     added: { name: 'Hidroklorik asit çözeltisi (derişik)', state: 'sulu çözelti', vol: 50, color: 0xf2f8fc, opacity: 0.18 },
     obs: { type: 'smoke', smoke: { amount: 1.0, dur: 10 }, temp: 28.4 },
     evidence: { need: ['SMOKE|WARM'], support: ['WARM', 'SMOKE'], wrong: ['PRECIP', 'GAS'] },
-    okText: 'Kabın ağzında beyaz bir duman oluştu ve karışım ısındı. Bu beyaz duman, havada oluşan çok küçük katı tanecikler (amonyum klorür) içerir.',
+    okText: 'Kabın ağzında beyaz bir duman oluştu ve karışım ısındı. Bu beyaz duman bir aerosoldür: havada çok küçük katı tanecikler (amonyum klorür) içerir.',
     // Model gözlenen BEYAZ DUMANI anlatır: derişik çözeltilerden buharlaşan NH₃ ve HCl gazları kabın ağzında
     // birleşip katı NH₄Cl oluşturur. Gaz hâlinde HCl iyonlaşmaz, molekül olarak kalır (sulu HCl tepkimelerinin tersine).
-    why: { q: 'Duman neden kabın ağzında oluşuyor?', a: 'Derişik amonyak ve hidroklorik asit çözeltilerinden sürekli <b>gaz</b> buharlaşır. NH₃ ve HCl gazları kabın ağzında, havada buluşur ve katı amonyum klorür oluşturur. Bu yüzden modelde tanecikler gaz hâlinde (g) gösterilir.' },
+    why: { q: 'Duman neden kabın ağzında oluşuyor?', a: 'Derişik amonyak ve hidroklorik asit çözeltilerinden sürekli <b>gaz</b> buharlaşır. NH₃ ve HCl gazları kabın ağzında, havada buluşur ve katı amonyum klorür oluşturur. Bu yüzden modelde tanecikler gaz hâlinde (g) gösterilir.<br><b>Kabın içinde</b> ise ayrı bir olay olur: NH₃(suda) + H⁺(suda) → NH₄⁺(suda). Karışım bu nötralleşme yüzünden ısınır. Duman bir gaz ürünü değil, katı bir aerosoldür.' },
     notes: {
       'NH3': 'Derişik amonyak çözeltisinden NH₃ gazı buharlaşır. Duman kabın ağzında, gazlar havada buluşunca oluştuğu için NH₃ burada gaz (g) olarak yazılır.',
-      'HCl': 'Derişik hidroklorik asitten HCl gazı buharlaşır. Gaz hâlinde HCl iyonlarına ayrılmaz, molekül olarak kalır; bu yüzden burada HCl(g) yazılır.'
+      'HCl': 'Derişik hidroklorik asitten HCl gazı buharlaşır. Gaz hâlinde HCl iyonlarına ayrılmaz, molekül olarak kalır; bu yüzden burada HCl(g) yazılır.',
+      'NH4Cl(k)': 'Beyaz duman, havada asılı çok küçük katı NH₄Cl taneciklerinden oluşan bir <b>aerosoldür</b>; gaz ürünü değildir. Kabın içinde ise NH₃ hidrojen iyonlarıyla tepkimeye girip NH₄⁺ oluşturur ve karışım ısınır.'
     },
+    modelNotes: ['<b>İki olay:</b> Kabın içinde NH₃(suda) + H⁺(suda) → NH₄⁺(suda) olur, karışım ısınır. Bu model kabın ağzındaki beyaz dumanı gösterir: NH₃(g) + HCl(g) → NH₄Cl(k); duman katı bir aerosoldür, gaz ürünü değildir.', '<b>Güvenlik:</b> Derişik amonyak ve hidroklorik asit buharlarıyla gerçek uygulama yapılmaz.'],
     before: { 'NH3': 1, 'HCl': 1 },
     after: { 'NH4Cl(k)': 1 },
     distractors: ['NH4+', 'Cl-', 'H+', 'H2O'],
     afterHint: 'Kabın ağzındaki beyaz duman, havada asılı çok küçük katı taneciklerdir. Derişik çözeltilerden buharlaşan amonyak ve hidrojen klorür gazlarının molekülleri kabın ağzında birleşince hangi katı oluşur?',
     eq: {
+      tag: 'Kabın ağzında (sanal gösterim)',
+      inner: { label: 'Kabın içinde', html: 'NH₃<sub>(suda)</sub> + H⁺<sub>(suda)</sub> → NH₄⁺<sub>(suda)</sub>' },
       r: [{ c: 1, f: 'NH₃', s: 'g', sp: ['NH3'], m: 'fixed' }, { c: 1, f: 'HCl', s: 'g', sp: ['HCl'], m: 'added' }],
       p: [{ c: 1, f: 'NH₄Cl', s: 'k', sp: ['NH4Cl(k)'], m: 'smoke' }]
     },
@@ -267,6 +273,9 @@
     obs: { type: 'precipitate', precip: { color: 0x3fb3a3, amount: 1.0, style: 'fine' }, temp: 22.4, tint: { color: 0xc9e7ee, opacity: 0.22 } },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['SMOKE'] },
     okText: 'Mavi çözeltide turkuaz (mavi-yeşil) renkli bir katı (çökelek) oluştu ve dibe çöktü.',
+    why: { q: 'Bu gözlem ne anlatıyor?', a: 'Bu deneyde oluşabilen bazik bakır(II) karbonat çökeleği, basitleştirilmiş modelde CuCO₃ ile temsil edilmiştir; gerçek çökeleğin bileşimi koşullara bağlıdır.' },
+    notes: { 'CuCO3(k)': 'Bu deneyde oluşabilen bazik bakır(II) karbonat çökeleği, basitleştirilmiş modelde CuCO₃ ile temsil edilmiştir; gerçek çökeleğin bileşimi koşullara bağlıdır.' },
+    modelNotes: ['<b>Çökelek:</b> Bu deneyde oluşabilen bazik bakır(II) karbonat çökeleği, basitleştirilmiş modelde CuCO₃ ile temsil edilmiştir; gerçek çökeleğin bileşimi koşullara bağlıdır.'],
     before: { 'Cu2+': 1, 'NO3-': 2, 'Na+': 2, 'CO3 2-': 1 },
     after: { 'CuCO3(k)': 1, 'Na+': 2, 'NO3-': 2 },
     distractors: ['NaNO3(k)', 'CO2', 'Cu2+', 'H2O'],

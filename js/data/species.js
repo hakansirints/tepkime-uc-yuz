@@ -105,7 +105,7 @@
   crystal('AgI(k)', 'AgI', 'Gümüş iyodür (katı)', [['Ag+', [-A / 2, 0, 0]], ['I-', [A / 2, 0, 0]]], 'Ag', 'I', { precip: true });
   crystal('Cu(OH)2(k)', 'Cu(OH)₂', 'Bakır(II) hidroksit (katı)', [['Cu2+', [0, 0, 0]], ['OH-', [-A, 0, 0]], ['OH-', [A, 0, 0]]], 'Cu', 'O', { precip: true });
   crystal('CuCO3(k)', 'CuCO₃', 'Bakır(II) karbonat (katı)', [['Cu2+', [-A / 2, 0, 0]], ['CO3 2-', [A / 2, 0, 0]]], 'Cu', 'O', { precip: true,
-    note: 'Gerçekte oluşan katı bazik bakır karbonattır, Cu₂(OH)₂CO₃. Lise düzeyinde sadeleştirilerek CuCO₃ yazılır.' });
+    note: 'Bu deneyde oluşabilen bazik bakır(II) karbonat çökeleği, basitleştirilmiş modelde CuCO₃ ile temsil edilmiştir; gerçek çökeleğin bileşimi koşullara bağlıdır.' });
   // Suda çözünen tuzların kristal hâlleri (yanılgı seçenekleri)
   crystal('NaCl(k)', 'NaCl', 'Sodyum klorür kristali', [['Na+', [-A / 2, 0, 0]], ['Cl-', [A / 2, 0, 0]]], 'Na', 'Cl', { soluble: true });
   crystal('KNO3(k)', 'KNO₃', 'Potasyum nitrat kristali', [['K+', [-A / 2, 0, 0]], ['NO3-', [A / 2, 0, 0]]], 'K', 'O', { soluble: true });

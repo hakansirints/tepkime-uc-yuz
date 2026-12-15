@@ -63,6 +63,7 @@
     li.push('<b>Ölçek:</b> Her simge, denklemdeki oransal bir taneciği ya da formül birimini temsil eder; gerçek miktar ve boyut ölçekli değildir.');
     li.push('<b>Canlandırma:</b> Bu canlandırma, atomların korunmasını açıklayan olası bir modeldir; tepkimenin gerçek basamaklarını birebir göstermez.');
     const cn = T.crystalNote(r); if (cn) li.push(cn);
+    (r.modelNotes || []).forEach((x) => li.push(x));
     if (gasAfter) li.push('<b>Gaz:</b> Oluşan gaz kabın üstüne çıkar; bu yüzden <b>Tepkime sonrası</b> kartında sulu çözeltiden ayrı gösterilir.');
     const pop = h('div.mn-pop', { role: 'note', hidden: true, html: '<ul>' + li.map((x) => '<li>' + x + '</li>').join('') + '</ul>' });
     const d = h('details.model-note', null, h('summary', { title: 'Model hakkında', 'aria-label': 'Model hakkında', html: '<span class="mn-i" aria-hidden="true">ⓘ</span><span class="mn-l"> Model hakkında</span>' }));
@@ -72,6 +73,7 @@
       pop.style.width = W + 'px';
       pop.style.left = U.clamp(s.left, 8, window.innerWidth - W - 8) + 'px';
       pop.style.bottom = (window.innerHeight - s.top + 8) + 'px';
+      pop.style.maxHeight = Math.max(120, s.top - 16) + 'px'; // dar ekranda (yatay telefon) kutunun içinde kaydırılır
     };
     // 3B tuvali (#model-canvas) çalışma alanının üstünde: kutu gövdeye taşınır ki tanecikler üstüne çizilmesin
     document.body.appendChild(pop);

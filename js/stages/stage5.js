@@ -144,6 +144,9 @@
       this.microGroups = microPair(this.microPanel, r.before, r.after);
 
       this.termEls = renderEquation(this.eqEl, r, (t) => this.select(t));
+      // denklemin hangi olayı anlattığı (ör. amonyak: kabın ağzı) ve kaptaki ayrı olay
+      if (r.eq.tag) this.eqEl.before(h('div.eq-tag', { text: r.eq.tag }));
+      if (r.eq.inner) this.eqEl.after(h('div.eq-in', { html: '<span>' + r.eq.inner.label + ':</span> ' + r.eq.inner.html }));
       this.setMacroState('before');
       this.renderProgress();
     },
