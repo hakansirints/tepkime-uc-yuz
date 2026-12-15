@@ -8,6 +8,7 @@
   function expand(ms) { const o = []; Object.keys(ms).forEach((s) => { for (let i = 0; i < ms[s]; i++) o.push(s); }); return o; }
   const LAY = { gap: 0.9, aspect: 1.6 }; // canlandırmanın (Rearranger) yerleşimiyle aynı: geçişte tanecikler yerinden oynamaz
 
+  const ANIM_NOTE = 'Bu canlandırma, atomların korunmasını açıklayan olası bir modeldir; tepkimenin gerçek basamaklarını birebir göstermez.';
   const Stage3 = {
     enter(body) {
       const r = S.reaction;
@@ -35,6 +36,8 @@
       // tek yönerge: dokunulacak kartın başlığında (kadraj başlıkla birlikte ona yer açar)
       this.callB = h('div.trk-call'); this.callA = h('div.trk-call');
       this.pBefore.querySelector('.ptitle').appendChild(this.callB);
+      // telefonda canlandırma notu yer kaplamasın: Önce kartının başlığında ⓘ, dokununca açılır
+      this.pBefore.querySelector('.ptitle').appendChild(this._noteBtn());
       this.pAfter.querySelector('.ptitle').appendChild(this.callA);
       // Önce → Sonra oku: canlandırma sırasında sarı, görev bitince yeşil
       this.arrow = U.trkArrow();
@@ -171,6 +174,8 @@
       const bar = h('div.trk-bar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '3', 'aria-valuenow': String(Math.min(cur, 3)) });
       [0, 1, 2].forEach((i) => bar.appendChild(h('i' + (i < cur ? '.d' : i === cur ? '.c' : ''))));
       this.side.appendChild(bar);
+      // canlandırma notu: izlemeden önce görünür, ▶ Oynat'a basınca kalkar
+      if (cur <= 1) { this.noteEl = h('p.trk-note', { html: '<span aria-hidden="true">ⓘ</span> ' + ANIM_NOTE }); this.side.appendChild(this.noteEl); }
       if (cur <= 2) {
         const reg = cur === 2
           ? '<span class="sn r-after">2</span>Sonra kartında'
@@ -361,6 +366,7 @@
     play() {
       if (!this.rearr) return;
       this.playBtn.classList.remove('pulse');
+      if (this.noteEl) { this.noteEl.remove(); this.noteEl = null; }
       this.rewinding = false;
       if (this.rearr.t >= 1) this.rearr.seek(0);
       this.showAnim(true);
@@ -399,10 +405,10 @@
         const lb = T.speciesLabel(g.userData.sid), lb0 = T.speciesLabel(this.bIds[this.chosenB]);
         // şeritte: başlık = ne oldu, alt satır = ne öğrendin
         const title = t.spectator
-          ? `${cap(t.name)} atomu tepkime boyunca ${lb} olarak kaldı.`
+          ? `${cap(t.name)} atomu ${lb} olarak kaldı.`
           : `Aynı ${t.name} atomu şimdi ${lb} taneciğinde.`;
         const txt = t.spectator
-          ? 'Bu iyon tepkimede değişmedi; çözeltide serbest kaldı.'
+          ? `${T.SPECIES[t.from].name} tepkimede değişmeden çözeltide kalır; bu nedenle <b>seyirci iyondur</b>.`
           : 'Atom yok olmadı, yeni atom oluşmadı; atomlar <b>yeniden düzenlendi</b>.';
         this._doneCap = `<span class="ev"><b>${lb}</b> içindeki ${t.name}, başlangıçta <b>${lb0}</b> içindeydi.</span>`;
         this.step = 4;
@@ -440,7 +446,23 @@
         hint: 'Tanecikler arasındaki bağlar kırılır, atomlar yeni tanecikler oluşturur. Bazı iyonlar hiç değişmeden çözeltide kalır.',
         actions: [go4] });
     },
-    leave() { clearTimeout(this._backTmr); if (this.rearr) { this.rearr.dispose(); this.rearr = null; } }
+    /** ⓘ düğmesi + gövdeye taşınan açılır kutu (3B tuvalin üstünde kalsın) */
+    _noteBtn() {
+      const b = h('button.trk-ni', { type: 'button', 'aria-label': 'Canlandırma hakkında', 'aria-expanded': 'false', title: 'Canlandırma hakkında', text: 'ⓘ' });
+      const pop = h('div.mn-pop.trk-pop', { role: 'note', hidden: true, html: '<b>Canlandırma hakkında:</b> ' + ANIM_NOTE });
+      document.body.appendChild(pop);
+      const set = (on) => {
+        pop.hidden = !on; b.setAttribute('aria-expanded', String(on));
+        if (on) { const r = b.getBoundingClientRect(), W = Math.min(420, innerWidth - 16); pop.style.width = W + 'px'; pop.style.left = U.clamp(r.left - 8, 8, innerWidth - W - 8) + 'px'; pop.style.top = (r.bottom + 8) + 'px'; pop.style.bottom = 'auto'; }
+      };
+      b.addEventListener('click', (e) => { e.stopPropagation(); set(pop.hidden); });
+      const off = (e) => { if (!pop.hidden && e.target !== b && !pop.contains(e.target)) set(false); };
+      const esc = (e) => { if (e.key === 'Escape') set(false); };
+      document.addEventListener('pointerdown', off); document.addEventListener('keydown', esc);
+      this._noteOff = () => { pop.remove(); document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
+      return b;
+    },
+    leave() { if (this._noteOff) { this._noteOff(); this._noteOff = null; } clearTimeout(this._backTmr); if (this.rearr) { this.rearr.dispose(); this.rearr = null; } }
   };
   const _q3 = new THREE.Quaternion(), _cam3 = new THREE.Quaternion();
   function cap(s) { return s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1); }

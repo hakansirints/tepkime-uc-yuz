@@ -146,6 +146,17 @@
     return s.kind === 'crystal' ? s.f + '(k)' : s.f;
   }
 
+  /** Kristal kartı ile sayaç ilişkisi (tepkimede ya da havuzda kristal varsa): örnek, tepkimenin kendi katısından seçilir */
+  function crystalNote(r, plain) {
+    if (!r) return '';
+    const ids = Object.keys(r.after || {}).concat(Object.keys(r.before || {}), r.pool || []).filter((id) => S[id] && S[id].kind === 'crystal');
+    if (!ids.length) return '';
+    const id = ids.find((x) => S[x].precip) || ids[0], cnt = {};
+    S[id].comps.forEach(([sid]) => { cnt[sid] = (cnt[sid] || 0) + 1; });
+    const ex = S[id].f + ': ' + Object.keys(cnt).map((sid) => cnt[sid] + ' ' + S[sid].f).join(', ');
+    const tx = `Ortadaki parlak iyonlar bir formül birimidir (ör. ${ex}) ve sayaca bu kadar katılır; soluk iyonlar örgünün devamıdır, sayılmaz.`;
+    return plain ? 'Kristal kartında: ' + tx : '<b>Kristal kartı:</b> ' + tx;
+  }
   T.ELEMENTS = ELEMENTS;
   T.EL_ORDER = EL_ORDER;
   T.SPECIES = S;
@@ -155,4 +166,5 @@
   T.fmtCharge = fmtCharge;
   T.gasNote = gasNote;
   T.speciesLabel = label;
+  T.crystalNote = crystalNote;
 })(window.TUY);

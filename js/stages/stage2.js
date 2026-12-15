@@ -61,6 +61,8 @@
     if (has('H+')) li.push('<b>H⁺:</b> Sulu çözeltide H⁺, su molekülleriyle etkileşen hidrojen iyonunu temsil eden kısaltılmış gösterimdir; serbest hidrojen atomu değildir. Ayrıntılı gösterimde H₃O⁺ (hidronyum) yazılır; bu görevde yalnızca H⁺ kullanılır.');
     li.push('<b>Su:</b> Çözücü su molekülleri sadeleştirme amacıyla gösterilmemiştir.' + (r.after && r.after.H2O && !(r.before && r.before.H2O) ? ' Modeldeki H₂O, tepkimede oluşan sudur.' : ''));
     li.push('<b>Ölçek:</b> Her simge, denklemdeki oransal bir taneciği ya da formül birimini temsil eder; gerçek miktar ve boyut ölçekli değildir.');
+    li.push('<b>Canlandırma:</b> Bu canlandırma, atomların korunmasını açıklayan olası bir modeldir; tepkimenin gerçek basamaklarını birebir göstermez.');
+    const cn = T.crystalNote(r); if (cn) li.push(cn);
     if (gasAfter) li.push('<b>Gaz:</b> Oluşan gaz kabın üstüne çıkar; bu yüzden <b>Tepkime sonrası</b> kartında sulu çözeltiden ayrı gösterilir.');
     const pop = h('div.mn-pop', { role: 'note', hidden: true, html: '<ul>' + li.map((x) => '<li>' + x + '</li>').join('') + '</ul>' });
     const d = h('details.model-note', null, h('summary', { title: 'Model hakkında', 'aria-label': 'Model hakkında', html: '<span class="mn-i" aria-hidden="true">ⓘ</span><span class="mn-l"> Model hakkında</span>' }));

@@ -1,4 +1,4 @@
-﻿/* AŞAMA 4 — Modeli sına: hatalar görünür olur, öğrenci modeli düzeltir. */
+/* AŞAMA 4 — Modeli sına: hatalar görünür olur, öğrenci modeli düzeltir. */
 (function (T) {
   'use strict';
   const U = T.U, h = U.h, S = T.State, V = () => T.Viewer;
@@ -72,7 +72,8 @@
       names.forEach((nm, i) => {
         const c = done ? res.criteria[i] : null;
         const st = res === 'run' ? 'w' : c ? (c.pass ? 'p' : 'f') : '';
-        const row = h('div.t4-row' + (st ? '.' + st : ''), { title: full[i] },
+        const tip = full[i] + (T.Eval.CRITERIA[i].key === 'rep' && T.crystalNote(S.reaction) ? ' ' + T.crystalNote(S.reaction, true) : '');
+        const row = h('div.t4-row' + (st ? '.' + st : ''), { title: tip },
           h('span.ic', { 'aria-hidden': 'true', text: st === 'p' ? '✓' : st === 'f' ? '✗' : '' }),
           h('span.tx', null, nm, st === 'f' ? h('small', { html: this._why(c.key, res) }) : null),
           h('span.sr-only', { text: st === 'p' ? 'geçti' : st === 'f' ? 'geçmedi' : '' }));
@@ -89,7 +90,7 @@
       }
       if (key === 'counts') return (c.mismatch || []).map((e) => `${e}: önce ${c.before[e] || 0}, sonra ${c.after[e] || 0}`).join(' · ');
       if (key === 'charge') return `Önce ${T.fmtCharge(res.charge.before)}, sonra ${T.fmtCharge(res.charge.after)}`;
-      if (key === 'rep') return 'Çözünen madde iyon, çökelek kristal olmalı';
+      if (key === 'rep') return 'Çözünen madde ayrı iyonlar, çökelek iyon örgüsü olmalı';
       return 'Tanecik türlerini ya da sayılarını kontrol et';
     },
     run() {

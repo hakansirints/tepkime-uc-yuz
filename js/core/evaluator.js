@@ -314,7 +314,7 @@
     { key: 'types', short: 'Atom türleri', full: 'Atom türleri korunur.' },
     { key: 'counts', short: 'Her türün atom sayısı', full: 'Her türün toplam atom sayısı korunur.' },
     { key: 'charge', short: 'Toplam yük', full: 'Toplam elektriksel yük korunur.' },
-    { key: 'rep', short: 'İyon / kristal gösterimi', full: 'Sulu iyonlar ayrı, katılar kristal olarak gösterilir.' },
+    { key: 'rep', short: 'İyon / örgü gösterimi', full: 'Sulu iyonlar ayrı gösterilir; bu deneylerdeki iyonik katıları düzenli iyon örgüsüyle temsil ediyoruz.' },
     { key: 'species', short: 'Tanecik türleri ve sayıları', full: 'Oluşan tanecikler ve sayıları tepkimeye uygundur.' }
   ];
 
@@ -387,7 +387,7 @@
       if (noChange) res.fb = { kind: 'bad', title: 'Tepkime olmamış', text: 'Atomlar korunuyor ama tepkime öncesi ve sonrasındaki tanecikler tamamen aynı; hiçbir yeni tanecik oluşmamış. Deneyde bir değişim gözlemlendi. Hangi tanecikler birleşip yeni bir tanecik oluşturmuş olabilir?' };
       else if (hclUsed) res.fb = { kind: 'bad', title: 'Tanecik dili', text: 'Hidroklorik asit bir sulu çözeltidir. Sulu ortamda hidrojen klorür tanecikleri molekül hâlinde mi kalır, yoksa iyonlarına mı ayrılır? Modelini buna göre düzenle.' };
       else if (solubleUsed) res.fb = { kind: 'bad', title: 'Tanecik dili', text: `Modelinde <b>${T.speciesLabel(solubleUsed)}</b> kristali var. Bu madde suda çözünür; sulu ortamda kristal hâlinde değil, birbirinden ayrı iyonlar hâlinde bulunur.` };
-      else if (precipMissing) res.fb = { kind: 'bad', title: 'Gözlemini hatırla', text: 'Deneyde kabın dibine çöken bir katı (çökelek) gözlemiştin. Katılar düzenli bir kristal yapı olarak gösterilir. Modelinde bu katı nerede?' };
+      else if (precipMissing) res.fb = { kind: 'bad', title: 'Gözlemini hatırla', text: 'Deneyde kabın dibine çöken bir katı (çökelek) gözlemiştin. Bu deneylerdeki iyonik katıları düzenli iyon örgüsüyle temsil ediyoruz. Modelinde bu katı nerede?' };
       else res.fb = { kind: 'bad', title: 'Tanecik dili', text: `Tepkime öncesinde <b>${T.speciesLabel(precipInBefore)}</b> katısı yoktu. Başlangıçta kaplarda hangi maddeler vardı?` };
     } else if (!C('species').pass) {
       const sb = new Set(Object.keys(b)), rb = new Set(Object.keys(ref.before));
@@ -463,7 +463,7 @@
     { key: 'tür', keys: ['atom tür', 'türü', 'türler', 'yeni atom', 'farklı atom', 'aynı atom', 'element'], label: 'atom türlerinin korunması' },
     { key: 'sayı', keys: ['sayı', 'sayısı', 'sayıları', 'eşit', 'aynı kal', 'kadar', 'adet'], label: 'atom sayılarının korunması' },
     { key: 'korun', keys: ['korun', 'yok olmaz', 'yoktan var', 'kaybolmaz', 'yok edil', 'yeniden düzen', 'yeniden diz', 'yer değiştir', 'kütle'], label: 'atomların yok olmayıp yeniden düzenlenmesi' },
-    { key: 'iyon', keys: ['iyon', 'sulu', 'çözün', 'kristal', 'çökel', 'katı'], label: 'sulu iyonlar / katı kristaller' }
+    { key: 'iyon', keys: ['iyon', 'sulu', 'çözün', 'kristal', 'çökel', 'katı'], label: 'sulu iyonlar / iyon örgüsü' }
   ];
   function evaluateJustification(text) {
     const n = U.normTR(text);
