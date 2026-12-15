@@ -13,6 +13,7 @@
   /* ---------------- GAZ ÇIKIŞI ---------------- */
   def({
     id: 'nahco3_hcl',
+    assume: 'Asidin yeterli olduğu varsayılır. Asit az olursa hidrojen karbonatın bir kısmı tepkimeye girmeden kalır ve daha az gaz çıkar.',
     safety: 'Hidroklorik asit seyreltik olsa da göz ve cildi tahriş eder. Gözlük takılır, kabın ağzına yüz yaklaştırılmaz.',
     name: 'Sodyum hidrojen karbonat + Hidroklorik asit',
     fixed: { name: 'Sodyum hidrojen karbonat çözeltisi', state: 'sulu çözelti', vol: 110, color: 0xeef6fb, opacity: 0.2 },
@@ -34,6 +35,7 @@
 
   def({
     id: 'caco3_hcl',
+    assume: 'Asidin yeterli olduğu varsayılır. Asit az olursa mermerin bir kısmı tepkimeye girmeden kalır ve daha az gaz çıkar.',
     safety: 'Hidroklorik asit göz ve cildi tahriş eder. Gaz çıkışı sırasında kabın ağzına yüz yaklaştırılmaz.',
     name: 'Kalsiyum karbonat + Hidroklorik asit',
     fixed: { name: 'Kalsiyum karbonat (mermer parçaları)', state: 'katı', vol: 0, solid: { color: 0xf3f1ea, kind: 'marble' } },
@@ -56,6 +58,7 @@
 
   def({
     id: 'na2co3_hcl',
+    assume: 'Asidin yeterli olduğu varsayılır. Asit az olursa karbonat iyonu önce hidrojen karbonata (HCO₃⁻) dönüşür ve gaz çıkışı azalır.',
     safety: 'Hidroklorik asit göz ve cildi tahriş eder. Köpüklenme olabileceği için kap yarıdan fazla doldurulmaz.',
     name: 'Sodyum karbonat + Hidroklorik asit',
     fixed: { name: 'Sodyum karbonat çözeltisi', state: 'sulu çözelti', vol: 110, color: 0xeef6fb, opacity: 0.2 },
@@ -160,6 +163,7 @@
   /* ---------------- ÇÖKELEK ---------------- */
   def({
     id: 'pbno32_ki',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
     virtual: true, // öğrenci gerçek ortamda kendisi yapmaz
     safety: 'Kurşun bileşikleri zehirlidir. Bu deneyi gerçek ortamda kendin yapma. Ağır metal içeren atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Kurşun(II) nitrat + Potasyum iyodür',
@@ -182,6 +186,7 @@
 
   def({
     id: 'agno3_hcl',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
     safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Gümüş nitrat + Hidroklorik asit',
     fixed: { name: 'Gümüş nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
@@ -194,6 +199,7 @@
     distractors: ['HCl', 'H2', 'Ag+', 'Cl-'],
     afterHint: 'Beyaz bir katı oluştu. Hangi iki iyon birleşip katı oluşturmuş olabilir? Geriye kalan iyonlar nerede bulunur?',
     eq: {
+      inner: { label: 'Net iyon denklemi', html: 'Ag⁺<sub>(suda)</sub> + Cl⁻<sub>(suda)</sub> → AgCl<sub>(k)</sub>' },
       r: [{ c: 1, f: 'AgNO₃', s: 'suda', sp: ['Ag+', 'NO3-'], m: 'fixed' }, { c: 1, f: 'HCl', s: 'suda', sp: ['H+', 'Cl-'], m: 'added' }],
       p: [{ c: 1, f: 'AgCl', s: 'k', sp: ['AgCl(k)'], m: 'solid' }, { c: 1, f: 'HNO₃', s: 'suda', sp: ['H+', 'NO3-'], m: 'solution' }]
     },
@@ -203,6 +209,7 @@
 
   def({
     id: 'cuno32_naoh',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
     safety: 'Bakır bileşikleri zararlıdır, sodyum hidroksit yakıcıdır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Bakır(II) nitrat + Sodyum hidroksit',
     fixed: { name: 'Bakır(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0x3aa0e0, opacity: 0.42 },
@@ -224,6 +231,7 @@
 
   def({
     id: 'cacl2_na2co3',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
     safety: 'Maddeler göz ve cildi tahriş edebilir. Deneyden sonra eller yıkanır.',
     name: 'Kalsiyum klorür + Sodyum karbonat',
     fixed: { name: 'Kalsiyum klorür çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
@@ -245,6 +253,7 @@
 
   def({
     id: 'agno3_ki',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
     safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Gümüş nitrat + Potasyum iyodür',
     fixed: { name: 'Gümüş nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
@@ -266,6 +275,7 @@
 
   def({
     id: 'cuno32_na2co3',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
     safety: 'Bakır bileşikleri zararlıdır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Bakır(II) nitrat + Sodyum karbonat',
     fixed: { name: 'Bakır(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0x3aa0e0, opacity: 0.42 },

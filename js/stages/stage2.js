@@ -63,6 +63,7 @@
     li.push('<b>Ölçek:</b> Her simge, denklemdeki oransal bir taneciği ya da formül birimini temsil eder; gerçek miktar ve boyut ölçekli değildir.');
     li.push('<b>Canlandırma:</b> Bu canlandırma, atomların korunmasını açıklayan olası bir modeldir; tepkimenin gerçek basamaklarını birebir göstermez.');
     const cn = T.crystalNote(r); if (cn) li.push(cn);
+    if (r.assume) li.push('<b>Varsayım:</b> ' + r.assume);
     (r.modelNotes || []).forEach((x) => li.push(x));
     if (gasAfter) li.push('<b>Gaz:</b> Oluşan gaz kabın üstüne çıkar; bu yüzden <b>Tepkime sonrası</b> kartında sulu çözeltiden ayrı gösterilir.');
     const pop = h('div.mn-pop', { role: 'note', hidden: true, html: '<ul>' + li.map((x) => '<li>' + x + '</li>').join('') + '</ul>' });

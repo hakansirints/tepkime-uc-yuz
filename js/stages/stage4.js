@@ -122,6 +122,8 @@
       if (!res.pass) this.fbEl.appendChild(h('p.t4-note', { html: res.fb.text }));
       if (res.pass) {
         this.setStat('ok', '✓ Beş ölçüt de sağlandı');
+        // denkleştirme tek başına kanıt değildir: model gözlemlerle karşılaştırılır
+        this.fbEl.appendChild(h('p.t4-note', { text: 'Dengeli bir model, deneyde olanı tek başına kanıtlamaz; modelini 1. aşamadaki gözlemlerinle karşılaştır.' }));
         T.Audio.success();
         T.App.complete(4);
         this.setActions(this.nextButton(), this.rerunLink());
