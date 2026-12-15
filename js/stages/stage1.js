@@ -497,6 +497,11 @@
         nt.innerHTML = nk ? `<p>${this.tempResult()}</p><details><summary><span>Model koşulları</span><span class="nt-short">Değerler model koşullarına aittir</span></summary><p class="nt-short">${this.tempResult()}</p><ul>${this.modelRules().map((x) => '<li>' + x + '</li>').join('')}</ul></details>` : '';
         const dt = U.$('details', nt);
         if (dt) dt.addEventListener('toggle', () => { if (dt.open) U.revealRange(U.$('#nt-note'), dt); });
+        // açık "Model koşulları" dışına tıklanınca ya da Esc ile kapanır
+        if (!this._ntOut) {
+          const shut = (e) => { const x = U.$('#nt-note details[open]'); if (x && (e.type === 'keydown' ? e.key === 'Escape' : !x.contains(e.target))) x.open = false; };
+          this._ntOut = shut; document.addEventListener('pointerdown', shut, true); document.addEventListener('keydown', shut);
+        }
       }
       nt.hidden = !nk;
       card.hidden = !S.reaction || (!!d.done[1] && !d.tFirst && !d.tLast);

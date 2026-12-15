@@ -129,12 +129,19 @@
     if (r.assume) li.push('<b>Varsayım:</b> ' + r.assume.split(/(?<=\.)\s+/)[0]);
     (r.modelNotes || []).forEach((x) => li.push(x));
     if (gases.length) li.push(gasShort(gases[0]).replace(/^<b>[^<]*<\/b>/, '<b>' + gases.map((g) => T.SPECIES[g].f).join(', ') + ':</b>'));
-    const pop = h('div.mn-pop', { role: 'note', hidden: true, html: '<ul>' + li.map((x) => '<li>' + x + '</li>').join('') + '</ul>' });
+    // kompakt liste: solda etiket, sağda tek açıklama (tanecikle ilgili etiketler mavi, model varsayımları gri)
+    const rows = li.map((x) => {
+      const m = x.match(/^<b>(.*?):?<\/b>\s*([\s\S]*)$/), k = m ? m[1].replace(/:$/, '') : '', tx = m ? m[2] : x;
+      const gen = /^(Ölçek|Canlandırma|Varsayım|Su)$/.test(k);
+      return `<div class="mn-r"><dt class="${gen ? 'g' : 'p'}"><span>${k || 'ⓘ'}</span></dt><dd>${tx}</dd></div>`;
+    }).join('');
+    const pop = h('div.mn-pop.mn-v2', { role: 'note', 'aria-label': 'Model hakkında', hidden: true,
+      html: `<div class="mn-hd"><b><span aria-hidden="true">ⓘ</span> Model hakkında</b><small>${li.length} not · modelin sadeleştirmeleri</small></div><dl class="mn-rows">${rows}</dl>` });
     let seen = false; try { seen = localStorage.getItem('tuy-mn-acildi') === '1'; } catch (e) { /* yok */ }
     const d = h('details.model-note.mn-head' + (seen ? '' : '.mn-new'), null, h('summary', { title: 'Model hakkında', 'aria-label': 'Model hakkında, ' + li.length + ' not',
       html: '<span class="mn-i" aria-hidden="true">ⓘ</span><span class="mn-l"> Model hakkında</span><span class="mn-n" aria-hidden="true">' + li.length + '</span>' }));
     const place = () => {
-      const s = d.querySelector('summary').getBoundingClientRect(), W = Math.min(520, window.innerWidth - 16);
+      const s = d.querySelector('summary').getBoundingClientRect(), W = Math.min(580, window.innerWidth - 16);
       pop.style.width = W + 'px';
       pop.style.left = U.clamp(s.right - W, 8, window.innerWidth - W - 8) + 'px';
       if (s.top < window.innerHeight / 2) { // üstteki düğme: liste altına açılır
