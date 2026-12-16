@@ -55,7 +55,7 @@
     if (pt) {
       const n = $('.n', pt);
       let t = '';
-      pt.childNodes.forEach((c) => { if (c.nodeType === 3) t += c.textContent; else if (c.classList && !c.classList.contains('n') && !c.classList.contains('here-tag') && !c.classList.contains('pctl') && !c.classList.contains('tag') && !c.classList.contains('m-q') && !c.classList.contains('psub') && !c.classList.contains('trk-call')) t += c.textContent; });
+      pt.childNodes.forEach((c) => { if (c.nodeType === 3) t += c.textContent; else if (c.classList && !c.classList.contains('n') && !c.classList.contains('here-tag') && !c.classList.contains('pctl') && !c.classList.contains('tag') && !c.classList.contains('m-q') && !c.classList.contains('psub') && !c.classList.contains('trk-call') && !c.classList.contains('pcap') && !c.classList.contains('pbig')) t += c.textContent; });
       t = t.trim().replace(/^Tepkime /, '').replace(/^Tanecikler /, '');
       t = cap(t);
       if (/^Etkileşirken/.test(t)) t = 'Etkileşim';
@@ -147,6 +147,8 @@
     if (i < 0 || i >= secs.length) return;
     cur = i;
     if (fromUser) userPick = true;
+    // sekme değişince büyütülmüş kart (2. aşama ⤢) eski yerine döner
+    $$('.mpanel.big .pbig').forEach((b) => b.click());
     secs.forEach((s, k) => setCls(s, 'm-on', k === i));
     // açık bölüme giden kapları işaretle
     $$('.m-path').forEach((e) => { if (!e.contains(secs[i])) e.classList.remove('m-path'); });

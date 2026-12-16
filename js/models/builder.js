@@ -9,6 +9,10 @@
     mid: { n: 2, title: 'Tanecikler etkileşirken', note: 'Bağlar kırılır, atomlar yeniden düzenlenir.' },
     after: { n: 3, title: 'Tepkime sonrası', note: 'Oluşan tanecikler ve ortamda kalanlar.' }
   };
+  // yatay telefon kart büyütme düğmesi simgeleri (metin değil: sekme adlarına karışmasın)
+  const SVG = (d) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const BIG_ICO = SVG('M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7');
+  const SMALL_ICO = SVG('M6 6l12 12M18 6L6 18');
 
   class Builder {
     /**
@@ -66,8 +70,15 @@
             : 'Tepkime bitince kapta hangi tanecikler var?';
         const num = String(this.two && key === 'after' ? 2 : r.n);
         strip.querySelector('.n').textContent = num;
+        // yatay telefon (iki kart): evre yazısı başlıkta (.pcap), ⤢ kartı büyütür (yalnızca CSS ile o düzende görünür)
+        let bigBtn = null, pcap = null;
+        if (this.two) {
+          bigBtn = h('button.pbig', { type: 'button', title: 'Kartı büyüt', 'aria-label': 'Kartı büyüt', html: BIG_ICO });
+          bigBtn.addEventListener('click', (e) => { e.stopPropagation(); this.toggleBig(key); });
+          if (key === 'before') pcap = h('span.pcap');
+        }
         const el = h('div.mpanel' + (aq ? '.aq' : ''), { 'data-region': key },
-          h('div.ptitle', null, h('span.n', { text: num }), h('span.ptxt', { text: r.title }), h('span.pctl', null, focusBtn, hideBtn), q ? h('div.m-q', { text: q }) : null),
+          h('div.ptitle', null, h('span.n', { text: num }), h('span.ptxt', { text: r.title }), pcap, h('span.pctl', null, focusBtn, hideBtn), bigBtn, q ? h('div.m-q', { text: q }) : null),
           h('div.pempty', { text: '' }),
           strip);
         return el;
@@ -87,7 +98,7 @@
         this.playBtn.addEventListener('click', () => this.playTwo());
         this.slider = h('input', { type: 'range', min: 0, max: 1000, value: 0, style: { width: '140px' }, 'aria-label': 'Zaman' });
         this.slider.addEventListener('input', () => this._seekTwo(this.slider.value / 1000));
-        this.backBtn = h('button.btn.sm.ghost', { text: '↺ Başa dön', title: 'Kartı tepkime öncesi hâline döndür' });
+        this.backBtn = h('button.btn.sm.ghost', { title: 'Kartı tepkime öncesi hâline döndür', 'aria-label': 'Başa dön' }, '↺', h('span.bl', { text: ' Başa dön' }));
         this.backBtn.hidden = true;
         this.backBtn.addEventListener('click', () => { if (this.rearr && this.rearr.t > 0) { this.rearr.pause(); this.rewinding = true; } });
         this.pbtns = h('div.pbtns', null, this.slider, this.backBtn, this.playBtn);
@@ -414,6 +425,7 @@
       this.slider.value = 0;
       this.playBtn.disabled = false;
       this.playBtn.textContent = '▶ Canlandır';
+      this.playBtn.removeAttribute('aria-label');
       this.playBtn.classList.toggle('pulse', ok);
       if (ok) this.arrow.set('ready', '▶ hazır'); else this.arrow.set('wait', 'model eksik');
       this._phaseTwo();
@@ -433,6 +445,42 @@
       if (ph === 'before') this.cap.textContent = '';
       else if (ph === 'mid') this.cap.textContent = this.rewinding ? 'Başa dönülüyor…' : 'Bağlar kopuyor, atomlar yeni düzenine geçiyor…';
       else this.cap.innerHTML = '<span class="ev">✓ Atomlar yeniden düzenlendi. Sonuç, <b>Tepkime sonrası</b> modelinle aynı.</span>';
+      // yatay telefonda alt yazı şeridi yerine başlıkta kısa hâli
+      const pc = P.querySelector('.ptitle .pcap');
+      if (pc) { pc.textContent = ph === 'before' ? '' : ph === 'mid' ? (this.rewinding ? '· başa dönülüyor…' : '· bağlar kopuyor…') : '· sonrası modelinle aynı'; pc.classList.toggle('ok', ph === 'done'); }
+    }
+    /** Yatay telefon: kartı üst çubuk ile alt şerit arasındaki tüm alana büyüt / geri al */
+    toggleBig(key, on) {
+      const el = this.regEl[key];
+      if (!el) return;
+      if (on == null) on = !el.classList.contains('big');
+      ['before', 'after'].forEach((k) => {
+        const e = this.regEl[k]; if (!e) return;
+        e.classList.remove('big'); e.style.position = e.style.left = e.style.top = e.style.width = e.style.height = '';
+        const b = e.querySelector('.ptitle .pbig');
+        if (b) { b.innerHTML = BIG_ICO; b.title = 'Kartı büyüt'; b.setAttribute('aria-label', 'Kartı büyüt'); b.classList.remove('on'); }
+      });
+      this.el.classList.toggle('has-big', on);
+      if (!this._bigRs) { this._bigRs = () => { const b = this.el.querySelector('.mpanel.big'); if (b) this._placeBig(b); }; window.addEventListener('resize', this._bigRs); }
+      if (!on) return;
+      el.classList.add('big');
+      const b = el.querySelector('.ptitle .pbig');
+      if (b) { b.innerHTML = SMALL_ICO; b.title = 'Küçült'; b.setAttribute('aria-label', 'Küçült'); b.classList.add('on'); }
+      this._placeBig(el);
+    }
+    _placeBig(el) {
+      // üst çubuğun altı ile alt şeridin üstü arası; kapsayıcıdaki cam efekti "fixed"i kaydırabilir, ölçüp düzelt
+      const tb = document.getElementById('topbar'), ft = document.querySelector('.ws-footer');
+      const W = window.innerWidth, H = window.innerHeight;
+      const sl = Math.max(8, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sal')) || 0);
+      const top = (tb ? tb.getBoundingClientRect().bottom : 0) + 6;
+      const fr = ft && ft.offsetParent ? ft.getBoundingClientRect() : null;
+      const bot = (fr && fr.height ? fr.top : H) - 6;
+      const L = Math.max(sl, 8), w = W - 2 * L;
+      Object.assign(el.style, { position: 'fixed', left: L + 'px', top: top + 'px', width: w + 'px', height: Math.max(120, bot - top) + 'px' });
+      const r = el.getBoundingClientRect();
+      if (Math.abs(r.left - L) > 1) el.style.left = (2 * L - r.left) + 'px';
+      if (Math.abs(r.top - top) > 1) el.style.top = (2 * top - r.top) + 'px';
     }
     /** Sonuç, öğrencinin kurduğu Sonra modeliyle aynı: Sonra kartı kısa süre yeşil parlar */
     _flashAfter() {
@@ -477,7 +525,8 @@
       this.arrow.set('ok', '✓ düzenlendi');
       const first = !this.played;
       this.played = true;
-      this.playBtn.textContent = '▶ Tekrar izle';
+      this.playBtn.textContent = '▶'; this.playBtn.append(h('span.bl', { text: ' Tekrar izle' }));
+      this.playBtn.setAttribute('aria-label', 'Tekrar izle');
       this._phaseTwo();
       this._flashAfter();
       if (typeof onDone === 'function') onDone();
@@ -522,6 +571,7 @@
     }
     destroy() {
       clearTimeout(this._flashTmr);
+      if (this._bigRs) window.removeEventListener('resize', this._bigRs);
       if (this.rearr) { this.rearr.dispose(); this.rearr = null; }
       Object.values(this.panels).forEach((p) => V().removePanel(p));
       this.el.remove();

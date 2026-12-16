@@ -123,9 +123,12 @@
     if (rect.height > 0) {
       const tEl = p.el.querySelector(':scope > .ptitle');
       if (tEl && tEl.offsetParent) hTop = Math.max(0, tEl.getBoundingClientRect().bottom - rect.top - 8);
+      // yatay telefonda alttaki etiket (ör. AgCl(k)) düğme satırına değmesin: biraz daha pay
+      const de = document.documentElement, padB = de.classList.contains('phone-l') && !de.classList.contains('phone-p') ? -4 : 8;
       p.el.querySelectorAll(':scope > .pnote, :scope > .pbtns').forEach((b) => {
-        if (b.offsetParent && (b.textContent.trim() || b.classList.contains('cap-band'))) hBot = Math.max(hBot, rect.bottom - b.getBoundingClientRect().top - 8);
+        if (b.offsetParent && (b.textContent.trim() || b.classList.contains('cap-band'))) hBot = Math.max(hBot, rect.bottom - b.getBoundingClientRect().top - padB);
       });
+      if (p.el.classList.contains('big')) hBot = Math.max(hBot, 26); // büyütülmüş kartta alt etiket kenara değmesin
       const maxCut = rect.height * 0.4;
       hTop = Math.min(hTop, maxCut); hBot = Math.min(hBot, maxCut);
     }
@@ -412,7 +415,7 @@
   const _cp = new THREE.Vector3();
   // tek atomlu iyon (Na⁺, Cl⁻, H⁺…): altındaki etiket aynı harfi zaten yazıyor, atomun üstüne ikinci kez yazılmaz
   const soloIon = (o) => { let g = o.parent; while (g && !(g.userData && g.userData.sid)) g = g.parent; const S = g && T.SPECIES[g.userData.sid]; return !!(S && S.atoms.length === 1 && S.kind !== 'crystal'); };
-  const LBL_PX = 13, LET_PX = 10, CAP = 0.47; // etiket büyük harf yüksekliği / atom harfi (CSS px); CAP: harfin rozet yüksekliğine oranı
+  const LBL_PX = 13, LBL_SM = 10, LET_PX = 10, CAP = 0.47; // etiket büyük harf yüksekliği / atom harfi (CSS px); CAP: harfin rozet yüksekliğine oranı
   const _wp = new THREE.Vector3(), _ws = new THREE.Vector3();
   const pxWorld = (p, o, rect) => { // bu noktada 1 ekran pikseli kaç dünya birimi
     const cam = p.camera; if (cam.isOrthographicCamera) return (cam.top - cam.bottom) / (cam.zoom || 1) / rect.height;
@@ -440,7 +443,10 @@
     // etiketler ekranda sabit boyda: üst kenarı yerinde kalır, aşağı doğru büyür.
     // Tanecikler sıkışık dizilmişse (ör. 3. aşama, telefon) komşu etiketle çakışmayacak kadar küçülür; en çok %30.
     if (ok && p._fixLabels) {
-      const H0 = LBL_PX / CAP, vis = [];
+      // yatay telefonda kısa kartta (ör. 2. aşama, 221 px) etiketler 10 px; ⤢ ile büyütülmüş kartta yine 13 px
+      const de = document.documentElement;
+      const small = rect.height < 260 && de.classList.contains('phone-l') && !de.classList.contains('phone-p') && !p.el.classList.contains('big');
+      const H0 = (small ? LBL_SM : LBL_PX) / CAP, vis = [];
       for (const s of p._fixLabels) {
         if (!s.parent) continue;
         if (s.userData.top0 == null) s.userData.top0 = s.position.y + s.scale.y / 2;
