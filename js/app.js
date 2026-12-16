@@ -59,7 +59,7 @@
       const paintTheme = () => {
         const dark = root.getAttribute('data-theme') !== 'light';
         themeBtn.querySelector('.sm-ic').textContent = dark ? '🌙' : '☀️';
-        themeBtn.querySelector('.sm-val').textContent = dark ? 'Koyu' : 'Açık';
+        themeBtn.querySelector('.sm-val').textContent = dark ? 'Koyu' : 'Aydınlık';
         themeBtn.title = dark ? 'Açık temaya geç' : 'Koyu temaya geç';
         const mc = document.querySelector('meta[name="theme-color"]');
         if (mc) mc.setAttribute('content', dark ? '#05070c' : '#eef1f6');

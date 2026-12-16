@@ -7,32 +7,48 @@
   const STATE_TEXT = { k: 'katı', s: 'sıvı', g: 'gaz', suda: 'suda çözünmüş (sulu çözelti)' };
 
   /** Bir panele "tepkime öncesi → tepkime sonrası" tanecik görünümü yerleştirir; grupları döndürür. */
-  function microPair(p, before, after) {
+  function microPair(p, before, after, opts) {
     const groups = [];
+    const horiz = !!(opts && opts.horiz);
     const expand = (ms) => { const o = []; Object.keys(ms).forEach((s) => { for (let i = 0; i < ms[s]; i++) o.push(s); }); return o; };
     const mk = (ms, side) => {
       const gs = expand(ms).map((sid) => { const g = Mol.build(sid, { labelH: 0.5 }); g.userData.pickable = true; g.userData.side = side; return g; });
-      const pos = Mol.layout(gs, { gap: 0.6, aspect: 1.8, jitter: false });
+      const pos = Mol.layout(gs, { gap: 0.6, aspect: horiz ? 1.0 : 1.8, jitter: false });
       let mn = 1e9, mx = -1e9, bot = 1e9, top = -1e9;
       pos.forEach((q, i) => { const rr = gs[i].userData.radius; mn = Math.min(mn, q.x - rr); mx = Math.max(mx, q.x + rr); bot = Math.min(bot, q.y - rr - 0.5); top = Math.max(top, q.y + rr); });
       if (!pos.length) { mn = 0; mx = 0; top = 0; bot = 0; }
       return { gs, pos, mn, mx, top, bot };
     };
-    // Dikey düzen: üstte tepkime öncesi, altta tepkime sonrası, arada aşağı ok
+    // Dikey düzen: üstte tepkime öncesi, altta tepkime sonrası, arada aşağı ok.
+    // horiz (yatay telefonda geniş-kısa kart): solda öncesi, sağda sonrası, arada sağa ok
     const B = mk(before, 'r'), A = mk(after, 'p');
     const gap = 2.0;
-    const offB = new THREE.Vector3(-(B.mn + B.mx) / 2, gap / 2 - B.bot, 0);
-    const offA = new THREE.Vector3(-(A.mn + A.mx) / 2, -gap / 2 - A.top - 0.55, 0);
+    let offB, offA;
+    if (horiz) {
+      offB = new THREE.Vector3(-B.mx - gap / 2, -(B.top + B.bot) / 2, 0);
+      offA = new THREE.Vector3(-A.mn + gap / 2, -(A.top + A.bot) / 2, 0);
+    } else {
+      offB = new THREE.Vector3(-(B.mn + B.mx) / 2, gap / 2 - B.bot, 0);
+      offA = new THREE.Vector3(-(A.mn + A.mx) / 2, -gap / 2 - A.top - 0.55, 0);
+    }
     B.gs.forEach((g, i) => { g.position.copy(B.pos[i]).add(offB); p.root.add(g); groups.push(g); });
     A.gs.forEach((g, i) => { g.position.copy(A.pos[i]).add(offA); p.root.add(g); groups.push(g); });
     const mat = new THREE.MeshBasicMaterial({ color: 0x9fb7d4 });
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.75, 12), mat);
-    shaft.position.y = 0.3; shaft.userData.noPick = true;
+    shaft.userData.noPick = true;
     const head = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.32, 16), mat);
-    head.rotation.z = Math.PI; head.position.y = -0.22; head.userData.noPick = true;
+    head.userData.noPick = true;
+    if (horiz) { shaft.rotation.z = Math.PI / 2; shaft.position.x = -0.3; head.rotation.z = -Math.PI / 2; head.position.x = 0.22; }
+    else { shaft.position.y = 0.3; head.rotation.z = Math.PI; head.position.y = -0.22; }
     p.root.add(shaft); p.root.add(head);
-    const lb = Mol.label('Tepkime öncesi', { h: 0.38, bg: 'rgba(30,60,100,0.85)' }); lb.position.set(0, offB.y + B.top + 0.4, 0); p.root.add(lb);
-    const la = Mol.label('Tepkime sonrası', { h: 0.38, bg: 'rgba(30,60,100,0.85)' }); la.position.set(0, offA.y + A.top + 0.4, 0); p.root.add(la);
+    const topY = Math.max(offB.y + B.top, offA.y + A.top) + (horiz ? 0.6 : 0.4);
+    // yan yana düzende sahne daha geniş görünür; grup başlıkları okunsun diye büyük
+    const lh = horiz ? 0.75 : 0.38;
+    const lb = Mol.label('Tepkime öncesi', { h: lh, bg: 'rgba(30,60,100,0.85)' });
+    const la = Mol.label('Tepkime sonrası', { h: lh, bg: 'rgba(30,60,100,0.85)' });
+    if (horiz) { lb.position.set(offB.x + (B.mn + B.mx) / 2, topY, 0); la.position.set(offA.x + (A.mn + A.mx) / 2, topY, 0); }
+    else { lb.position.set(0, offB.y + B.top + 0.4, 0); la.position.set(0, offA.y + A.top + 0.4, 0); }
+    p.root.add(lb); p.root.add(la);
     // vurgu (Mol.setHighlight/setDim): seçilen tanecik yumuşakça %7 büyür, nabız yok
     p.onUpdate((dt, t) => {
       groups.forEach((g, i) => {
@@ -43,7 +59,7 @@
     });
     const box = new THREE.Box3();
     groups.forEach((g) => box.expandByPoint(g.position.clone().addScalar(g.userData.radius)).expandByPoint(g.position.clone().addScalar(-g.userData.radius)));
-    box.expandByPoint(lb.position.clone().add(new THREE.Vector3(0, 0.35, 0)));
+    box.expandByPoint(lb.position.clone().add(new THREE.Vector3(0, horiz ? lh * 0.5 + 0.12 : 0.35, 0)));
     box.expandByPoint(new THREE.Vector3(box.min.x, box.min.y - 0.5, 0));
     p.fit(true, box);
     return groups;

@@ -403,6 +403,9 @@
   const LKEY = 'tuy-atom-harf';
   Viewer.letters = (function () { try { return localStorage.getItem(LKEY) !== '0'; } catch (e) { return true; } })();
   Viewer.setLetters = function (on) { Viewer.letters = !!on; try { localStorage.setItem(LKEY, on ? '1' : '0'); } catch (e) { /* */ } };
+  // harf atom merkezinden kameraya doğru 1,6 yarıçap önde: bağlı komşu atomun (ör. NO₃⁻'te N, kristalde soluk komşular)
+  // yüzeyi harfin bir yanını örtmesin ("O" harfi "C" gibi görünmesin). Daha arkadaki atomun harfi yine öndekinin arkasında kalır.
+  Viewer.LET_OUT = 1.6;
   const letterTex = {};
   function letterMap(sym) {
     if (letterTex[sym]) return letterTex[sym];
@@ -476,7 +479,7 @@
       const s = o.userData.letter; if (!s) continue;
       s.visible = Viewer.letters && !s.userData.solo;
       if (!s.visible) continue;
-      o.worldToLocal(_cp.copy(p.camera.position)).normalize().multiplyScalar(1.02);
+      o.worldToLocal(_cp.copy(p.camera.position)).normalize().multiplyScalar(Viewer.LET_OUT);
       s.position.copy(_cp);
       // küçük atomlarda (H) harf en az LET_PX; atomdan fazla taşmasın diye en çok 1,6 kat
       if (ok) { o.getWorldScale(_ws); s.scale.setScalar(U.clamp((LET_PX / CAP) * pxWorld(p, o, rect) / (_ws.y || 1), 1.35, 1.6)); }

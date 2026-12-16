@@ -3396,3 +3396,42 @@ html.phone-l:not(.phone-p) .two-regions .mpanel .pbtns .btn:has(> .bl) { width: 
 /* ⤢ büyütülmüş kart: konumu builder.js _placeBig yazar; diğer kart gizlenir (3B çizimi onun üstüne binmesin) */
 html.phone-l:not(.phone-p) .grid-build.has-big .two-regions .mpanel.big { z-index: 40; background: var(--bg); background-image: linear-gradient(var(--glass-strong), var(--glass-strong)); box-shadow: 0 0 0 2px var(--accent), 0 14px 34px rgba(0,0,0,.28); }
 html.phone-l:not(.phone-p) #ws-body .grid-build.has-big .three-regions > .mpanel:not(.big) { display: none !important; }
+/* ---------- 6. aşama yatay telefon (2026-12-16): karma 3A (Görev 2: denklem şeridi) + 3B (Görev 3: önizleme + ⤢) ---------- */
+.s6-big { display: none; }
+html.phone-l:not(.phone-p) .s6-main .grid-tasks.k3a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+html.phone-l:not(.phone-p) .k3a > .s6-strip { grid-column: 1 / -1; grid-row: 1; flex-direction: row; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--sym-surface); min-width: 0; }
+html.phone-l:not(.phone-p) .k3a > .s6-strip > .rep-h { position: static; flex: none; font-size: 10px; }
+html.phone-l:not(.phone-p) .k3a > .s6-strip > .sym-panel { flex: 1; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
+html.phone-l:not(.phone-p) .k3a > .s6-strip .equation { flex-wrap: nowrap; justify-content: flex-start; white-space: nowrap; font-size: 15px; line-height: 1.3; gap: 0 4px; width: max-content; margin: 0 auto; }
+html.phone-l:not(.phone-p) .k3a > .s6-strip .legend { display: none; }
+html.phone-l:not(.phone-p) .k3a > .s6-mi { grid-column: 1; grid-row: 2; min-width: 0; }
+html.phone-l:not(.phone-p) .k3a > .s6-q { grid-column: 2; grid-row: 2; min-width: 0; }
+html.phone-l:not(.phone-p) .s6-main .grid-tasks.k3b { grid-template-columns: minmax(150px, .3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; position: relative; }
+html.phone-l:not(.phone-p) .k3b > .rep-col:nth-child(1) { grid-column: 1; grid-row: 1; min-width: 0; }
+html.phone-l:not(.phone-p) .k3b > .rep-col:nth-child(2) { grid-column: 1; grid-row: 2; min-width: 0; }
+html.phone-l:not(.phone-p) .k3b > .s6-q { grid-column: 2; grid-row: 1 / 3; min-width: 0; }
+html.phone-l:not(.phone-p) .k3b > .rep-col:not(.s6-q) > .rep-h { left: 8px; top: 6px; font-size: 10px; }
+html.phone-l:not(.phone-p) .k3b > .rep-col:not(.big) > .s5-ms, html.phone-l:not(.phone-p) .k3b > .rep-col:not(.big) > .small { display: none; }
+html.phone-l:not(.phone-p) .k3b .s6-big { display: grid; place-items: center; position: absolute; top: 4px; right: 4px; z-index: 4; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass-strong); color: var(--text); cursor: pointer; padding: 0; }
+html.phone-l:not(.phone-p) .k3b .s6-big svg { width: 16px; height: 16px; }
+html.phone-l:not(.phone-p) .k3b .s6-big[aria-label="Küçült"] { background: #2b3138; color: #fff; border-color: #2b3138; }
+html.phone-l:not(.phone-p) .k3b > .rep-col.big { position: absolute; inset: 0; grid-column: 1 / -1; grid-row: 1 / -1; z-index: 6; border-radius: var(--radius-md); background: var(--bg); box-shadow: 0 0 0 2px var(--accent), 0 10px 30px rgba(0,0,0,.25); }
+html.phone-l:not(.phone-p) .k3b > .rep-col.big > .s5-ms { top: 6px; right: 44px; left: auto; }
+html.phone-l:not(.phone-p) .k3b > .rep-col.big > .small { position: absolute; left: 10px; right: 10px; bottom: 6px; z-index: 3; text-align: center; }
+html.phone-l:not(.phone-p) .k3b.has-big > .rep-col:not(.big):not(.s6-q) { display: none; }html.phone-l:not(.phone-p) body:has(.k3b.has-big) #sa-more { display: none !important; }
+
+/* ---------- Kompakt ayarlar menüsü (4A, 2026-12-16): üstte üç anahtar kutusu, altta kısa liste, en altta ince geliştirici satırı ---------- */
+.settings-menu { width: 268px; min-width: 0; max-height: calc(100svh - 64px); overflow-y: auto; overscroll-behavior: contain; }
+.sm-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px 2px 4px; }
+.sm-tiles .sm-item { flex-direction: column; justify-content: center; gap: 3px; padding: 8px 4px 7px; border-radius: 12px; background: var(--fill); text-align: center; min-width: 0; }
+.sm-tiles .sm-item:hover, .sm-tiles .sm-item:focus-visible { background: var(--fill-2); }
+.sm-tiles .sm-ic { background: none; width: auto; height: 22px; font-size: 17px; }
+.sm-tiles .sm-lbl { flex: none; font-size: 12.5px; font-weight: 650; line-height: 1.15; white-space: normal; }
+.sm-tiles .sm-val { padding: 1px 8px; font-size: 11px; background: var(--glass-strong); }
+.sm-tiles .sm-val:empty { display: none; }
+.sm-item { padding: 7px 9px; }
+.sm-devrow { display: flex; align-items: center; gap: 4px; padding: 2px 2px 0; }
+.sm-devrow .sm-dev-h { padding: 0 4px; font-size: 9.5px; flex: none; }
+.sm-devrow .sm-item { width: auto; flex: 1 1 0; min-width: 0; padding: 5px 6px; gap: 5px; font-size: 11.5px; border-radius: 9px; }
+.sm-devrow .sm-ic { width: 20px; height: 20px; font-size: 11px; border-radius: 6px; }
+.sm-devrow .sm-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

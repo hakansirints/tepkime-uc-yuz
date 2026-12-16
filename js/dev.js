@@ -229,8 +229,8 @@
     if (!menu || $('#dev-test')) return;
     const sep = document.createElement('div'); sep.className = 'sm-sep'; sep.setAttribute('role', 'separator');
     const head = document.createElement('div'); head.className = 'sm-dev-h'; head.textContent = 'Geliştirici';
-    const test = item('dev-test', '🧪', 'Bu aşamayı çöz (test)');
-    const reset = item('dev-reset', '↺', 'Bu aşamayı sıfırla', 'danger');
+    const test = item('dev-test', '🧪', 'Çöz (test)'); test.title = 'Bu aşamayı otomatik çöz (test)';
+    const reset = item('dev-reset', '↺', 'Sıfırla', 'danger');
     let busy = false;
     test.addEventListener('click', async () => {
       if (busy) return;
@@ -238,13 +238,16 @@
       closeMenu();
       if (T.Tutorial && T.Tutorial.active) { toast('🧪 Test: öğretici açıkken çalışmaz.'); return; }
       if (n > 1 && !S().data.reaction) { toast('🧪 Test: önce tepkime seç.'); return; }
-      busy = true; test.classList.add('busy'); test.querySelector('.sm-lbl').textContent = 'Test çalışıyor…';
+      busy = true; test.classList.add('busy'); test.querySelector('.sm-lbl').textContent = 'Çalışıyor…';
       try { await SOLVE[n](); }
       catch (e) { console.error('[test]', e); toast('🧪 Test hata verdi: ' + e.message); }
-      finally { busy = false; test.classList.remove('busy'); test.querySelector('.sm-lbl').textContent = 'Bu aşamayı çöz (test)'; }
+      finally { busy = false; test.classList.remove('busy'); test.querySelector('.sm-lbl').textContent = 'Çöz (test)'; }
     });
     reset.addEventListener('click', () => { closeMenu(); askReset(); });
-    menu.append(sep, head, test, reset);
+    // kompakt menü (4A): geliştirici düğmeleri tek ince satırda
+    const row = document.createElement('div'); row.className = 'sm-devrow';
+    row.append(head, test, reset);
+    menu.append(sep, row);
     // menü her açıldığında: sıfırlama yalnızca tamamlanmış aşamada etkin
     const sb = $('#btn-settings');
     if (sb) sb.addEventListener('click', () => {

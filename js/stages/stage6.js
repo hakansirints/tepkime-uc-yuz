@@ -35,6 +35,10 @@
     lock: SV('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
   };
   const precipName = (r) => r.precipName || PRECIP_COLOR[r.id];
+  // yatay telefon (dikey telefonda phone-l de açık olur)
+  const LAND = () => { const c = document.documentElement.classList; return c.contains('phone-l') && !c.contains('phone-p'); };
+  const BIG_ICO = SV('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>');
+  const SMALL_ICO = SV('<path d="M6 6l12 12M18 6L6 18"/>');
   function macroSentence(r) {
     const o = r.obs;
     if (o.type === 'precipitate') return `Karışımda ${precipName(r) || 'renkli'} bir katı (çökelek) oluşur ve yavaş yavaş kabın dibine çöker.`;
@@ -216,7 +220,8 @@
     /** Verilen bir gösterimin sütunu */
     givenCol(k, r) {
       if (k === 'mac') { const m = this.colMacro(r, 'after', true); return { col: m.col, mount: m.mount }; }
-      if (k === 'mic') return this.colMicro(r);
+      // 2A (yatay telefon): verilen tanecik kartında öncesi → sonrası yan yana
+      if (k === 'mic') return this.colMicro(r, LAND());
       const s = this.colSym(r);
       return { col: s.col, mount: () => {} };
     },
@@ -361,13 +366,30 @@
         }
       };
     },
-    colMicro(r) {
+    colMicro(r, horiz) {
       const el = h('div.mpanel.aq', null, h('div.pempty', { text: '' }));
       const col = h('div.rep-col.s6l', null, h('div.rep-h.micro', null, h('b', { text: 'Tanecik' })), el);
       return {
         col,
-        mount: () => { const p = V().addPanel(el, { fitPad: 1.08 }); T.microPair(p, r.before, r.after); this.panels.push(p); }
+        mount: () => { const p = V().addPanel(el, { fitPad: 1.08 }); T.microPair(p, r.before, r.after, { horiz: !!horiz }); this.panels.push(p); }
       };
+    },
+    /** 3B (yatay telefon, Görev 3): verilen küçük önizleme kartına ⤢ büyüt düğmesi; büyüyen kart ızgaranın tamamını kaplar */
+    addBig(col, grid) {
+      const b = h('button.s6-big', { type: 'button', title: 'Kartı büyüt', 'aria-label': 'Kartı büyüt', html: BIG_ICO });
+      const set = (x, on) => {
+        x.classList.toggle('big', on);
+        const bb = x.querySelector('.s6-big');
+        if (bb) { bb.innerHTML = on ? SMALL_ICO : BIG_ICO; bb.title = on ? 'Küçült' : 'Kartı büyüt'; bb.setAttribute('aria-label', bb.title); }
+      };
+      b.addEventListener('click', () => {
+        const on = !col.classList.contains('big');
+        grid.querySelectorAll('.rep-col.big').forEach((x) => set(x, false));
+        if (on) set(col, true);
+        grid.classList.toggle('has-big', on);
+        window.dispatchEvent(new Event('resize'));
+      });
+      col.appendChild(b);
     },
     colSym(r, onPick) {
       const eq = h('div.equation');
@@ -690,9 +712,11 @@
     taskMacro(r) {
       const A = this.mainEl;
       const q = this.qCol('Makroskobik gözlem', 'Kapta ne görürsün?');
-      const mi = this.colMicro(r), s = this.colSym(r);
-      // verilen iki gösterim solda, üretilecek olan en sonda
-      const grid = h('div.grid-tasks', null, mi.col, s.col, q.col);
+      const mi = this.colMicro(r, LAND()), s = this.colSym(r);
+      // verilen iki gösterim solda, üretilecek olan en sonda.
+      // 3A (yatay telefon): denklem üstte tek satır şerit, altta tanecik (öncesi → sonrası yan yana) ve yazma kartı
+      mi.col.classList.add('s6-mi'); s.col.classList.add('s6-strip'); q.col.classList.add('s6-q');
+      const grid = h('div.grid-tasks.k3a', null, mi.col, s.col, q.col);
       A.appendChild(grid);
       mi.mount();
       const type = r.obs.type, correct = macroSentence(r);
@@ -804,11 +828,15 @@
     /* ---------- Görev 3: sembolik eksik ---------- */
     taskSym(r) {
       const A = this.mainEl;
-      const m = this.colMacro(r, 'after', true), mi = this.colMicro(r);
+      const m = this.colMacro(r, 'after', true), mi = this.colMicro(r, LAND());
       const q = this.qCol('Sembolik gösterim', 'Katsayı ve hâl seç');
       this.taskBar(q.box, 'Denklemdeki katsayıları ve fiziksel hâlleri seç',
         `Deneyin sonucu ve tanecik modeli verildi. Katsayıları tanecik modelindeki sayılardan bulabilirsin.`);
-      A.appendChild(h('div.grid-tasks', null, m.col, mi.col, q.col));
+      // 3B (yatay telefon): verilen iki gösterim solda küçük önizleme (⤢ ile büyür), denklem kartı sağda geniş
+      const grid = h('div.grid-tasks.k3b', null, m.col, mi.col, q.col);
+      q.col.classList.add('s6-q');
+      this.addBig(m.col, grid); this.addBig(mi.col, grid);
+      A.appendChild(grid);
       m.mount(); mi.mount();
       q.box.innerHTML = '';
       q.box.style.justifyContent = 'flex-start';
