@@ -507,6 +507,17 @@
       card.hidden = !S.reaction || (!!d.done[1] && !d.tFirst && !d.tLast);
       U.$('#notebook').classList.toggle('nt-on', !!need);
       T.Lab.setReadThermo(!!need);
+      this.syncLcd(!!need);
+    },
+    /** Defterdeki canlı termometre ekranı (yalnız telefonda görünür; CSS): 3B termometrenin ekran çiziminin aynısı */
+    syncLcd(on) {
+      const w = U.$('#nt-lcd'), th = T.Lab.thermo;
+      if (!w || !th || !th.lcd) return;
+      w.hidden = !on;
+      const cv = U.$('canvas', w), x = cv.getContext('2d');
+      const copy = () => { if (w.hidden || !th.lcd.image) return; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(th.lcd.image, 0, 0, cv.width, cv.height); };
+      th.onLcd = on ? copy : null;
+      if (on) copy();
     },
     tempError(msg) {
       const e = U.$('#nt-err'), i = U.$('#nt-val');

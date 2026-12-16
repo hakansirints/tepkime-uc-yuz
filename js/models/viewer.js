@@ -253,7 +253,7 @@
 
   /* ---------------- Yakınlaştırma ---------------- */
   Viewer.ZMIN = 0.4;  // en yakın (uzaklık × 0.4)
-  Viewer.ZMAX = 2.2;  // en uzak
+  Viewer.ZMAX = 1.4;  // en uzak (sabit boy etiketler daha uzakta birbirine biniyordu)
   Viewer.zoom = function (p, mul) {
     p.zoomMul = U.clamp((p.zoomMul || 1) * mul, Viewer.ZMIN, Viewer.ZMAX);
     Viewer._syncZoom(p);
@@ -365,7 +365,7 @@
           p.center.y + p.dist * Math.sin(p.pitch),
           p.center.z + p.dist * Math.cos(p.yaw) * cp);
         p.camera.lookAt(p.center);
-        Viewer._letters(p, time);
+        Viewer._letters(p, time, rect);
         p.camera.aspect = rect.width / rect.height;
         p.camera.updateProjectionMatrix();
         const y = H - rect.bottom;
@@ -410,30 +410,70 @@
     return (letterTex[sym] = t);
   }
   const _cp = new THREE.Vector3();
-  Viewer._letters = function (p, time) {
-    // yeni eklenen atomları yarım saniyede bir ara (model değişince harfler kendiliğinden gelir)
+  // tek atomlu iyon (Na⁺, Cl⁻, H⁺…): altındaki etiket aynı harfi zaten yazıyor, atomun üstüne ikinci kez yazılmaz
+  const soloIon = (o) => { let g = o.parent; while (g && !(g.userData && g.userData.sid)) g = g.parent; const S = g && T.SPECIES[g.userData.sid]; return !!(S && S.atoms.length === 1 && S.kind !== 'crystal'); };
+  const LBL_PX = 13, LET_PX = 10, CAP = 0.47; // etiket büyük harf yüksekliği / atom harfi (CSS px); CAP: harfin rozet yüksekliğine oranı
+  const _wp = new THREE.Vector3(), _ws = new THREE.Vector3();
+  const pxWorld = (p, o, rect) => { // bu noktada 1 ekran pikseli kaç dünya birimi
+    const cam = p.camera; if (cam.isOrthographicCamera) return (cam.top - cam.bottom) / (cam.zoom || 1) / rect.height;
+    o.getWorldPosition(_wp); return 2 * _wp.distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360) / rect.height;
+  };
+  Viewer._letters = function (p, time, rect) {
+    // yeni eklenen atomları ve etiketleri yarım saniyede bir ara (model değişince kendiliğinden gelir)
     if (!p._lAt || time - p._lAt > 0.5) {
       p._lAt = time;
-      const list = [];
+      const list = [], labels = [];
       p.root.traverse((o) => {
+        if (o.isSprite && o.userData && o.userData.fix) { labels.push(o); return; }
         if (!o.isMesh || !o.userData || !o.userData.el || !T.ELEMENTS[o.userData.el]) return;
         let s = o.userData.letter;
         if (!s) {
           s = new THREE.Sprite(new THREE.SpriteMaterial({ map: letterMap(o.userData.el), transparent: true, depthWrite: false }));
-          s.scale.set(1.35, 1.35, 1); s.userData.isLetter = true; s.raycast = () => {}; // dokunmayı atoma bırak
+          s.scale.set(1.35, 1.35, 1); s.userData.isLetter = true; s.userData.solo = soloIon(o); s.raycast = () => {}; // dokunmayı atoma bırak
           o.add(s); o.userData.letter = s;
         }
         list.push(o);
       });
-      p._letters = list;
+      p._letters = list; p._fixLabels = labels;
+    }
+    const ok = rect && rect.height > 0;
+    // etiketler ekranda sabit boyda: üst kenarı yerinde kalır, aşağı doğru büyür.
+    // Tanecikler sıkışık dizilmişse (ör. 3. aşama, telefon) komşu etiketle çakışmayacak kadar küçülür; en çok %30.
+    if (ok && p._fixLabels) {
+      const H0 = LBL_PX / CAP, vis = [];
+      for (const s of p._fixLabels) {
+        if (!s.parent) continue;
+        if (s.userData.top0 == null) s.userData.top0 = s.position.y + s.scale.y / 2;
+        let on = s.material.opacity > 0.05; for (let q = s; q && on; q = q.parent) if (q.visible === false) on = false;
+        if (!on) continue;
+        _wp.set(s.position.x, s.userData.top0, s.position.z); s.parent.localToWorld(_wp); _wp.project(p.camera);
+        vis.push({ x: (_wp.x + 1) / 2 * rect.width, y: (1 - _wp.y) / 2 * rect.height, w: H0 * s.userData.asp });
+      }
+      let k = 1;
+      for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+        const a = vis[i], b = vis[j], up = a.y <= b.y ? a : b, dn = up === a ? b : a;
+        const kx = (Math.abs(a.x - b.x) - 3) * 2 / (a.w + b.w), ky = (dn.y - up.y - 3) / H0;
+        k = Math.min(k, Math.max(kx, ky));
+      }
+      k = U.clamp(k, 0.7, 1);
+      p._lk = p._lk == null ? k : p._lk + (k - p._lk) * 0.25;
+      for (const s of p._fixLabels) {
+        if (!s.parent || s.userData.top0 == null) continue;
+        s.parent.getWorldScale(_ws);
+        const h = H0 * p._lk * pxWorld(p, s, rect) / (_ws.y || 1);
+        s.scale.set(h * s.userData.asp, h, 1);
+        s.position.y = s.userData.top0 - h / 2;
+      }
     }
     if (!p._letters) return;
     for (const o of p._letters) {
       const s = o.userData.letter; if (!s) continue;
-      s.visible = Viewer.letters;
-      if (!Viewer.letters) continue;
+      s.visible = Viewer.letters && !s.userData.solo;
+      if (!s.visible) continue;
       o.worldToLocal(_cp.copy(p.camera.position)).normalize().multiplyScalar(1.02);
       s.position.copy(_cp);
+      // küçük atomlarda (H) harf en az LET_PX; atomdan fazla taşmasın diye en çok 1,6 kat
+      if (ok) { o.getWorldScale(_ws); s.scale.setScalar(U.clamp((LET_PX / CAP) * pxWorld(p, o, rect) / (_ws.y || 1), 1.35, 1.6)); }
       const m = o.material; s.material.opacity = m && m.transparent && m.opacity != null ? m.opacity : 1;
     }
   };

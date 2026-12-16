@@ -57,6 +57,8 @@
     s.scale.set(h * (w / c.height), h, 1);
     s.renderOrder = 50;
     s.userData.isLabel = true;
+    // fix: ekranda sabit boy (Viewer._letters her karede ölçekler; yakınlaştırma yazı boyunu değiştirmez)
+    if (opts.fix) { s.userData.fix = true; s.userData.asp = w / c.height; }
     return s;
   };
 
@@ -141,7 +143,7 @@
     if (S.kind !== 'crystal' && atoms.length) low = Math.min(...atoms.map((m) => m.position.y - m.scale.x));
     g.userData.low = low; // canlandırma (rearrange.js) etiketleri de bunu kullanır
     if (opts.label !== false) {
-      const lbl = Mol.label(T.speciesLabel(sid), { h: opts.labelH || 0.5 });
+      const lbl = Mol.label(T.speciesLabel(sid), { h: opts.labelH || 0.5, fix: true });
       lbl.position.set(0, low - 0.38, 0.4);
       g.add(lbl);
       g.userData.label = lbl;
@@ -182,8 +184,8 @@
       let hl = g.userData.labelHl;
       if (on && (!hl || hl.userData.col !== col)) {
         if (hl) g.remove(hl);
-        hl = Mol.label(T.speciesLabel(g.userData.sid), { h: g.userData.labelH || 0.5, bg: hexCss(col), color: '#ffffff' });
-        hl.position.copy(lbl.position); hl.userData.col = col; hl.userData.noFit = true;
+        hl = Mol.label(T.speciesLabel(g.userData.sid), { h: g.userData.labelH || 0.5, bg: hexCss(col), color: '#ffffff', fix: true });
+        hl.position.copy(lbl.position); if (lbl.userData.top0 != null) { hl.userData.top0 = lbl.userData.top0; hl.scale.copy(lbl.scale); } hl.userData.col = col; hl.userData.noFit = true;
         g.add(hl); g.userData.labelHl = hl;
       }
       if (hl) hl.visible = !!on;

@@ -76,8 +76,8 @@
         this.actors.push({ mesh: m, kind: 'new', warn: flag(m), a: [i, j], p1: ai.pos.clone().add(ai.atoms[j].p), c1: ai.pos.clone(), seed: Math.random() * 6.28 });
       });
       // etiketler
-      this.bLabels = this.bInst.map((bi) => { const l = Mol.label(T.speciesLabel(bi.sid), { h: 0.5 }); l.position.copy(bi.pos).add(new THREE.Vector3(0, (bi.low != null ? bi.low : -bi.radius) - 0.35, 0.6)); g.add(l); return l; });
-      this.aLabels = this.aInst.map((ai) => { const l = Mol.label(T.speciesLabel(ai.sid), { h: 0.5 }); l.position.copy(ai.pos).add(new THREE.Vector3(0, (ai.low != null ? ai.low : -ai.radius) - 0.35, 0.6)); g.add(l); return l; });
+      this.bLabels = this.bInst.map((bi) => { const l = Mol.label(T.speciesLabel(bi.sid), { h: 0.5, fix: true }); l.position.copy(bi.pos).add(new THREE.Vector3(0, (bi.low != null ? bi.low : -bi.radius) - 0.35, 0.6)); g.add(l); return l; });
+      this.aLabels = this.aInst.map((ai) => { const l = Mol.label(T.speciesLabel(ai.sid), { h: 0.5, fix: true }); l.position.copy(ai.pos).add(new THREE.Vector3(0, (ai.low != null ? ai.low : -ai.radius) - 0.35, 0.6)); g.add(l); return l; });
       // kristal örgüler
       this.bLat = []; this.aLat = [];
       bInst.forEach((m, i) => { if (m.userData.lattice) { const l = m.userData.lattice; l.position.copy(this.bInst[i].pos); g.add(l); this.bLat.push(l); } });
@@ -100,7 +100,13 @@
       const box = new THREE.Box3().setFromPoints(pts);
       box.expandByScalar(0.9);
       // kristallerin soluk kafes iyonları da kadraja girsin (yoksa kenardan kesik görünür)
-      box.union(new THREE.Box3().setFromObject(this.group));
+      // yalnızca atomlar/kafes: etiketler ekranda sabit boyda olduğundan kutuya katılırsa kamera uzaklaşır
+      this.group.updateMatrixWorld(true);
+      this.group.traverse((o) => {
+        if (!o.isMesh || o.userData.noFit) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+      });
       return box;
     }
     track(spec) {

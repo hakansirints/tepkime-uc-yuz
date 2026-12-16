@@ -415,7 +415,7 @@
     set(t) {
       this.temp = t;
       const s = t.toFixed(1);
-      if (s !== this.shown) { this.shown = s; this.lcd.draw(s); }
+      if (s !== this.shown) { this.shown = s; this.lcd.draw(s); if (this.onLcd) this.onLcd(); }
     }
   }
 
