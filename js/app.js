@@ -318,6 +318,7 @@
       if (T.Viewer && T.Viewer.ready) T.Viewer.clear();
       this.task(null);
       this.current = n;
+      this.stageCap();
       d.stage = n; S.save();
       this.peekLab(false);
       if (n === 1) {
@@ -393,8 +394,17 @@
      * İsteğe bağlı: steps:{names:[…], i} (adım göstergesi), kind:'ok' (yeşil "tamamlandı" şeridi),
      * kicker (üst küçük yazı), actions:[Element] (şeridin sağındaki düğmeler).
      */
+    /** Dikey telefonda görev şeridinin üst satırı: "Aşama 2/7 · Modelini oluştur" (görev yokken de görünür) */
+    stageCap() {
+      const n = this.current, el = U.$('#wt-stage'), box = U.$('#ws-task');
+      if (!el || !box) return;
+      el.textContent = n >= 2 ? `Aşama ${n}/7 · ${S.STAGES[n - 1].short}` : '';
+      box.classList.toggle('st-on', n >= 2);
+    },
     task(o) {
       const box = U.$('#ws-task');
+      this.stageCap();
+      box.classList.toggle('st-only', !o);
       if (this._taskTarget) {
         this._taskTarget.classList.remove('work-here');
         this._taskTarget.querySelectorAll(':scope > .here-tag, :scope > .ptitle > .here-tag').forEach((e) => e.remove());

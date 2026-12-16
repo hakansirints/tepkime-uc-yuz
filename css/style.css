@@ -2960,6 +2960,8 @@ html.phone-l:not(.phone-p):not(.m-typing) #notebook textarea { height: 74px; min
 .sb-long { display: none; }
 html.phone-l:not(.phone-p).m-lab:not(.m-p-nb) .sb-long { display: inline; }
 html.phone-l:not(.phone-p).m-lab:not(.m-p-nb) .sb-short { display: none; }
+/* telefonda (yatay ve dikey) "Takılı" rozeti gösterilmez (2026-12-16) */
+html.phone-l .safety-badge, html.phone-p .safety-badge { display: none !important; }
 html.phone-l:not(.phone-p).m-lab.m-p-nb #lab-dock .bi, html.phone-p.phone-l.m-lab #lab-dock .bi { display: none; }
 html.phone-l:not(.phone-p).m-lab.m-p-nb #lab-dock .btn { padding: 0 10px; }
 html.phone-p.phone-l.m-lab #lab-dock .btn { padding: 0 9px; }
@@ -3323,3 +3325,24 @@ html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) #nt-card:
 html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) #nt-card .nt-lcd:not([hidden]) { grid-row: 1 / span 4; margin: 0; flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px; }
 html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) #nt-card .nt-lcd small,
 html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) #nt-card .nt-help { display: none; }
+
+/* ---------- Telefon: tepkime satırı yalnızca madde adları + Lab simgesi (2026-12-16) ---------- */
+html.phone-l .model-note.mn-head { display: none !important; }
+.mn-ft { display: none; }
+html.phone-l .mn-ft { display: flex; align-items: center; gap: 10px; padding: 10px 12px 12px; margin-top: 6px; border-top: 1px solid var(--line, rgba(0,0,0,.1)); font-size: 12.5px; color: var(--muted); }
+html.phone-l .mn-ft > span { flex: 1; min-width: 0; line-height: 1.3; }
+html.phone-l .mn-ft .mn-ok { flex: none; min-height: 36px; padding: 0 18px; }
+html.phone-l .ws-rx .rx-lab, html.phone-l:not(.phone-p) #ws-card > .ws-rx .rx-lab { width: 32px; height: 32px; padding: 0; border-radius: 50%; justify-content: center; gap: 0; }
+html.phone-l .ws-rx .rx-lab > span { display: none; }
+html.phone-l .ws-rx .rx-lab svg { width: 18px; height: 18px; }
+/* ---------- Dikey telefon: görev şeridinin üstünde etkin aşama adı (B modeli, 2026-12-16) ---------- */
+.wt-stage { display: none; }
+html.phone-p #topbar #ws-task.st-on .wt-stage { display: block; margin: 0 0 1px; font-size: 10.5px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; line-height: 1.3;
+  color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.phone-p #topbar #ws-task.ok.st-on .wt-stage { color: inherit; opacity: .8; }
+html.phone-p #topbar #ws-task .wt-main { display: flex; flex-direction: column; }
+/* görev yokken (ör. 6. aşama) şerit yalnızca aşama adıyla kalır */
+html.phone-p #topbar #ws-task.hidden.st-only.st-on { display: flex !important; min-height: 0; padding-top: 5px; padding-bottom: 5px; }
+html.phone-p #topbar #ws-task.st-only .wt-line, html.phone-p #topbar #ws-task.st-only .wt-steps,
+html.phone-p #topbar #ws-task.st-only .wt-bars, html.phone-p #topbar #ws-task.st-only .wt-acts { display: none; }
+html.phone-p #topbar #ws-task.st-only .wt-stage { margin: 0; font-size: 11px; }

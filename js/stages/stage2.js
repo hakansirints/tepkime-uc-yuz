@@ -67,11 +67,16 @@
       }));
       const fresh = found.filter((x) => !this._tipSeen.has(x[0]));
       fresh.forEach((x) => this._tipSeen.add(x[0]));
-      if (silent || !fresh.length) return;
+      if (silent) return;
+      // telefonda satırda ⓘ düğmesi yok: ilk kart eklenince tüm notlar bir kez açılır (sonra "?" menüsünden)
+      const nb = Object.keys(m.before || {}).length + Object.keys(m.after || {}).length;
+      if (nb && document.documentElement.classList.contains('phone-l') && !mnSeen() && this.openNotes) { this.openNotes(); return; }
+      if (!fresh.length) return;
       const x = fresh[fresh.length - 1];
       showTip(this.builder && this.builder.regEl ? this.builder.regEl[x[1]] : null, x[2]);
     },
-    leave() { hideTip(); if (this._noteOff) { this._noteOff(); this._noteOff = null; } if (this.builder) { this.builder.destroy(); this.builder = null; } }
+    openNotes: null,
+    leave() { hideTip(); this.openNotes = null; if (this._noteOff) { this._noteOff(); this._noteOff = null; } if (this.builder) { this.builder.destroy(); this.builder = null; } }
   };
 
   /* Model notları. Öğretmenin cümleleri (H⁺, Su, Ölçek, Canlandırma) aynen korunur;
@@ -87,6 +92,7 @@
     s.comps.forEach(([sid]) => { cnt[sid] = (cnt[sid] || 0) + 1; });
     return `<b>${s.f} kartı:</b> Parlak iyonlar bir ${s.f} birimidir (${Object.keys(cnt).map((sid) => cnt[sid] + ' ' + T.SPECIES[sid].f).join(', ')}); soluk iyonlar sayılmaz.`;
   }
+  function mnSeen() { try { return localStorage.getItem('tuy-mn-acildi') === '1'; } catch (e) { return true; } }
   function gasShort(id) { return `<b>${T.SPECIES[id].f}:</b> Kabın üstüne çıkar; bu yüzden sulu çözeltiden ayrı gösterilir.`; }
 
   /** Balon: notu ilgili bölümün üstünde bir kez gösterir */
@@ -136,13 +142,19 @@
       return `<div class="mn-r"><dt class="${gen ? 'g' : 'p'}"><span>${k || 'ⓘ'}</span></dt><dd>${tx}</dd></div>`;
     }).join('');
     const pop = h('div.mn-pop.mn-v2', { role: 'note', 'aria-label': 'Model hakkında', hidden: true,
-      html: `<div class="mn-hd"><b><span aria-hidden="true">ⓘ</span> Model hakkında</b><small>${li.length} not · modelin sadeleştirmeleri</small></div><dl class="mn-rows">${rows}</dl>` });
-    let seen = false; try { seen = localStorage.getItem('tuy-mn-acildi') === '1'; } catch (e) { /* yok */ }
+      html: `<div class="mn-hd"><b><span aria-hidden="true">ⓘ</span> Model hakkında</b><small>${li.length} not · modelin sadeleştirmeleri</small></div><dl class="mn-rows">${rows}</dl><div class="mn-ft"><span>Yeniden açmak için: aşama adının yanındaki <b>?</b></span><button type="button" class="btn primary sm mn-ok">Tamam</button></div>` });
+    const seen = mnSeen();
     const d = h('details.model-note.mn-head' + (seen ? '' : '.mn-new'), null, h('summary', { title: 'Model hakkında', 'aria-label': 'Model hakkında, ' + li.length + ' not',
       html: '<span class="mn-i" aria-hidden="true">ⓘ</span><span class="mn-l"> Model hakkında</span><span class="mn-n" aria-hidden="true">' + li.length + '</span>' }));
     const place = () => {
       const s = d.querySelector('summary').getBoundingClientRect(), W = Math.min(580, window.innerWidth - 16);
       pop.style.width = W + 'px';
+      if (!s.width) { // düğme gizli (telefon): ortada, üst çubuğun altında açılır
+        pop.style.left = Math.round((window.innerWidth - W) / 2) + 'px';
+        pop.style.top = '72px'; pop.style.bottom = '';
+        pop.style.maxHeight = Math.max(160, window.innerHeight - 96) + 'px';
+        return;
+      }
       pop.style.left = U.clamp(s.right - W, 8, window.innerWidth - W - 8) + 'px';
       if (s.top < window.innerHeight / 2) { // üstteki düğme: liste altına açılır
         pop.style.top = (s.bottom + 8) + 'px'; pop.style.bottom = '';
@@ -167,6 +179,8 @@
       d.classList.toggle('mn-rx', p.id === 'ws-rx' || p.classList.contains('ws-rx-foot'));
     };
     document.body.appendChild(pop);
+    pop.querySelector('.mn-ok').addEventListener('click', () => { d.open = false; });
+    Stage2.openNotes = () => { hideTip(); d.open = true; };
     d.addEventListener('toggle', () => {
       pop.hidden = !d.open;
       if (d.open) { place(); d.classList.remove('mn-new'); try { localStorage.setItem('tuy-mn-acildi', '1'); } catch (e) { /* yok */ } }

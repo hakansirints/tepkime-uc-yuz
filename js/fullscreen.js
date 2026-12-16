@@ -1,8 +1,8 @@
 /* Tam ekran (adres çubuğu olmadan):
    - Android ve tam ekranı destekleyen dokunmatik cihazlar: üst barda ⛶ düğmesi; ilk dokunuşta
      kendiliğinden tam ekrana geçer ve yatayda kilitler (tarayıcılar bir dokunuş şart koşar).
-   - iPhone: Safari sitelerin adres çubuğunu gizlemesine izin vermez. Bir kez "Ana Ekrana Ekle"
-     ipucu gösterilir; ana ekrandan açılan site adres çubuğu olmadan açılır.
+   - iPhone: Safari sitelerin adres çubuğunu gizlemesine izin vermez; "Ana Ekrana Ekle" ipucu
+     artık gösterilmez (ana ekrana eklenmiş sitede html.pwa yine konur).
    Masaüstünde (fare ile) hiçbir şey eklenmez. */
 (function () {
   'use strict';
@@ -65,25 +65,6 @@
     return;
   }
 
-  /* ---------- iPhone: "Ana Ekrana Ekle" ipucu (bir kez) ---------- */
-  if (!ios || store.get('tuy-a2hs-kapali')) return;
-  const show = () => {
-    const card = d.createElement('div');
-    card.id = 'a2hs-card';
-    card.setAttribute('role', 'note');
-    card.innerHTML = '<span class="a2-ic" aria-hidden="true">📲</span>' +
-      '<div class="a2-txt"><b>Tam ekran için ana ekrana ekle</b>' +
-      '<span>Paylaş <span class="a2-share" aria-hidden="true">⬆︎</span> düğmesine dokun, sonra <b>Ana Ekrana Ekle</b>. Ana ekrandaki simgeden açınca adres çubuğu görünmez.</span>' +
-      '<span class="a2-note">Not: Ana ekrandan açılan uygulamada ilerleme ayrı tutulur.</span></div>' +
-      '<button type="button" class="a2-x">Kapat</button>';
-    card.querySelector('.a2-x').addEventListener('click', () => {
-      store.set('tuy-a2hs-kapali', '1');
-      card.classList.remove('show');
-      setTimeout(() => card.remove(), 400);
-    });
-    d.body.appendChild(card);
-    requestAnimationFrame(() => card.classList.add('show'));
-  };
-  const later = () => setTimeout(show, 2500);
-  if (d.readyState === 'complete') later(); else window.addEventListener('load', later);
+  /* iPhone: "Ana Ekrana Ekle" ipucu kartı kaldırıldı (2026-12-16, kullanıcı isteği). */
+  void ios; void store;
 })();
