@@ -163,7 +163,9 @@
       const cardA = h('div.s7-card.af', null, h('h4', null, h('span', { text: 'Tepkime sonrası' }), cntA), ionsA);
       const pel = h('div.mpanel.aq.s7-ap', null, h('div.pempty', { text: 'Çalıştırınca atomlar burada yeniden düzenlenir.' }));
       const cap = h('div.s7-cap');
-      const mid = h('div.s7-card.mid', null, h('h4', null, h('span', { text: 'Tanecikler etkileşirken' })), pel, cap);
+      // dikey telefonda ortadaki kart ince şerittir; "▶ İzle" ile sol alanı kaplayan büyük pencereye açılır
+      const midBtn = h('button.s7-mid-tg', { type: 'button' });
+      const mid = h('div.s7-card.mid', null, h('h4', null, h('span', { text: 'Tanecikler etkileşirken' }), midBtn), pel, cap);
       const trio = h('div.s7-trio', null, cardB, mid, cardA);
       const segB = h('button', { type: 'button', text: '＋ Öncesine' }), segA = h('button', { type: 'button', text: '＋ Sonrasına' });
       const pool = h('div.s7-pool', null, h('div.s7-seg', { role: 'group', 'aria-label': 'Eklenecek bölüm' }, segB, segA));
@@ -178,7 +180,9 @@
       const runBtn = h('button.btn.primary.block', { type: 'button' });
       const nextBtn = h('button.btn.block', { type: 'button' });
       const back = h('button.s7-link', { type: 'button', text: 'Arkadaşının modeline dön' });
-      const panel = h('div.s7-panel', null, this.macroBtn(), h('h4', { text: 'Doğrulama ölçütleri' }), critEl, msg, h('div.s7-grow'), nextBtn, runBtn, back);
+      // dikey telefonda ölçütler tek satırlık özete katlanır; dokununca açılır
+      const csum = h('button.s7-csum', { type: 'button', 'aria-expanded': 'false' });
+      const panel = h('div.s7-panel.fx', null, this.macroBtn(), h('h4', { text: 'Doğrulama ölçütleri' }), csum, critEl, msg, h('div.s7-grow'), nextBtn, runBtn, back);
       const wrap = h('div.s7', null, left, panel);
       body.appendChild(wrap);
       this.trioEl = trio; this.runBtn = runBtn; this.panelEl = panel; this.leftEl = left;
@@ -187,6 +191,25 @@
       const p = V().addPanel(pel, { fitPad: 1.12 });
       this.panels = [p];
       p.onUpdate((dt) => { if (this.rearr) this.rearr.update(dt); });
+      const isP = () => document.documentElement.classList.contains('phone-p');
+      const setMid = (open) => {
+        clearTimeout(this._midTmr);
+        mid.classList.toggle('open', open);
+        midBtn.textContent = open ? '✕ Kapat' : '▶ İzle';
+        midBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && this.rearr) requestAnimationFrame(() => { if (this.rearr) p.fit(true, this.rearr.fitBoth()); });
+      };
+      midBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mid.classList.contains('open')) { setMid(false); return; }
+        setMid(true);
+        if (this.rearr && !this.busy) this.rearr.play(); // biten canlandırmayı baştan oynat
+      });
+      setMid(false);
+      csum.addEventListener('click', () => {
+        const on = panel.classList.toggle('crit-open');
+        csum.setAttribute('aria-expanded', on ? 'true' : 'false');
+      });
       const stopAnim = () => {
         clearTimeout(this._animTmr);
         if (this.rearr) { this.rearr.dispose(); this.rearr = null; }
@@ -226,6 +249,11 @@
           const c = this.res && this.res.criteria.find((x) => x.key === k);
           critEl.appendChild(h('li' + (c ? (c.pass ? '.pass' : '.fail') : ''), { title: full }, h('i', { text: c ? (c.pass ? '✓' : '✕') : '?' }), h('span', { text: t })));
         });
+        const cr = this.res ? this.res.criteria : null, nC = T.Eval.CRITERIA.length;
+        const bad = cr ? cr.filter((c) => !c.pass).length : 0;
+        csum.className = 's7-csum' + (cr ? (bad ? ' bad' : ' good') : '');
+        csum.innerHTML = '<span>' + (!cr ? 'Doğrulama ölçütleri · ' + nC + ' ölçüt' : bad ? '✕ ' + bad + ' ölçüt kırmızı · ' + (nC - bad) + ' ✓' : '✓ ' + nC + ' ölçüt sağlandı') +
+          '</span><em>Ölçütler <i class="ar" aria-hidden="true">▾</i></em>';
         runBtn.textContent = this.busy ? 'Model çalışıyor…' : ph === 'inspect' ? '▶ Çalıştır ve kontrol et' : '▶ Yeniden çalıştır';
         runBtn.disabled = this.busy;
         runBtn.classList.toggle('pulse', ph === 'inspect' && !checked && !this.busy);
@@ -281,6 +309,8 @@
         if (!this.busy) return;
         this.busy = false; this.runs++; st.runs = this.runs;
         const res = this.res = T.Eval.checkModel(model, { before: r.before, after: r.after });
+        // telefonda pencere kısa süre sonra kapanır: kırmızı çerçeveler kartlarda görünsün
+        if (isP()) this._midTmr = setTimeout(() => { if (!this.busy) setMid(false); }, 1500);
         cap.textContent = res.pass ? '✓ Atomlar yeniden düzenlendi; hiçbiri yok olmadı, yoktan çıkmadı.' : 'Kırmızı halka: yok olan ya da yoktan çıkan atom.';
         if (st.phase === 'inspect') {
           st.checked = true; T.Audio.error();
@@ -306,6 +336,7 @@
         paint();
         pel.querySelector('.pempty').textContent = '';
         cap.textContent = 'Bağlar kopuyor, atomlar yeniden düzenleniyor…';
+        if (isP()) setMid(true);
         const R = this.rearr = new T.Rearranger(p, model.before, model.after, { duration: 4.5 });
         p.fit(true, R.fitBoth());
         R.play(finish);
