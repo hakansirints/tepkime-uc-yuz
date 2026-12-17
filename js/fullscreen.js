@@ -23,6 +23,7 @@
     const sync = () => {
       const on = !!fsEl();
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      btn.classList.toggle('on', on);
       const v = btn.querySelector('.sm-val'); if (v) v.textContent = on ? 'Açık' : 'Kapalı';
       html.classList.toggle('is-fs', on);
     };

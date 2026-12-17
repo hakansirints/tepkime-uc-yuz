@@ -60,6 +60,8 @@
         const dark = root.getAttribute('data-theme') !== 'light';
         themeBtn.querySelector('.sm-ic').textContent = dark ? '🌙' : '☀️';
         themeBtn.querySelector('.sm-val').textContent = dark ? 'Koyu' : 'Aydınlık';
+        themeBtn.querySelector('.sm-lbl').textContent = dark ? 'Koyu' : 'Aydınlık'; // yuvarlak düğmenin altında tema adı yazar
+        themeBtn.setAttribute('aria-label', 'Tema: ' + (dark ? 'Koyu' : 'Aydınlık'));
         themeBtn.title = dark ? 'Açık temaya geç' : 'Koyu temaya geç';
         const mc = document.querySelector('meta[name="theme-color"]');
         if (mc) mc.setAttribute('content', dark ? '#05070c' : '#eef1f6');
@@ -81,19 +83,22 @@
       paintTheme();
       // 3B atomların üstündeki element harfleri (C, O, Na…): renk tek başına yetmesin
       const letBtn = U.$('#btn-letters');
-      const paintLetters = () => { const on = T.Viewer.letters; letBtn.setAttribute('aria-checked', String(on)); letBtn.querySelector('.sm-val').textContent = on ? 'Açık' : 'Kapalı'; };
+      const paintLetters = () => { const on = T.Viewer.letters; letBtn.setAttribute('aria-checked', String(on)); letBtn.classList.toggle('on', on); letBtn.querySelector('.sm-val').textContent = on ? 'Açık' : 'Kapalı'; };
       paintLetters();
       letBtn.addEventListener('click', () => { T.Viewer.setLetters(!T.Viewer.letters); paintLetters(); });
       U.$('#btn-sound').addEventListener('click', () => {
-        const on = T.Audio.toggle();
+        const on = T.Audio.toggle(), sb = U.$('#btn-sound');
         U.$('#btn-sound .sm-ic').textContent = on ? '🔊' : '🔇';
         U.$('#btn-sound .sm-val').textContent = on ? 'Açık' : 'Kapalı';
+        sb.classList.toggle('on', on); sb.setAttribute('aria-checked', String(on));
       });
       // laboratuvar ortamı: oda / yalnızca masa (bilgisayarda ve etkileşimli tahtada görünür)
       const roomBtn = U.$('#btn-room');
       if (roomBtn && T.Lab.canRoom) {
         const paintRoom = () => {
           roomBtn.querySelector('.sm-val').textContent = T.Lab.roomOn ? 'Oda' : 'Yalnızca masa';
+          roomBtn.querySelector('.sm-lbl').textContent = T.Lab.roomOn ? 'Oda' : 'Masa';
+          roomBtn.classList.toggle('on', T.Lab.roomOn);
           roomBtn.title = T.Lab.roomOn ? 'Yalnızca masayı göster (yavaş bilgisayarlar için)' : 'Laboratuvar odasını göster';
         };
         roomBtn.hidden = false;

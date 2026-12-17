@@ -3418,16 +3418,25 @@ html.phone-l:not(.phone-p) .k3b > .rep-col.big > .s5-ms { top: 6px; right: 44px;
 html.phone-l:not(.phone-p) .k3b > .rep-col.big > .small { position: absolute; left: 10px; right: 10px; bottom: 6px; z-index: 3; text-align: center; }
 html.phone-l:not(.phone-p) .k3b.has-big > .rep-col:not(.big):not(.s6-q) { display: none; }html.phone-l:not(.phone-p) body:has(.k3b.has-big) #sa-more { display: none !important; }
 
-/* ---------- Kompakt ayarlar menüsü (4A, 2026-12-16): üstte üç anahtar kutusu, altta kısa liste, en altta ince geliştirici satırı ---------- */
-.settings-menu { width: 268px; min-width: 0; max-height: calc(100svh - 64px); overflow-y: auto; overscroll-behavior: contain; }
-.sm-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px 2px 4px; }
-.sm-tiles .sm-item { flex-direction: column; justify-content: center; gap: 3px; padding: 8px 4px 7px; border-radius: 12px; background: var(--fill); text-align: center; min-width: 0; }
-.sm-tiles .sm-item:hover, .sm-tiles .sm-item:focus-visible { background: var(--fill-2); }
-.sm-tiles .sm-ic { background: none; width: auto; height: 22px; font-size: 17px; }
-.sm-tiles .sm-lbl { flex: none; font-size: 12.5px; font-weight: 650; line-height: 1.15; white-space: normal; }
-.sm-tiles .sm-val { padding: 1px 8px; font-size: 11px; background: var(--glass-strong); }
-.sm-tiles .sm-val:empty { display: none; }
+/* ---------- Ayarlar menüsü · A "denetim merkezi" (2026-12-17): ayarlar tek satır yuvarlak düğme (açık = mavi dolu),
+   altında Rehber / Aşama haritası, en altta ayrık ve küçük "Baştan başla" ---------- */
+.settings-menu { width: max-content; min-width: 236px; max-width: calc(100vw - 16px); max-height: calc(100svh - 64px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; }
+.sm-tg { display: flex; justify-content: space-between; gap: 2px; padding: 2px 0 0; }
+.sm-tg .sm-item { flex: 1 0 56px; width: 56px; flex-direction: column; justify-content: flex-start; gap: 5px; padding: 2px 0 4px; border-radius: 12px; background: none; text-align: center; color: var(--muted); }
+.sm-tg .sm-item:hover, .sm-tg .sm-item:focus-visible { background: none; }
+.sm-tg .sm-ic { width: 44px; height: 44px; border-radius: 50%; font-size: 18px; font-weight: 400; background: var(--fill-2); color: var(--text); transition: background .15s, color .15s, transform .12s; }
+.sm-tg .sm-item:hover .sm-ic, .sm-tg .sm-item:focus-visible .sm-ic { background: var(--fill-hover, var(--fill-2)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.sm-tg .sm-item:active .sm-ic { transform: scale(.94); }
+.sm-tg .sm-item.on { color: var(--text); }
+.sm-tg .sm-item.on .sm-ic { background: var(--accent); color: #fff; }
+.sm-tg .sm-ic svg { display: block; }
+.sm-tg .sm-lbl { flex: none; font-size: 11.5px; font-weight: 650; line-height: 1.15; white-space: nowrap; }
+.sm-tg .sm-val { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; } /* yalnızca ekran okuyucu */
+.sm-tg .sm-item[disabled] { opacity: .5; }
 .sm-item { padding: 7px 9px; }
+.sm-item.sm-sm { padding: 5px 9px; font-size: 12.5px; }
+.sm-item.sm-sm .sm-ic { width: 22px; height: 22px; font-size: 12px; }
+.settings-menu .sm-sep { margin: 6px 6px; }
 .sm-devrow { display: flex; align-items: center; gap: 4px; padding: 2px 2px 0; }
 .sm-devrow .sm-dev-h { padding: 0 4px; font-size: 9.5px; flex: none; }
 .sm-devrow .sm-item { width: auto; flex: 1 1 0; min-width: 0; padding: 5px 6px; gap: 5px; font-size: 11.5px; border-radius: 9px; }
