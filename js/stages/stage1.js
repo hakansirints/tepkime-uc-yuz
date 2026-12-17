@@ -67,6 +67,9 @@
       nv.addEventListener('pointerdown', thermoNear);
       nv.addEventListener('focus', () => { if (tabKey) thermoNear(); });
       U.$('#nt-card').addEventListener('submit', (e) => { e.preventDefault(); this.saveTemp(); });
+      // ✓ düğmesine basılırken sayı kutusu odağı kaybetmesin: telefonda klavye açıkken (m-typing) odak kalkınca
+      // düzen o anda değişiyor, düğme yer değiştiriyor ve dokunuş boşa gidiyordu (kayıt yapılmıyordu)
+      U.$('#nt-save').addEventListener('mousedown', (e) => { if (document.activeElement === nv) e.preventDefault(); });
       U.$('#btn-check-obs').addEventListener('click', () => this.onMainButton());
       T.Lab.on('state', (st) => { this.refresh(); if (st === 'idle' || st === 'ready') this.timer('hide'); });
       T.Lab.on('done', () => {
@@ -476,18 +479,19 @@
       const d = S.data, need = this.needTemp(), card = U.$('#nt-card'), box = U.$('#nt-in');
       const changed = card.dataset.need !== need;
       card.dataset.need = need;
-      [['first', d.tFirst], ['last', d.tLast]].forEach(([k, v]) => {
-        const c = U.$(`.nt-cell[data-t=${k}]`, card), on = need === k;
-        c.classList.toggle('on', on);
-        c.classList.toggle('done', !!v);
-        c.classList.toggle('wait', !on && !v);
-        const t = U.$('.nt-v', c), h = v ? `${T.escapeHtml(v)} <i>°C</i>` : on ? '' : k === 'last' ? 'Tepkimeden sonra' : '—';
-        if (t.innerHTML !== h) t.innerHTML = h;
-        if (on && box.parentNode !== c) c.appendChild(box);
+      // tek giriş satırı sırası gelen değeri ister; kaydedilenler ve sırası gelmeyen "son" değer altta çip olur
+      [['first', d.tFirst, 'İlk'], ['last', d.tLast, 'Son']].forEach(([k, v, nm]) => {
+        const c = U.$(`.nt-chip[data-t=${k}]`, card), on = need === k;
+        const h = v ? `${nm} <b>${T.escapeHtml(v)} °C</b>` : on ? '' : k === 'last' ? 'Son · tepkimeden sonra' : '';
+        if (c.innerHTML !== h) c.innerHTML = h;
+        c.classList.toggle('ok', !!v);
+        c.hidden = !h;
       });
       if (changed) {
         U.$('#nt-val').value = '';
         U.$('#nt-val').setAttribute('aria-label', (need === 'last' ? 'Son' : 'İlk') + ' sıcaklık, °C');
+        U.$('#nt-step').textContent = need === 'last' ? '2/2' : '1/2';
+        U.$('#nt-lbl').textContent = need === 'last' ? 'Son sıcaklık' : 'İlk sıcaklık';
         this.tempError('');
       }
       box.hidden = !need;

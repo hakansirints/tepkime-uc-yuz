@@ -3021,38 +3021,43 @@ html.phone-l.narrow-l #topbar #ws-task .wt-bars { display: none; }
 /* ---------- 1. aşama: sıcaklık kaydı (ilk ve son değer termometreden okunur) ---------- */
 .nb-temps { margin: 8px 0 10px; }
 .nb-temps[hidden], .nb-temps [hidden] { display: none; }
-.nt-cells { display: flex; gap: 8px; }
-.nt-cell { flex: 1 1 0; min-width: 0; min-height: 62px; display: flex; flex-direction: column; justify-content: space-between; padding: 7px 10px 6px; border-radius: 14px; border: 1.5px solid transparent; background: var(--fill); transition: flex-grow .3s var(--ease), background .25s, border-color .25s; }
-.nt-cell.on { flex-grow: 1.35; padding-right: 6px; background: var(--glass-solid); border-color: #0f766e; }
-.nt-l { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-.nt-cell.on .nt-l { color: var(--text); }
-.nt-tick { display: none; font-style: normal; font-weight: 800; color: var(--ok); }
-.nt-cell.done .nt-tick { display: inline; }
-.nt-v { min-height: 28px; display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.nt-v:empty { display: none; }
-.nt-v i, .nt-in i { font-style: normal; font-size: 13px; font-weight: 600; color: var(--muted); }
-.nt-cell.wait .nt-v { font-size: 12.5px; font-weight: 500; line-height: 1.2; color: var(--muted); }
-.nt-in { display: flex; align-items: center; gap: 5px; }
-.nt-in input { flex: 1; width: 0; min-width: 0; height: 32px; padding: 0; border: 0; outline: none; background: none; color: var(--text); font: 700 18px/1.2 var(--font); font-variant-numeric: tabular-nums; }
-.nt-in input::placeholder { color: var(--muted); opacity: .6; font-weight: 500; }
-.nt-cell.on:focus-within { box-shadow: 0 0 0 3px rgba(15, 118, 110, .22); }
-.nt-save { flex: none; position: relative; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #0f766e; color: #fff; display: grid; place-items: center; cursor: pointer; transition: background .2s; }
+/* A (2026-12-17): tek kapsül satırı — solda "1/2 · İlk sıcaklık", ortada sayı, sağda °C ve ✓; kaydedilenler altta çip */
+.nt-main { display: flex; align-items: stretch; gap: 8px; }
+.nt-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 6px 0 14px; border-radius: 999px;
+  background: var(--glass-solid); border: 1.5px solid #0f766e; box-shadow: 0 0 0 4px rgba(15, 118, 110, .12); transition: border-color .2s, box-shadow .2s; }
+.nt-in:focus-within { box-shadow: 0 0 0 4px rgba(15, 118, 110, .26); }
+.nt-lb { flex: none; display: flex; flex-direction: column; line-height: 1.1; cursor: text; }
+.nt-lb small { font-size: 11px; font-weight: 750; color: #0f766e; letter-spacing: .02em; }
+.nt-lb span { font-size: 13px; font-weight: 650; color: var(--text); white-space: nowrap; }
+.nt-sep { flex: none; width: 1px; height: 26px; background: var(--line); }
+.nt-in i { font-style: normal; font-size: 13px; font-weight: 600; color: var(--muted); }
+.nt-in input { flex: 1; width: 0; min-width: 0; height: 34px; padding: 0; border: 0; outline: none; background: none; color: var(--text); font: 700 20px/1.2 var(--font); font-variant-numeric: tabular-nums; }
+.nt-in input::placeholder { color: var(--muted); opacity: .6; font-weight: 600; }
+.nt-save { flex: none; position: relative; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #0f766e; color: #fff; display: grid; place-items: center; cursor: pointer; transition: background .2s; }
 .nt-save::after { content: ''; position: absolute; inset: -6px; }
-.nt-save svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.nt-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .nt-save:hover { background: #0b5f59; }
 .nt-save:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.nb-temps.bad .nt-cell.on { border-color: #d23b35; box-shadow: 0 0 0 3px rgba(210, 59, 53, .16); }
-.nt-err { margin: 6px 4px 0; font-size: 12.5px; line-height: 1.35; font-weight: 600; color: #a3201a; }
+.nt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.nt-chips:not(:has(.nt-chip:not([hidden]))) { display: none; }
+.nt-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 11px; border-radius: 999px; background: var(--fill); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.nt-chip b { color: var(--text); font-weight: 750; font-variant-numeric: tabular-nums; }
+.nt-chip.ok { background: var(--ok-bg); color: var(--ok); }
+.nt-chip.ok::before { content: "✓"; font-weight: 800; }
+.nb-temps:has(#nt-in[hidden]) .nt-chips { margin-top: 0; }
+.nb-temps.bad .nt-in { border-color: #d23b35; box-shadow: 0 0 0 4px rgba(210, 59, 53, .16); }
+.nb-temps.bad .nt-lb small { color: #d23b35; }
+.nt-err { margin: 6px 6px 0; font-size: 12.5px; line-height: 1.35; font-weight: 600; color: #a3201a; }
 .nt-help { display: none; }
-.nb-temps.pop .nt-cell.on { animation: ntPop .45s var(--ease); }
-@keyframes ntPop { 40% { box-shadow: 0 0 0 7px rgba(15, 118, 110, .3); } }
-[data-theme="dark"] .nt-cell.on { border-color: #35b5a6; }
-[data-theme="dark"] .nb-temps.bad .nt-cell.on { border-color: #ff8a80; }
+.nb-temps.pop .nt-in { animation: ntPop .45s var(--ease); }
+@keyframes ntPop { 40% { box-shadow: 0 0 0 8px rgba(15, 118, 110, .3); } }
+[data-theme="dark"] .nt-in { border-color: #35b5a6; }
+[data-theme="dark"] .nt-lb small { color: #5fd3c4; }
+[data-theme="dark"] .nb-temps.bad .nt-in { border-color: #ff8a80; }
 [data-theme="dark"] .nt-err { color: #ffb4ab; }
 /* telefonda tek iş: sıcaklık kaydedilene kadar gözlem alanı bekler */
 html.phone-l #notebook.nt-on > :is(.field-label, textarea, .field-meta, #btn-check-obs, #obs-feedback) { display: none; }
 html.phone-l .nb-temps { margin: 4px 0 6px; }
-html.phone-l .nt-cell { min-height: 56px; padding-top: 5px; padding-bottom: 5px; }
 html.phone-l .nt-on .nt-help { display: block; margin: 7px 4px 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 html.phone-l .nb-temps.bad .nt-help { display: none; }
 html:not(.phone-l) #notebook.nt-on textarea { height: 56px; min-height: 56px; }
@@ -3077,8 +3082,6 @@ html.phone-p.phone-l.m-lab.m-p-mat .cam-ctl, html.phone-p.phone-l.m-lab.m-p-nb.m
 /* telefonda kapalı kart içeriği kadar: gizli liste yer kaplayıp sahneyi örtmesin */
 html.phone-l.m-lab #reaction-panel.closed .rp-body { display: none; }
 /* telefonda iki ölçüm de kayıtlıyken kutular alçalır: defter kaydırmadan sığar */
-html.phone-l #notebook:not(.nt-on) .nt-cell.done { min-height: 44px; padding-top: 3px; padding-bottom: 3px; }
-html.phone-l #notebook:not(.nt-on) .nt-cell.done .nt-v { min-height: 22px; font-size: 16px; }
 @media (max-height: 700px) { html.phone-p:not(.m-typing) #notebook:not(.nt-on) textarea { height: 84px; min-height: 84px; } }
 /* sonuç cümlesi ve model koşulları */
 .nt-note { margin: 7px 4px 8px; font-size: 12.5px; line-height: 1.4; color: var(--text); }
@@ -3227,7 +3230,6 @@ html.phone-p.phone-l.m-lab #temp-graph.big { width: auto; }
   #notebook > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   #notebook .panel-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   #notebook .nb-temps { margin: 10px 0 8px; }
-  #notebook .nt-cell { min-height: 52px; padding-top: 5px; padding-bottom: 5px; }
   #notebook.obs-locked > :is(.field-label, textarea, .obs-crit, #obs-feedback, #btn-check-obs) { display: none; }
   #notebook.obs-locked .obs-lock { display: block; margin: 8px 0 0; padding: 9px 11px; border-radius: 12px; border: 1px dashed var(--line-strong); font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 }
@@ -3312,16 +3314,21 @@ html .model-note.mn-head > summary { display: inline-flex; }
 
 /* Defterdeki canlı termometre ekranı: yalnız telefonda, sıcaklık yazılacakken (klavye termometreyi örtse de değer okunur) */
 .nt-lcd { display: none; }
-html.phone-l .nt-lcd:not([hidden]) { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 10px 6px 6px; border-radius: 12px;
+/* C (2026-12-17): telefonda canlı ekran girişin solunda — okunan ve yazılan sayı yan yana */
+html.phone-l .nt-lcd:not([hidden]) { flex: none; width: 108px; display: flex; flex-direction: column; gap: 3px; padding: 5px; border-radius: 12px;
   background: #2b3036; color: #e9edf1; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
-.nt-lcd canvas { width: 118px; height: 65px; flex: none; border-radius: 6px; display: block; box-shadow: inset 0 0 0 2px #15181b; }
-.nt-lcd b { display: block; font-weight: 600; font-size: 13px; line-height: 1.2; }
-.nt-lcd small { display: block; font-size: 12px; line-height: 1.3; color: #b9c2cb; margin-top: 2px; }
-/* yatay telefonda yazarken: defterde yalnız sıcaklık kartı kalır; ekran solda, kutular sağda */
+.nt-lcd canvas { width: 98px; height: 54px; flex: none; border-radius: 7px; display: block; box-shadow: inset 0 0 0 2px #15181b; }
+.nt-lcd small { display: block; font-size: 10.5px; font-weight: 650; line-height: 1.2; color: #c8d0d8; text-align: center; }
+html.phone-l .nt-in { min-height: 0; border-radius: 14px; padding: 5px 6px 5px 12px; flex-wrap: wrap; column-gap: 6px; row-gap: 0; align-content: center; }
+html.phone-l .nt-lb { flex: 1 0 100%; flex-direction: row; gap: 4px; }
+html.phone-l .nt-lb small, html.phone-l .nt-lb span { font-size: 11.5px; font-weight: 700; color: #0f766e; }
+html.phone-l .nt-lb small::after { content: " ·"; }
+html.phone-l[data-theme="dark"] .nt-lb small, html.phone-l[data-theme="dark"] .nt-lb span { color: #5fd3c4; }
+html.phone-l .nt-sep { display: none; }
+html.phone-l .nt-in input { height: 32px; font-size: 20px; }
+html.phone-l .nt-save { width: 34px; height: 34px; }
+/* yatay telefonda yazarken: defterde yalnız sıcaklık kartı kalır */
 html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) > :not(#nt-card) { display: none !important; }
-html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) #nt-card:has(.nt-lcd:not([hidden])) { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: start; }
-html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) #nt-card .nt-lcd:not([hidden]) { grid-row: 1 / span 4; margin: 0; flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px; }
-html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) #nt-card .nt-lcd small,
 html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) #nt-card .nt-help { display: none; }
 
 /* ---------- Telefon: tepkime satırı yalnızca madde adları + Lab simgesi (2026-12-16) ---------- */
