@@ -472,11 +472,12 @@
       // üst çubuğun altı ile alt şeridin üstü arası; kapsayıcıdaki cam efekti "fixed"i kaydırabilir, ölçüp düzelt
       const tb = document.getElementById('topbar'), ft = document.querySelector('.ws-footer');
       const W = window.innerWidth, H = window.innerHeight;
-      const sl = Math.max(8, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sal')) || 0);
-      const top = (tb ? tb.getBoundingClientRect().bottom : 0) + 6;
+      // yan kenarlar üst çubukla hizalı: üst çubuk zaten çentik / dinamik ada güvenli alanını hesaba katıyor
+      const tr = tb ? tb.getBoundingClientRect() : null;
+      const top = (tr ? tr.bottom : 0) + 6;
       const fr = ft && ft.offsetParent ? ft.getBoundingClientRect() : null;
       const bot = (fr && fr.height ? fr.top : H) - 6;
-      const L = Math.max(sl, 8), w = W - 2 * L;
+      const L = tr && tr.width ? tr.left : 8, w = tr && tr.width ? tr.width : W - 2 * L;
       Object.assign(el.style, { position: 'fixed', left: L + 'px', top: top + 'px', width: w + 'px', height: Math.max(120, bot - top) + 'px' });
       const r = el.getBoundingClientRect();
       if (Math.abs(r.left - L) > 1) el.style.left = (2 * L - r.left) + 'px';

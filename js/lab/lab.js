@@ -152,13 +152,28 @@
     Lab.controls.setView(Lab.roomOn ? BENCH_ROOM : VIEWS.bench, true);
     Lab.viewName = 'bench';
     Lab.controls.blockers.push((e) => Lab._pointerDown(e));
+    // telefonda "Görünümü sıfırla" yalnızca öğrenci sahneyi döndürünce / yakınlaştırınca görünür (html.cam-moved)
+    let moved = false;
+    Object.defineProperty(Lab.controls, 'userMoved', {
+      get: () => moved,
+      set: (v) => { v = !!v; if (v !== moved) { moved = v; document.documentElement.classList.toggle('cam-moved', v); } }
+    });
     // aşama değişince kamera kaplara yeniden odaklanır; aradaki sürede kullanıcının kamerasına dokunulmaz
     Lab.on('state', (s) => {
       document.documentElement.classList.toggle('lab-busy', s === 'pouring' || s === 'reacting');
       if (s !== 'idle' && Lab.ready) Lab.autoView(s);
     });
     const camBtn = document.getElementById('btn-cam-reset');
-    if (camBtn) camBtn.addEventListener('click', () => { Lab.thermoZoom = false; Lab._syncThermoBtn(); if (Lab.reaction) Lab.autoView(); else Lab.setView('bench'); });
+    if (camBtn) camBtn.addEventListener('click', () => { Lab.thermoZoom = false; Lab._syncThermoBtn(); if (Lab.reaction) Lab.autoView(); else Lab.setView('bench'); Lab.controls.userMoved = false; });
+    // telefonda + / − düğmeleri yok: ilk deneyde bir kez "iki parmakla yakınlaştır" ipucu
+    Lab.on('state', (s) => {
+      if (s !== 'ready' || !document.documentElement.classList.contains('phone-l')) return;
+      let seen = null;
+      try { seen = localStorage.getItem('tuy-pinch-ipucu'); } catch (e) { /* yok */ }
+      if (seen) return;
+      try { localStorage.setItem('tuy-pinch-ipucu', '1'); } catch (e) { /* yok */ }
+      setTimeout(() => U.toast('🤏 İki parmakla yakınlaştırıp uzaklaştırabilirsin.', 3500), 900);
+    });
     const thBtn = document.getElementById('btn-cam-thermo');
     if (thBtn) thBtn.addEventListener('click', () => Lab.toggleThermo());
     [['btn-cam-in', 0.8], ['btn-cam-out', 1.25]].forEach(([id, f]) => {
@@ -396,6 +411,8 @@
      Aşama değişse de yakın görünüm korunur; aynı düğme ya da ⌖ kaplara geri döndürür. */
   Lab.thermoZoom = false;
   Lab._syncThermoBtn = function () {
+    // termometreye dokunarak yaklaşınca da telefonda "Görünümü sıfırla" görünsün
+    document.documentElement.classList.toggle('cam-thermo', !!Lab.thermoZoom);
     const b = document.getElementById('btn-cam-thermo');
     if (!b) return;
     b.classList.toggle('on', Lab.thermoZoom);
