@@ -43,11 +43,11 @@
     p.root.add(shaft); p.root.add(head);
     const topY = Math.max(offB.y + B.top, offA.y + A.top) + (horiz ? 0.6 : 0.4);
     // yan yana düzende sahne daha geniş görünür; grup başlıkları okunsun diye büyük
-    const lh = horiz ? 0.75 : 0.38;
+    const lh = horiz ? 0.75 : 0.55;
     const lb = Mol.label('Tepkime öncesi', { h: lh, bg: 'rgba(30,60,100,0.85)' });
     const la = Mol.label('Tepkime sonrası', { h: lh, bg: 'rgba(30,60,100,0.85)' });
     if (horiz) { lb.position.set(offB.x + (B.mn + B.mx) / 2, topY, 0); la.position.set(offA.x + (A.mn + A.mx) / 2, topY, 0); }
-    else { lb.position.set(0, offB.y + B.top + 0.4, 0); la.position.set(0, offA.y + A.top + 0.4, 0); }
+    else { lb.position.set(0, offB.y + B.top + 0.5, 0); la.position.set(0, offA.y + A.top + 0.5, 0); }
     p.root.add(lb); p.root.add(la);
     // vurgu (Mol.setHighlight/setDim): seçilen tanecik yumuşakça %7 büyür, nabız yok
     p.onUpdate((dt, t) => {
@@ -59,7 +59,7 @@
     });
     const box = new THREE.Box3();
     groups.forEach((g) => box.expandByPoint(g.position.clone().addScalar(g.userData.radius)).expandByPoint(g.position.clone().addScalar(-g.userData.radius)));
-    box.expandByPoint(lb.position.clone().add(new THREE.Vector3(0, horiz ? lh * 0.5 + 0.12 : 0.35, 0)));
+    box.expandByPoint(lb.position.clone().add(new THREE.Vector3(0, lh * 0.5 + 0.12, 0)));
     box.expandByPoint(new THREE.Vector3(box.min.x, box.min.y - 0.5, 0));
     p.fit(true, box);
     return groups;
@@ -157,7 +157,10 @@
           this.select(t || { side, sp: [sid], onlyMicro: true });
         }
       });
-      this.microGroups = microPair(this.microPanel, r.before, r.after);
+      // dikey tablette (iPad) tanecik kartı geniş: öncesi solda, sonrası sağda; başlıklar büyük ve okunur (H4, 2026-12-17)
+      // (kart bu anda henüz yerleşmediği için ölçülemez; karar ekran genişliğinden)
+      const tabletP = document.documentElement.classList.contains('phone-p') && window.innerWidth >= 700;
+      this.microGroups = microPair(this.microPanel, r.before, r.after, { horiz: tabletP });
 
       this.termEls = renderEquation(this.eqEl, r, (t) => this.select(t));
       // denklemin hangi olayı anlattığı (ör. amonyak: kabın ağzı) ve kaptaki ayrı olay

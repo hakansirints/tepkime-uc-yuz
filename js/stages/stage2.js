@@ -47,7 +47,7 @@
       if (!nb) T.App.task({ step: [1, 3], target: R.before, text: 'Tepkime öncesindeki tanecikleri yerleştir',
         hint: 'Havuzdan kartları <b><span class="sn r-before">1</span>Tepkime öncesi</b> bölümüne ekle. Karıştırmadan önce kaplarda hangi tanecikler vardı?' });
       else if (!na) T.App.task({ step: [2, 3], target: R.after, text: 'Tepkime sonrasındaki tanecikleri yerleştir',
-        hint: 'Havuzun üstünden <b><span class="sn r-after">2</span>Sonrasına</b> seçeneğini seç, oluşan ve ortamda kalan tanecikleri ekle.' });
+        hint: 'Havuzun üstünden <b><span class="sn r-after">2</span>Sonrası</b> seçeneğini seç, oluşan ve ortamda kalan tanecikleri ekle.' });
       else if (!this.builder.played) T.App.task({ step: [3, 3], target: R.before, text: 'Modelini canlandır, sonra kaydet',
         hint: '<b><span class="sn r-before">1</span>Tepkime öncesi</b> kartındaki <b>▶ Canlandır</b> ile atomların yeniden düzenlenmesini izle.' });
       else T.App.task({ step: [3, 3], kind: 'ok', kicker: 'Görev tamamlandı', text: 'Modelin canlandırıldı.',

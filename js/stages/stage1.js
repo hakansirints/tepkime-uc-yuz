@@ -383,7 +383,6 @@
       this._tm = setInterval(tick, 100);
     },
     choose(id) {
-      if (T.Tutorial && T.Tutorial.active) { U.toast('Öğreticide örnek tepkime hazır seçildi. Kendi tepkimeni öğreticiden çıkınca seçebilirsin.'); return; }
       const d = S.data;
       const closeView = () => { T.Lab.setView('close'); };
       if (d.reaction === id) { if (T.Lab.state === 'idle') T.Lab.setReaction(T.REACTIONS[id]); closeView(); this.setPanel(false); return; }

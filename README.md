@@ -14,9 +14,15 @@ Ardından tarayıcıda `http://localhost:8765` adresini açın. Site ayrıca Git
 
 Her yüklemede `index.html` içindeki ortak sürüm etiketi (`?v=…`) yenilenir; böylece tarayıcılar eski dosyaları önbellekten kullanmaz.
 
-İlerleme tarayıcıda (localStorage) saklanır. Sağ üstteki dişli simgesiyle açılan **Ayarlar** menüsünde **Baştan başla** ilerlemeyi sıfırlar, ev simgesi ana sayfaya döner.
+İlerleme tarayıcıda (localStorage) saklanır; hiçbir veri internete gönderilmez. Sağ üstteki ev simgesi giriş sayfasına döner.
 
-Arayüz Apple'ın "Liquid Glass" tasarım dilinden esinlenir: yarı saydam, bulanık cam yüzeyler ve hap biçimli denetimler. Açık ve koyu tema vardır. İlk açılışta sistem tercihi uygulanır, ⚙️ menüsündeki **Tema** seçeneğiyle değiştirilebilir. Aynı menüde **Ses**, **Rehber** ve **Yardım ve aşama haritası** da bulunur.
+Arayüz Apple'ın "Liquid Glass" tasarım dilinden esinlenir: yarı saydam, bulanık cam yüzeyler ve hap biçimli denetimler. Açık ve koyu tema vardır; ilk açılışta sistem tercihi uygulanır.
+
+Sağ üstteki dişli simgesiyle açılan ⚙️ **Ayarlar** menüsü:
+
+- Üst sırada yuvarlak düğmeler: **Tema** (Aydınlık / Koyu), **Ses**, **Harfler** (3B atomların üstündeki element harfleri; simgedeki karbon atomunda "C" görünüyorsa açıktır), **Tam ekran** (tarayıcı destekliyorsa; iPhone Safari desteklemez) ve **Ortam** (Oda / Yalnızca masa).
+- **Rehber** ve **Aşama haritası**.
+- **Baştan başla**: üzerinde çalışılan deneyin 7 aşamadaki ilerlemesini siler; tamamlanan deneyler ve ayarlar kalır.
 
 Masaüstünde deney masasının çevresinde bir laboratuvar odası görünür. Telefon ve tablette yalnızca masa yüklenir. Masaüstünde ⚙️ menüsündeki **Ortam** seçeneğiyle "Oda" ve "Yalnızca masa" arasında geçilir. Windows ya da Pardus/Linux yüklü etkileşimli tahtalarda da bu seçenek vardır; orada varsayılan "Yalnızca masa"dır.
 
@@ -86,7 +92,11 @@ js/lab/               3B laboratuvar: deney masası, oda (surround.js, yalnızca
 js/models/            Tanecik modelleri, çok panelli görüntüleyici, yeniden düzenlenme animasyonu, model kurucu, makro mini sahne
 js/stages/stage1-7.js Her aşamanın akışı
 js/tutorial.js        Aşama rehberleri
-js/app.js             Aşama geçişleri, üst menü
+js/app.js             Aşama geçişleri, üst menü, ayarlar
+js/mobile.js          Telefon ve dikey tablet düzeni (sekmeler, alt çubuk, klavye açıkken görünüm)
+js/fullscreen.js      Ayarlardaki tam ekran düğmesi; iPhone'da "Ana Ekrana Ekle" kartı
+js/scrollaid.js       Telefonda kaydırma yardımı (kenar şeridi, "↓" köşe düğmesi)
+js/peekev.js          Laboratuvara göz atınca "Bu kapta neler oldu?" kanıt kartı
 js/vendor/            three.js r158 (MIT lisansı, yerel kopya)
 manifest.webmanifest  Ana ekrana ekleme bilgileri, icons/ simgeleri
 ```

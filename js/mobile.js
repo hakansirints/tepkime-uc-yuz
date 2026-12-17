@@ -430,6 +430,38 @@
     tip.style.left = Math.round(Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8))) + 'px';
   }
   window.addEventListener('resize', closeTip);
+  /* H3 (2026-12-17): yazı kesiliyorsa sonunda "⌄" işareti (dokunulabilir olduğu belli olsun);
+     görev değişince tam metin bir kez 4 sn kendiliğinden açılır */
+  let autoT = 0, waitT = 0, shownTxt = '';
+  function markCut() {
+    const wt = $('#topbar #ws-task'), tx = wt && $('.wt-text', wt);
+    if (!wt || !tx) return false;
+    const cut = on && !wt.classList.contains('hidden') && (tx.scrollWidth > tx.clientWidth + 1 || tx.scrollHeight > tx.clientHeight + 1);
+    setCls(wt, 'wt-cut', cut);
+    return cut;
+  }
+  // aşama geçişindeki yeniden boyutlandırmalar balonu hemen kapatmasın diye düzen oturduktan sonra bakılır
+  function autoTip() {
+    clearTimeout(waitT);
+    waitT = setTimeout(() => {
+      const wt = $('#topbar #ws-task'), tx = wt && $('.wt-text', wt);
+      if (!markCut() || !tx) return;
+      const t = tx.textContent.trim();
+      if (!t || t === shownTxt || tip || html.classList.contains('m-typing') || document.querySelector('#modal:not(.hidden), .modal:not(.hidden)')) return;
+      shownTxt = t;
+      openTip(wt);
+      clearTimeout(autoT);
+      const mine = tip;
+      autoT = setTimeout(() => { if (tip === mine) closeTip(); }, 4000);
+    }, 700);
+  }
+  const wtx = $('#wt-text');
+  if (wtx) {
+    const wmo = new MutationObserver(() => { requestAnimationFrame(markCut); autoTip(); });
+    wmo.observe(wtx, { childList: true, characterData: true, subtree: true });
+    wmo.observe($('#ws-task'), { attributes: true, attributeFilter: ['class'] });
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(markCut));
 
   /* ---------- Aç / kapat ---------- */
   /* Dikey telefon: şimdilik yalnızca model kurma aşamalarında (PORTRAIT_OK) dikey düzen açılır;

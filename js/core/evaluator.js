@@ -286,7 +286,7 @@
     const any = ['GAS', 'PRECIP', 'SMOKE', 'COLOR', 'FOAM', 'SOLID_SHRINK', 'CLEAR'].some((g) => mention(text, g));
     return { see: any || solidSaid(text) || noVisualChange(text) || saysBoil(text) || namedGas(text).length > 0, temp: tempDirs(text).size > 0 };
   }
-  /** sıcaklık yönünü söyleyen kısa cümle (geliştirici aracının örnek cevabı) */
+  /** sıcaklık yönünü söyleyen kısa cümle (deneme betiklerinin örnek cevabı) */
   const tempSentence = (r) => ({ up: 'Sıcaklık arttı.', down: 'Sıcaklık azaldı.', same: 'Sıcaklık değişmedi.' })[expected(r)];
 
   /* ----------------------------------------------------------

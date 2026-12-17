@@ -1648,13 +1648,17 @@ html.phone-l.m-lab #topbar #ws-task { display: none; }
 html.phone-l #topbar #ws-task .wt-text { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.phone-l #topbar #ws-task .wt-bars i { width: 12px; height: 4px; }
 html.phone-l #topbar #ws-task { cursor: pointer; }
+/* H3: kesilen görev yazısının sağında "⌄" — dokununca tam metin balonda açılır */
+html.phone-l #topbar #ws-task.wt-cut .wt-main { position: relative; padding-right: 16px; }
+html.phone-l #topbar #ws-task.wt-cut .wt-main::after { content: "⌄"; position: absolute; right: 0; top: 50%; transform: translateY(-62%); font-size: 15px; font-weight: 800; line-height: 1; color: var(--accent); }
 /* uzun görev metni (ör. 5. aşama sorusu): iki satır */
 html.phone-l #topbar #ws-task.wt-2l .wt-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 11.5px; line-height: 1.17; }
 /* dokununca tam metin balonu */
 .m-wt-tip { position: fixed; z-index: 400; padding: 9px 12px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--line);
   box-shadow: 0 10px 30px rgba(0,0,0,.18); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 13px; line-height: 1.35; color: var(--text); }
-.m-wt-tip b { display: block; font-weight: 700; }
-.m-wt-tip span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.m-wt-tip > b { display: block; font-weight: 700; }
+.m-wt-tip > span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.m-wt-tip > span b { color: var(--text); }
 html.phone-l .top-actions { gap: 4px; flex: none; }
 html.phone-l .stage-counter { display: none; }
 html.phone-l .tut-link { padding: 0 10px; height: 32px; font-size: 12.5px; }
@@ -2227,7 +2231,6 @@ html.phone-p.phone-l.m-lab #nb-steps { display: none; }
 html.phone-p.phone-l.m-lab #notebook h2 { font-size: 15px; margin: 2px 0 4px; }
 html.phone-p.phone-l.m-lab #btn-check-obs { position: sticky; bottom: -12px; z-index: 2; flex-shrink: 0; box-shadow: 0 -8px 12px -6px var(--glass-strong); }
 @media (max-width: 360px) {
-  html.phone-p.phone-l.m-lab #btn-reset-exp .lbl-short { display: none; }
   html.phone-p.phone-l.m-lab #lab-dock .btn { padding: 0 10px; font-size: 12.5px; }
 }html.phone-p .modal-card.welcome .wl-cta .btn.ghost { background: var(--bg); }
 /* dikey laboratuvar: Defter + Grafik birlikte açıkken grafik üstte (süre çubuğunun altında), defter onun altından başlar */
@@ -2734,6 +2737,12 @@ html.phone-p .grid-three.s5 > .rep-col:nth-child(1) { height: clamp(220px, 34svh
 html.phone-p .grid-three.s5 > .rep-col:nth-child(2) { height: clamp(270px, 42svh, 360px); }
 html.phone-p .grid-three.s5 > .rep-col:nth-child(3) { max-height: none; overflow: visible; }
 html.phone-p .grid-three.s5 > .rep-col:nth-child(3) > .sym-panel { min-height: 0; overflow: visible; }
+/* T3 (2026-12-17): dikey telefonda 6. aşama görev kartı üstten başlar, tek sütun (üst yarı boş kalmasın) */
+html.phone-p .s6-intro { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 14px; padding: 14px 16px; }
+/* H4 (2026-12-17): dikey tablette (iPad) tanecik kartı kalan boş alanı doldurur */
+@media (min-width: 700px) {
+  html.phone-p .grid-three.s5 > .rep-col:nth-child(2) { flex: 1 0 auto; height: auto; min-height: clamp(300px, 36svh, 520px); }
+}
 html.phone-p .s5 .equation { font-size: 18px; }
 /* 7. aşama sonu (telefon dikey): sütunlar tek akışa açılır, öneri düğmeleri kayan alanın altına sabitlenir */
 html.phone-p .fin-grid, html.phone-p .fin-col { display: contents; }
@@ -2964,6 +2973,10 @@ html.phone-l .safety-badge, html.phone-p .safety-badge { display: none !importan
 html.phone-l:not(.phone-p).m-lab.m-p-nb #lab-dock .bi, html.phone-p.phone-l.m-lab #lab-dock .bi { display: none; }
 html.phone-l:not(.phone-p).m-lab.m-p-nb #lab-dock .btn { padding: 0 10px; }
 html.phone-p.phone-l.m-lab #lab-dock .btn { padding: 0 9px; }
+/* dikey telefon (H1, 2026-12-17): Yenile hep "↺ Yenile" ve kendi genişliğinde; Aktar ve karıştır kalan yeri alır (360 px'te 20 px'e sıkışıyordu) */
+html.phone-p.phone-l.m-lab #btn-reset-exp { flex: none; gap: 4px; }
+html.phone-p.phone-l.m-lab #btn-reset-exp .bi { display: inline; font-size: 15px; }
+html.phone-p.phone-l.m-lab #btn-pour { min-width: 0; }
 @media (min-width: 901px) and (min-height: 561px) {
   #lab-dock { max-width: calc(100vw - 724px); }
   #lab-dock .dock-hint, #lab-dock .dock-row { grid-column: 1 / -1; }
@@ -3265,7 +3278,6 @@ html.phone-p.phone-l.m-lab #temp-graph.big { width: auto; }
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, var(--glass-solid, #fff));
   color: var(--accent-text, var(--accent)); font-weight: 700; font-size: 14px; text-decoration: none; }
 .model-note.mn-head > summary:hover { text-decoration: none; background: color-mix(in srgb, var(--accent) 16%, var(--glass-solid, #fff)); }
-.model-note .mn-n { min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; display: inline-grid; place-items: center; }
 .model-note.mn-new > summary::after { content: ""; position: absolute; inset: -4px; border-radius: 999px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
   animation: mnPulse 1.6s ease-in-out infinite; pointer-events: none; }
 @keyframes mnPulse { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
@@ -3274,7 +3286,6 @@ html.phone-p.phone-l.m-lab #temp-graph.big { width: auto; }
 .model-note.mn-rx { flex: none; margin: 0 2px 0 0; }
 .model-note.mn-rx > summary { height: 26px; padding: 0 5px 0 7px; gap: 4px; font-size: 13px; }
 .model-note.mn-rx .mn-l { display: none; }
-.model-note.mn-rx .mn-n { min-width: 17px; height: 17px; font-size: 11px; padding: 0 4px; }
 .model-note.mn-rx.mn-new > summary::after { inset: -3px; }
 html.phone-l:not(.phone-p) .model-note.mn-rx > summary { font-size: 13px; padding: 0 5px 0 7px; }
 .mn-tip { position: fixed; z-index: 85; box-sizing: border-box; padding: 11px 13px 10px; border-radius: 16px; background: var(--glass-solid, #fff); color: var(--text);
@@ -3444,11 +3455,6 @@ html.phone-l:not(.phone-p) .k3b.has-big > .rep-col:not(.big):not(.s6-q) { displa
 .sm-item.sm-sm { padding: 5px 9px; font-size: 12.5px; }
 .sm-item.sm-sm .sm-ic { width: 22px; height: 22px; font-size: 12px; }
 .settings-menu .sm-sep { margin: 6px 6px; }
-.sm-devrow { display: flex; align-items: center; gap: 4px; padding: 2px 2px 0; }
-.sm-devrow .sm-dev-h { padding: 0 4px; font-size: 9.5px; flex: none; }
-.sm-devrow .sm-item { width: auto; flex: 1 1 0; min-width: 0; padding: 5px 6px; gap: 5px; font-size: 11.5px; border-radius: 9px; }
-.sm-devrow .sm-ic { width: 20px; height: 20px; font-size: 11px; border-radius: 6px; }
-.sm-devrow .sm-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* ---------- 2026-12-17 düzeltmeleri ---------- */
 /* yatay telefon: ana sayfa ve ayarlar üst çubuğun en sağında */
 html.phone-l #topbar .top-actions { margin-left: auto; flex: none; }
@@ -3487,3 +3493,21 @@ html.phone-l.m-lab .cam-ctl .cc-lbl { display: inline; }
 /* Harfler düğmesi: karbon atomu; açıkken üstünde "C" yazar, kapalıyken yazmaz */
 #btn-letters .sm-ic .lt { opacity: 0; transition: opacity .15s; }
 #btn-letters.on .sm-ic .lt { opacity: 1; }
+
+/* === T1 + T2 (2026-12-17, son kontrol) — geri almak için bu bloğu sil ===
+   T1: küçük dokunma alanları büyütüldü · T2: en küçük yazı telefonda 11, masaüstünde 12 px */
+.chem-bar button, .s7-panel .chem-bar button, .fin-reflect .chem-bar button { min-width: 36px; height: 34px; padding: 0 8px; font-size: 14px; border-radius: 9px; }
+html.phone-l .s7-panel .chem-bar button { min-width: 36px; height: 34px; padding: 0 7px; font-size: 13.5px; border-radius: 9px; }
+.hint-dot { width: 30px; height: 30px; }
+.rp-search input { align-self: stretch; }
+.s5-ms button { min-height: 34px; padding-left: 14px; padding-right: 14px; }
+.t4-link { padding: 9px 12px; }
+.tg-big { min-height: 32px; padding: 0 10px; }
+.pcard .nm { font-size: 12px; }
+.s6i .tg, .s7i .tg { font-size: 12px; }
+html.phone-l .s6i .tg, html.phone-l .s7i .tg, html.phone-l:not(.phone-p) .s6-main:has(> .s6w) .s6i .tg, html.phone-p .s7i .tg { font-size: 11px; }
+#ws-task .wt-kicker, #wt-kick, #wt-step { font-size: 12px; }
+html.phone-l #ws-task .wt-kicker, html.phone-l #wt-kick, html.phone-l #wt-step, html.phone-p #topbar #ws-task.st-on .wt-stage { font-size: 11px; }
+.target-switch button .sn, html.phone-l .m-tabs button .sn { width: 20px; height: 20px; font-size: 12px; }
+.r-chip, .idea { font-size: 12px; } .ot-fast { font-size: 11px; } .s6w-ro { font-size: 11.5px; }
+/* === T1 + T2 sonu === */

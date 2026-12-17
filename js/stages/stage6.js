@@ -59,10 +59,7 @@
       this.body = body;
       S.data.tasks6 = S.data.tasks6 || {};
       const main = S.data.reaction;
-      // öğreticide yalnızca öğreticiye ayrılmış tepkimeler kullanılır (gerçek görevlerin cevabı verilmez)
-      this.rx = T.Tutorial && T.Tutorial.active
-        ? T.TUTORIAL.tasks6.map((id) => T.REACTIONS[id])
-        : TASKS.map((t) => T.pickOther(t.ids, main));
+      this.rx = TASKS.map((t) => T.pickOther(t.ids, main));
       this.tabsEl = h('div.task-tabs.s6-tabs', { role: 'group', 'aria-label': 'Görevler' });
       this.area = h('div', { style: { flex: '1', minHeight: '0', display: 'flex', flexDirection: 'column', gap: '10px' } });
       body.appendChild(this.area);
@@ -576,8 +573,6 @@
           ov.remove();
         });
       });
-      // test ve öğretici için: doğru modeli kur ve kontrol et
-      this.solve1 = () => { st.add.length = 0; st.made = r.after[crys]; save(); paint(); chk.click(); };
       // yer darsa tanecikleri kademeli küçült (sm → xs)
       const wrapEl = M.querySelector('.s6w');
       const over = () => [...wrapEl.querySelectorAll('.s6w-g')].some((g) => g.scrollHeight > g.clientHeight + 1 || g.scrollWidth > g.clientWidth + 1);
@@ -596,7 +591,6 @@
 
     /* ---------- Görev 1 (kristal içermeyen tepkimeler için eski kurucu) ---------- */
     taskMicroBuilder(r) {
-      this.solve1 = null;
       const A = this.mainEl;
       const m = this.colMacro(r, 'after', false, true), s = this.colSym(r);
       s.col.querySelector('.sym-panel').appendChild(h('div.small', { style: { textAlign: 'center', color: 'var(--macro-ink)' }, text: '👁 ' + macroSentence(r) }));

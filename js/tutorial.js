@@ -79,7 +79,7 @@
         target: first(() => S2().builder.gridEl),
         check: () => hasAny(d().model && d().model.before) },
       { short: 'Sonrasını oluştur', skip: true,
-        key: '<b>Sonrasına</b> geç ve sonrasını oluştur.',
+        key: '<b>Sonrası</b> seçeneğine geç ve sonrasını oluştur.',
         text: 'Deneyde ne gözlemlemiştin? Oluşan yeni maddeleri ve <b>değişmeden kalan</b> tanecikleri ekle.',
         target: first(() => (S2().builder.target === 'after' ? S2().builder.gridEl : S2().builder.switchEl),
           () => (S2().builder.target === 'after' ? S2().builder.gridEl : byText('.m-tabs button', /Sonra/))),

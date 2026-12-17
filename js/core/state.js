@@ -45,9 +45,7 @@
       if (this.data.reaction && !T.REACTIONS[this.data.reaction]) this.data = fresh();
       return this.data;
     },
-    sandbox: false,         // öğretici açıkken ilerleme kaydedilmez
     save() {
-      if (this.sandbox) return;
       try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { /* yok say */ }
     },
     reset() {

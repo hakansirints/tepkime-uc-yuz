@@ -52,12 +52,11 @@
     enter(body) {
       this.body = body;
       const main = S.data.reaction;
-      this.broken = T.Tutorial && T.Tutorial.active ? T.TUTORIAL.broken
-        : T.BROKEN[T.BROKEN_FOR[main]] || (main === 'caco3_hcl' ? T.BROKEN.cacl2_na2co3 : T.BROKEN.caco3_hcl);
+      this.broken = T.BROKEN[T.BROKEN_FOR[main]] || (main === 'caco3_hcl' ? T.BROKEN.cacl2_na2co3 : T.BROKEN.caco3_hcl);
       this.r = T.REACTIONS[this.broken.reaction];
       // kayıtlı ilerleme başka bir bozuk modele aitse (eski sürüm) baştan başla
       const old = S.data.s7;
-      if (old && old.model && !(old.fixed && old.justified) && !(T.Tutorial && T.Tutorial.active)) {
+      if (old && old.model && !(old.fixed && old.justified)) {
         const was = old.broken || (main === 'caco3_hcl' ? 'cacl2_na2co3' : 'caco3_hcl');
         if (was !== this.broken.reaction) delete S.data.s7;
       }
@@ -558,7 +557,6 @@
 
       const left = T.REACTION_LIST.filter((x) => !d.completedReactions[x.id]);
       const next = left.find((x) => evidenceOf(x).some((c) => !got.has(c))) || left[0];
-      const tut = T.Tutorial && T.Tutorial.active;
       const startWith = (id) => {
         S.reset();
         if (id) { S.data.reaction = id; S.save(); }
@@ -577,7 +575,7 @@
       } else {
         side.appendChild(h('div.fin-next', null, h('i', { text: '🏆' }), h('div', null, h('b', { text: 'Tüm tepkimeleri tamamladın!' }), h('span', { text: 'İstediğin tepkimeyi yeniden inceleyebilirsin.' }))));
       }
-      if (!tut) {
+      {
         // öğrenci raporu: yazdırılır ya da PDF olarak kaydedilir; hiçbir veri internete gönderilmez
         side.appendChild(h('button.btn.ghost.fin-print', { type: 'button', text: '📄 Cevaplarımı yazdır / PDF', onclick: () => this.askPrint({ rec, microTxt, CAN, LV }) }));
         const cta = h('div.fin-cta');
