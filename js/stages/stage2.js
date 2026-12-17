@@ -145,7 +145,7 @@
       html: `<div class="mn-hd"><b><span aria-hidden="true">ⓘ</span> Model hakkında</b><small>${li.length} not · modelin sadeleştirmeleri</small></div><dl class="mn-rows">${rows}</dl><div class="mn-ft"><span>Yeniden açmak için: aşama adının yanındaki <b>?</b></span><button type="button" class="btn primary sm mn-ok">Tamam</button></div>` });
     const seen = mnSeen();
     const d = h('details.model-note.mn-head' + (seen ? '' : '.mn-new'), null, h('summary', { title: 'Model hakkında', 'aria-label': 'Model hakkında, ' + li.length + ' not',
-      html: '<span class="mn-i" aria-hidden="true">ⓘ</span><span class="mn-l"> Model hakkında</span><span class="mn-n" aria-hidden="true">' + li.length + '</span>' }));
+      html: '<span class="mn-i" aria-hidden="true">ⓘ</span><span class="mn-l"> Model hakkında</span>' }));
     const place = () => {
       const s = d.querySelector('summary').getBoundingClientRect(), W = Math.min(580, window.innerWidth - 16);
       pop.style.width = W + 'px';

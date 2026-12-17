@@ -111,6 +111,7 @@
     }
     if (!any) { p.gCenter.set(0, 0, 0); p.gDist = 12; return; }
     const size = box.getSize(new THREE.Vector3());
+    p.gSize = size.clone();
     box.getCenter(p.gCenter);
     const rect = p.el.getBoundingClientRect();
     const aspect = Math.max(0.3, rect.width / Math.max(1, rect.height));
@@ -186,44 +187,60 @@
       el.style.cursor = h && h.group && p.opts.onPick ? 'pointer' : (p.opts.rotate !== false ? 'grab' : '');
       if (p.opts.onHover) p.opts.onHover(h);
     };
+    // dokunma / tıklama: tek dokunuş = onPick; taneciğe çift dokunuş = o taneciğe yakınlaş, boş yere çift dokunuş = görünümü sıfırla.
+    // Çift dokunuş ikinci dokunuşla anlaşılır; bu yüzden taneciğe tek dokunuş (ör. çıkarma) kısa bir süre (DBL ms) bekletilir.
+    const DBL = 280;
+    let lastTap = null, pickTimer = 0;
     const onUp = (e) => {
       if (!down || down.id !== e.pointerId) return;
       const moved = down.moved;
       down = null;
-      if (moved) Viewer._syncZoom(p);
-      if (!moved && p.opts.onPick) {
-        const h = pick(p, e);
-        p.opts.onPick(h, e);
+      if (moved) { Viewer._syncZoom(p); return; }
+      const h = pick(p, e);
+      const now = performance.now();
+      if (zoomOn && lastTap && now - lastTap.t < DBL && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+        clearTimeout(pickTimer); pickTimer = 0; lastTap = null;
+        if (h && h.group) Viewer.focusOn(p, h.group); else Viewer.resetView(p);
+        return;
       }
+      lastTap = { t: now, x: e.clientX, y: e.clientY };
+      if (!p.opts.onPick) return;
+      // boş yere dokunuş hemen iletilir (gecikme yok); taneciğe dokunuş çift dokunuş olmayacağı anlaşılınca
+      if (!zoomOn || !h || !h.group) { p.opts.onPick(h, e); return; }
+      clearTimeout(pickTimer);
+      pickTimer = setTimeout(() => { pickTimer = 0; if (Viewer.panels.includes(p)) p.opts.onPick(h, e); }, DBL);
     };
     const zoomOn = p.opts.zoom !== false;
     const onWheel = (e) => {
       if (!zoomOn) return;
       e.preventDefault();
-      Viewer.zoom(p, Math.exp(e.deltaY * 0.0012));
+      Viewer.zoomAt(p, (p.zoomMul || 1) * Math.exp(e.deltaY * 0.0012), e.clientX, e.clientY);
     };
-    // iki parmakla sıkıştırma (pinch) ile yakınlaştırma
+    // iki parmak: sıkıştırınca parmakların ortasına yakınlaşır, birlikte sürüklenince görüntü kayar
     const touches = new Map();
+    const mid = () => { const [a, b] = [...touches.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
     const tDown = (e) => {
       if (e.pointerType !== 'touch' || !zoomOn) return;
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (touches.size === 2) {
-        const [a, b] = [...touches.values()];
-        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: p.zoomMul || 1 };
-        down = null; // döndürmeyi bırak
+        const m = mid();
+        pinch = { d: m.d, z: p.zoomMul || 1, x: m.x, y: m.y };
+        down = null; lastTap = null; // döndürmeyi ve çift dokunuşu bırak
       }
     };
     const tMove = (e) => {
       if (!touches.has(e.pointerId)) return;
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pinch && touches.size === 2) {
-        const [a, b] = [...touches.values()];
-        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-        p.zoomMul = U.clamp(pinch.z * pinch.d / d, Viewer.ZMIN, Viewer.ZMAX);
-        Viewer._syncZoom(p);
+        const m = mid();
+        Viewer.panBy(p, m.x - pinch.x, m.y - pinch.y, true);
+        pinch.x = m.x; pinch.y = m.y;
+        Viewer.zoomAt(p, pinch.z * pinch.d / m.d, m.x, m.y);
       }
     };
     const tUp = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+    // iki parmak hareketinde sayfa kaymasın (touch-action: pan-y tek parmak dikey kaydırma için açık kalır)
+    const tBlock = (e) => { if (zoomOn && e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); };
     el.addEventListener('pointerdown', tDown, true);
     el.addEventListener('pointermove', tMove, true);
     el.addEventListener('pointerup', tUp, true);
@@ -233,14 +250,17 @@
     el.addEventListener('pointerup', onUp);
     el.addEventListener('pointercancel', onUp);
     el.addEventListener('wheel', onWheel, { passive: false });
-    // yakınlaştırma düğmeleri kaldırıldı: tekerlek / iki parmak yakınlaştırır, çift tıklama görünümü sıfırlar
-    const onDbl = (e) => { if (!zoomOn) return; e.preventDefault(); Viewer.resetView(p); };
-    el.style.touchAction = 'pan-y'; // dikey kaydırma sayfada kalır; yatay sürükleme döndürür; iki parmak yakınlaştırır
+    el.addEventListener('touchmove', tBlock, { passive: false });
+    // yakınlaştırma düğmeleri yok: tekerlek / iki parmak imlecin ya da parmakların olduğu yere yakınlaştırır; çift dokunuş onUp'ta
+    const onDbl = (e) => { if (zoomOn) e.preventDefault(); };
+    el.style.touchAction = 'pan-y'; // dikey kaydırma sayfada kalır; yatay sürükleme döndürür; iki parmak yakınlaştırır ve kaydırır
     if (zoomOn) {
       if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
       el.addEventListener('dblclick', onDbl);
     }
     p._unbind = () => {
+      clearTimeout(pickTimer);
+      el.removeEventListener('touchmove', tBlock);
       el.removeEventListener('dblclick', onDbl);
       el.removeEventListener('pointerdown', tDown, true);
       el.removeEventListener('pointermove', tMove, true);
@@ -262,9 +282,54 @@
     Viewer._syncZoom(p);
   };
   Viewer._syncZoom = function () { /* yakınlaştırma düğmeleri kaldırıldı */ };
-  /** Yakınlaştırma ve döndürmeyi başlangıca al (panele çift tıklama) */
+  /* Kaydırma (pan): görüş merkezinin modele göre kayması, kameranın sağ (x) ve dünya yukarı (y) ekseninde.
+     Yakınlaşınca kenardaki taneciklere ulaşılır; model panelden kaçamaz (clampPan), uzaklaşınca kendiliğinden ortaya döner. */
+  const panOf = (p) => p.gPan || (p.gPan = { x: 0, y: 0 });
+  const tanH = (p) => Math.tan(p.camera.fov * Math.PI / 360);
+  Viewer.clampPan = function (p) {
+    const g = panOf(p), s = p.gSize;
+    if (!s) { g.x = g.y = 0; return; }
+    const r = p.el.getBoundingClientRect(), asp = r.height > 0 ? r.width / r.height : 1;
+    const d = p.gDist * (p.zoomMul || 1), vh = d * tanH(p), vw = vh * asp;
+    const lr = p.opts.labelRoom != null ? p.opts.labelRoom : 0.9;
+    const mx = Math.max(0, Math.max(s.x, s.z) / 2 - vw * 0.7), my = Math.max(0, (s.y + lr) / 2 - vh * 0.7);
+    g.x = U.clamp(g.x, -mx, mx); g.y = U.clamp(g.y, -my, my);
+  };
+  /** ekranda dx, dy piksel sürükleme: içerik parmakla birlikte kayar */
+  Viewer.panBy = function (p, dx, dy, now) {
+    const r = p.el.getBoundingClientRect(); if (!(r.height > 0)) return;
+    const pw = 2 * p.dist * tanH(p) / r.height, g = panOf(p);
+    g.x -= dx * pw; g.y += dy * pw;
+    Viewer.clampPan(p);
+    if (now && p.pan) { p.pan.x = g.x; p.pan.y = g.y; }
+  };
+  /** yakınlaştırmayı z yap; (cx, cy) ekran noktasının altındaki yer yerinde kalsın */
+  Viewer.zoomAt = function (p, z, cx, cy) {
+    const z0 = p.zoomMul || 1, z1 = U.clamp(z, Viewer.ZMIN, Viewer.ZMAX);
+    p.zoomMul = z1;
+    const r = p.el.getBoundingClientRect();
+    if (cx != null && r.width > 0 && r.height > 0) {
+      const nx = ((cx - r.left) / r.width) * 2 - 1, ny = -(((cy - r.top) / r.height) * 2 - 1);
+      const vh = p.gDist * z0 * tanH(p), vw = vh * (r.width / r.height), g = panOf(p), f = 1 - z1 / z0;
+      g.x += nx * vw * f; g.y += ny * vh * f;
+    }
+    Viewer.clampPan(p);
+    Viewer._syncZoom(p);
+  };
+  /** bir taneciğe yakınlaş: o tanecik ortaya gelir (çift dokunuş). Aynı taneciğe yeniden çift dokunuş görünümü sıfırlar. */
+  Viewer.focusOn = function (p, group) {
+    if (p._focusG === group && (p.zoomMul || 1) < 0.8) { Viewer.resetView(p); return; }
+    const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3());
+    p.zoomMul = Math.min(p.zoomMul || 1, 0.55);
+    const yaw = p.gYaw || 0, rel = c.sub(p.gCenter), g = panOf(p);
+    g.x = rel.x * Math.cos(yaw) - rel.z * Math.sin(yaw); g.y = rel.y;
+    p._focusG = group;
+    Viewer.clampPan(p);
+  };
+  /** Yakınlaştırma, kaydırma ve döndürmeyi başlangıca al (boş yere çift dokunuş) */
   Viewer.resetView = function (p) {
     p.zoomMul = 1; p.gYaw = p.opts.yaw || 0; p.gPitch = p.opts.pitch != null ? p.opts.pitch : 0.12;
+    const g = panOf(p); g.x = g.y = 0; p._focusG = null;
   };
 
   /* ---------------- Yuvarlak köşeler ----------------
@@ -359,6 +424,17 @@
         if (p.zoomFocus && (p.zoomMul || 1) < 1) {
           const zt = U.clamp((1 - p.zoomMul) / (1 - Viewer.ZMIN), 0, 1);
           tc = (p._fc || (p._fc = new THREE.Vector3())).copy(p.gCenter).lerp(p.zoomFocus, Math.sqrt(zt));
+        }
+        // kaydırma: hedef her karede sınırlanır (uzaklaşınca ya da model değişince ortaya döner)
+        if (p.gPan) {
+          Viewer.clampPan(p);
+          const pn = p.pan || (p.pan = { x: 0, y: 0 });
+          pn.x += (p.gPan.x - pn.x) * k; pn.y += (p.gPan.y - pn.y) * k;
+          if (pn.x || pn.y) {
+            const tp = (p._tp || (p._tp = new THREE.Vector3())).copy(tc);
+            tp.x += pn.x * Math.cos(p.yaw); tp.z -= pn.x * Math.sin(p.yaw); tp.y += pn.y;
+            tc = tp;
+          }
         }
         p.center.lerp(tc, k);
         p.updaters.forEach((fn) => fn(dt, time));

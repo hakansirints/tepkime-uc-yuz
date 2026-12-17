@@ -1849,7 +1849,6 @@ html.phone-l.m-typing[style*="--vvh"] textarea.m-typing-el { min-height: 64px; m
 /* =====================================================================
    Tam ekran (js/fullscreen.js): Android ⛶ düğmesi ve iPhone "Ana Ekrana Ekle" ipucu
    ===================================================================== */
-#btn-fullscreen { font-size: 16px; line-height: 1; }
 #a2hs-card { position: fixed; z-index: 130; left: 50%; bottom: calc(12px + var(--sb)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
   width: min(460px, calc(100vw - 24px - var(--sl) - var(--sr))); display: flex; align-items: flex-start; gap: 10px; padding: 10px 10px 10px 12px; border-radius: 18px;
   background: var(--glass-strong); border: 1px solid var(--glass-border); color: var(--text); box-shadow: 0 14px 40px rgba(0,0,0,.25);
@@ -2032,7 +2031,7 @@ html.phone-p #stepper { flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-w
 html.phone-p #stepper::-webkit-scrollbar { display: none; }
 html.phone-p .step.active { padding-right: 3px; }
 html.phone-p .step.active .lbl { display: none !important; }
-html.phone-p #btn-to-lab .m-lbl, html.phone-p .tut-link, html.phone-p #btn-fullscreen { display: none; }
+html.phone-p #btn-to-lab .m-lbl, html.phone-p .tut-link { display: none; }
 #btn-guide-sm { display: none; }
 html.phone-p #btn-guide-sm { display: flex; }
 html.phone-p .top-actions { margin-left: auto; }
@@ -2979,7 +2978,6 @@ html.phone-p.phone-l.m-lab #lab-dock .btn { padding: 0 9px; }
   .sc-txt .sc-safe { display: none; } /* not, takınca bildirim olarak çıkar */
 }
 /* dar ekran ince ayarları */
-html .top-actions #btn-fullscreen.has-lbl { font-size: 11px; }
 @media (max-height: 560px), (max-width: 900px) {
   .safety-card { width: max-content; }
   .sc-txt b { white-space: nowrap; }
