@@ -134,12 +134,18 @@
       // ⚙ menüsündeki “Rehber” de aynı rehber menüsünü açar (aşama adının yanındaki “?” ile aynı)
       U.$('#btn-guide-sm').addEventListener('click', () => setTimeout(() => T.Guide.toggleMenu(true), 0));
       U.$('#btn-restart').addEventListener('click', () => {
-        const close = U.modal(U.h('div', null,
-          U.h('h2', { text: 'Baştan başla?' }),
-          U.h('p', { text: 'Tüm aşamalardaki ilerlemen silinir ve tepkime seçiminden yeniden başlarsın.' }),
+        // kompakt onay: hangi deneyin sıfırlanacağı, neyin silinip neyin kalacağı
+        const rx = S.data.reaction && T.REACTIONS[S.data.reaction];
+        const close = U.modal(U.h('div.rs', null,
+          U.h('div.rs-hd', null, U.h('span.rs-ic', { 'aria-hidden': 'true', text: '↺' }),
+            U.h('h2', { text: rx ? 'Bu deneyi baştan başlat?' : 'Baştan başla?' })),
+          rx ? U.h('div.rs-rx', null, U.h('small', { text: 'Üzerinde çalıştığın deney' }), U.h('b', { text: rx.name })) : null,
+          U.h('ul.rs-list', null,
+            U.h('li.x', { html: '<i aria-hidden="true">✕</i><span>' + (rx ? 'Bu deneyde 7 aşamada yaptıkların silinir: gözlem, modeller, cevaplar.' : 'Aşamalardaki ilerlemen silinir.') + '</span>' }),
+            U.h('li.k', { html: '<i aria-hidden="true">✓</i><span>Tamamladığın deneyler ve ayarların kalır.</span>' })),
           U.h('div.modal-actions', null,
             U.h('button.btn.ghost', { text: 'Vazgeç', onclick: () => close() }),
-            U.h('button.btn.primary', { text: 'Baştan başla', onclick: () => { close(); S.reset(); T.Lab.resetSafety(); T.Lab.setReaction(null); T.Stage1.passed = false; U.$('#obs-feedback').classList.add('hidden'); this.renderStepper(); this.go(1, true); } }))));
+            U.h('button.btn.rs-go', { text: 'Sıfırla', onclick: () => { close(); S.reset(); T.Lab.resetSafety(); T.Lab.setReaction(null); T.Stage1.passed = false; U.$('#obs-feedback').classList.add('hidden'); this.renderStepper(); this.go(1, true); } }))), { cls: 'rs-card' });
       });
       U.$('#btn-to-lab').addEventListener('click', () => this.peekLab(true));
       // deney şeridindeki ⚗ (üstteki ve alt şeritteki kopyası)
