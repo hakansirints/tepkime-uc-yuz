@@ -338,8 +338,10 @@
       ['Görev kartı', () => s6.at(2)],
       ['Verilenleri inceleme', async () => (await s6.at(2)).start()],
       ['Denklem boş', () => s6.work(2)],
-      ['Yanlış denklem', async () => s6.check(await s6.work(2))],
-      ['Yanlış: tuz katsayısı', async () => { const st = await s6.work(2); s6.eq(st); s6.bozEq(st, 'suda', '.coef'); s6.check(st); }],
+      ['Yanlış denklem (hâller boş)', async () => s6.check(await s6.work(2))],
+      ['Yanlış: katsayıların hepsi 1', async () => { const st = await s6.work(2); s6.eq(st); $$('.eq-fill .coef', st.area).forEach((e) => type(e, '1', 'change')); s6.check(st); }],
+      ['Yanlış: yalnız HCl katsayısı', async () => { const st = await s6.work(2); s6.eq(st); type($$('.eq-fill .coef', st.area)[1], '1', 'change'); s6.check(st); }],
+      ['Yanlış: tuz katsayısı iki kez', async () => { const st = await s6.work(2); s6.eq(st); s6.bozEq(st, 'suda', '.coef'); s6.check(st); s6.check(st); }],
       ['Yanlış: su (suda)', async () => { const st = await s6.work(2); s6.eq(st); s6.bozEq(st, 's', '.state'); s6.check(st); }],
       ['Doğru (aşama bitti)', async () => { const st = await s6.work(2); s6.eq(st); s6.check(st); }],
       ['Model hakkında açık', async () => { await s6.work(0); need(T.notes, 'Not yok').open(); }]

@@ -294,6 +294,19 @@
       const t = this.saltTerm(r);
       return t ? `${t.f}(suda) için ${t.sp.map((s) => r.after[s] + ' ' + T.speciesLabel(s)).join(' ve ')}, ${['', 'bir', 'iki', 'üç', 'dört'][t.c]} formül biriminin oranını gösterir.` : '';
     },
+    /** Görev 3: iki yanda eşit olmayan atomlar, öğrencinin seçtiği katsayılarla sayılır: 'Na: 2 → 1; H: 1 → 2' */
+    atomDiff(terms, vals) {
+      const n = {}; // element: [sol, sağ]
+      terms.forEach((t, i) => {
+        const f = t.f.replace(/[₀-₉]/g, (c) => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c));
+        for (const m of f.matchAll(/([A-Z][a-z]?)(\d*)/g)) {
+          const e = n[m[1]] = n[m[1]] || [0, 0];
+          e[t.side === 'r' ? 0 : 1] += (+m[2] || 1) * vals[i];
+        }
+      });
+      return Object.keys(n).filter((k) => n[k][0] !== n[k][1]).sort((a, b) => (a === 'H') - (b === 'H'))
+        .map((k) => `${k}: ${n[k][0]} → ${n[k][1]}`).join('; ');
+    },
     /** Denklem doğru yazılınca: seyirci iyonlar ve net iyon denklemi */
     netNote(r) {
       const { sp } = this.spect(r), net = T.netIon(r);
@@ -962,23 +975,27 @@
       const fb = h('div');
       q.box.appendChild(chk);
       q.box.appendChild(fb);
+      let saltMiss = 0; // tuz katsayısının art arda kaç kontrolde yanlış kaldığı
       chk.addEventListener('click', () => {
-        let coefBad = 0, stBad = 0, saltBad = false, bos = false;
+        let stBad = 0, saltBad = false, bos = false;
+        const coefBad = []; // katsayısı düzeltilecek terimler
         const salt = this.saltTerm(r), hal = new Set(); // hal: yanlış seçilen terimlerin doğru hâlleri
-        const gcd = (a, b) => (b ? gcd(b, a % b) : a);
         const vals = terms.map((t) => +ctl[t.key].c.value);
-        const g = vals.reduce((a, b) => gcd(a, b));
+        // denklemin kendisi ya da tam katı: öğrencinin en az terimi değiştirerek ulaşacağı kat (seçenekler 1–4)
+        const miss = (k) => terms.filter((t, i) => vals[i] !== k * t.c).length;
+        const kat = [1, 2, 3, 4].filter((k) => terms.every((t) => k * t.c <= 4)).reduce((a, b) => (miss(b) < miss(a) ? b : a));
         terms.forEach((t) => {
           const k = ctl[t.key];
-          const cOk = +k.c.value / g === t.c;
+          const cOk = +k.c.value === kat * t.c;
           const sOk = k.st.value === t.s;
-          if (!cOk) { coefBad++; if (salt && t.key === salt.key) saltBad = true; }
+          if (!cOk) { coefBad.push(t); if (salt && t.key === salt.key) saltBad = true; }
           if (!sOk) { stBad++; if (k.st.value) hal.add(t.s); else bos = true; }
           k.el.classList.toggle('bad', !(cOk && sOk));
           k.el.classList.toggle('good', cOk && sOk);
         });
         fb.innerHTML = '';
-        const ok = !coefBad && !stBad;
+        const ok = !coefBad.length && !stBad;
+        saltMiss = saltBad ? saltMiss + 1 : 0;
         this.record(ok);
         if (ok) {
           T.Audio.success();
@@ -994,9 +1011,13 @@
         } else {
           T.Audio.error();
           const msgs = [];
-          // tuzun katsayısı yanlışsa iyon–formül birimi açıklaması; baştan yazılmaz, katsayıyı söyler
-          if (saltBad) msgs.push('<b>Katsayı:</b> ' + this.ionNote(r) + (coefBad > 1 ? ' Öbür kırmızı terimlerin katsayısını da modeldeki sayılarla karşılaştır.' : ''));
-          else if (coefBad) msgs.push('Kırmızı çerçeveli terimlerden bazılarının <b>katsayısını</b> tanecik modelindeki sayılarla karşılaştır. Örneğin bir taraftaki klor atomlarını say, öbür taraftakiyle eşit mi?');
+          if (coefBad.length) {
+            const ad = coefBad.slice().sort((a, b) => (b.key === (salt || {}).key) - (a.key === (salt || {}).key)).map((t) => t.f), son = ad.pop();
+            msgs.push(`<b>Atom sayısı (sol → sağ):</b> ${this.atomDiff(terms, vals)}. ` + (ad.length ? `${ad.join(', ')} ve ${son} katsayılarını gözden geçir.` : `${son} katsayısını kontrol et.`));
+            // iyon–formül birimi açıklaması katsayıyı söyler: tuz ikinci kontrolde de yanlışsa eklenir
+            if (saltMiss > 1) msgs.push(this.ionNote(r));
+            if (!stBad) msgs.push('<span class="s6-good">✓ Fiziksel hâllerin hepsi doğru.</span>');
+          } else msgs.push('<span class="s6-good">✓ Katsayıların hepsi doğru.</span>');
           // hâl ipucu yalnız yanlış seçilen terimleri sorar
           const HAL = { k: 'Tepkimeden önce kapta parça parça gördüğün madde hangi hâldedir?', s: 'Oluşan su bir çözünen değil, sıvının kendisidir. Hangi hâl simgesiyle yazılır?', g: 'Kapta kabarcık olarak gördüğün madde hangi hâldedir?', suda: 'Suda iyonlarına ayrılmış madde nasıl gösterilir?' };
           if (hal.size) msgs.push('<b>Hâl:</b> ' + Object.keys(HAL).filter((x) => hal.has(x)).map((x) => HAL[x]).join(' '));

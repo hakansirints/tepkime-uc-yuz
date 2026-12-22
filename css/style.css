@@ -3581,6 +3581,7 @@ html.phone-l:not(.phone-p) .s6-ir > .s6-virt { display: block; font-size: 12px; 
 /* Görev 2: renk gözlemden öğrenilir, modelden çıkarılmaz */
 .s6-cn { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 .s6-col { display: block; margin-top: 5px; }
+.s6-good { font-weight: 700; color: color-mix(in srgb, var(--ok) 72%, var(--text)); }
 .feedback .s6-col b, .s6-col b { display: inline; margin: 0; }
 html.phone-l .s6-cn { font-size: 12px; }
 html.phone-l .s6-done .feedback { font-size: 12.5px; line-height: 1.35; padding: 7px 10px; }
