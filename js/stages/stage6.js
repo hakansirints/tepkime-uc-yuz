@@ -268,11 +268,26 @@
       this.setAsk('Üç gösterim aynı olayı anlatıyor', all ? '<b>Son aşama: Hatalı modeli geliştir</b> düğmesiyle devam et.' : 'Soldaki kutulara dokunarak üçünü yeniden inceleyebilirsin.', 'ok');
     },
     allDone() { return TASKS.every((x) => S.data.tasks6[x.key] && S.data.tasks6[x.key].ok); },
+    /** Çözeltide kalan (değişmeyen) iyonların etiketleri ve oluşturacakları çözünen tuz */
+    spect(r) {
+      const crys = Object.keys(r.after).find((sid) => T.SPECIES[sid].kind === 'crystal');
+      const sp = Object.keys(r.after).filter((sid) => T.SPECIES[sid].kind === 'ion' && r.before[sid] === r.after[sid]).map((sid) => T.speciesLabel(sid));
+      const salt = crys && r.eq && r.eq.p ? r.eq.p.find((p) => p.sp && p.sp.indexOf(crys) < 0) : null;
+      return { sp, salt: salt ? salt.f.replace(/\(.*\)$/, '') : '' };
+    },
+    /** "Pb²⁺ ve I⁻ iyonları 1:2 oranında bir iyon örgüsü oluşturdu." (önce artı iyon) */
+    lattice(crys, u) {
+      const n = {}; T.SPECIES[crys].comps.forEach(([sid]) => { n[sid] = (n[sid] || 0) + 1; });
+      const ids = Object.keys(n).sort((a, b) => T.totalCharge({ [b]: 1 }) - T.totalCharge({ [a]: 1 }));
+      return `${ids.map((s) => T.speciesLabel(s)).join(' ve ')} iyonları ${ids.map((s) => n[s]).join(':')} oranında bir iyon örgüsü oluşturdu${u > 1 ? ` (${u} formül birimi)` : ''}.`;
+    },
+    /** Katı molekül değildir: simge örgünün formül birimini gösterir */
+    unitNote(crys) { return `Bağımsız bir ${T.speciesLabel(crys).replace(/\(k\)$/, '')} molekülü değildir; simge, örgünün <b>formül birimini</b> temsil eder.`; },
     note(t, r) {
       const crys = Object.keys(r.after).find((sid) => T.SPECIES[sid].kind === 'crystal'), pn = precipName(r);
       // seyirci iyonlar ve net iyon denklemi yalnız model doğru kurulunca yazılır; önceden görünse seçilecek iyonları söyler
-      const sp = Object.keys(r.after).filter((sid) => T.SPECIES[sid].kind === 'ion' && r.before[sid] === r.after[sid]).map((sid) => T.speciesLabel(sid)), net = T.netIon(r);
-      return t.miss === 'mic' ? (crys ? `${T.speciesLabel(crys)} kristali, kapta gördüğün ${pn ? pn + ' ' : ''}katıdır; denklemde (k) ile yazılır. ${sp.length ? `${sp.join(' ve ')} değişmeden çözeltide kalır: <b>seyirci iyonlardır</b>.` : ''}${net ? `<br><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span>` : ''}` : 'Modeldeki tanecikler, kapta gördüklerini ve denklemi tanecik düzeyinde anlatır.')
+      const { sp, salt } = this.spect(r), net = T.netIon(r);
+      return t.miss === 'mic' ? (crys ? `${T.speciesLabel(crys)} kristali, kapta gördüğün ${pn ? pn + ' ' : ''}katıdır; denklemde (k) ile yazılır. ${this.unitNote(crys)} ${sp.length ? `${salt ? salt + ' suda çözünür: ' : ''}${sp.join(' ve ')} değişmeden çözeltide kalır: <b>seyirci iyonlardır</b>.` : ''}${net ? `<br><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span>` : ''}` : 'Modeldeki tanecikler, kapta gördüklerini ve denklemi tanecik düzeyinde anlatır.')
         : t.miss === 'mac' ? (crys ? `Modeldeki kristal ve denklemdeki (k) sembolü, kapta ${pn ? pn + ' ' : ''}bir katı olarak görünür.` : macroSentence(r))
           : 'Katsayılar modeldeki tanecik sayılarıyla, hâl sembolleri kapta gördüklerinle eşleşir.';
     },
@@ -295,6 +310,7 @@
     record(ok) {
       const t = TASKS[this.idx];
       const rec = S.data.tasks6[t.key] || { id: this.r.id, tries: 0, ok: false };
+      if (rec.id !== this.r.id) rec.mk = false;
       rec.id = this.r.id; rec.tries = (rec.tries || 0) + 1;
       if (ok) rec.ok = true;
       S.data.tasks6[t.key] = rec;
@@ -425,10 +441,15 @@
       const afterModel = () => { const o = Object.assign({}, spect); st.add.forEach((sid) => { o[sid] = (o[sid] || 0) + 1; }); if (st.made) o[crys] = (o[crys] || 0) + st.made; return o; };
       const lbl = T.speciesLabel(crys).replace(/\(k\)$/, '');
       const ionNames = Object.keys(need).map((s) => T.speciesLabel(s));
+      // benzer renkli iyonlar (K⁺, I⁻) simge ve yük işaretiyle de ayrılır: artı yuvarlak, eksi köşeli
+      const pic = (sid) => {
+        const q = T.totalCharge({ [sid]: 1 }), sy = (T.speciesLabel(sid).match(/^([A-Z][a-z]?)[²³⁺⁻]+$/) || [])[1];
+        return h('span.s6m', { 'aria-hidden': 'true' }, h('img', { alt: '', src: V().thumb(sid) }), sy ? h('i.sy', { text: sy }) : null, q ? h('i.ch' + (q > 0 ? '.p' : '.n'), { text: q > 0 ? '+' : '−' }) : null);
+      };
       const ion = (sid, o) => {
         o = o || {};
         const el = h((o.onClick ? 'button' : 'span') + '.s6i' + (T.SPECIES[sid].kind === 'crystal' ? '.cr' : ''), o.onClick ? { type: 'button', title: o.title || 'Çıkarmak için dokun' } : null,
-          h('img', { alt: '', src: V().thumb(sid) }), h('span.tg', { text: T.speciesLabel(sid) }));
+          pic(sid), h('span.tg', { text: T.speciesLabel(sid) }));
         if (o.onClick) el.addEventListener('click', o.onClick);
         return el;
       };
@@ -449,7 +470,7 @@
       const poolIds = Array.from(new Set(Object.keys(need).concat(Object.keys(spect)).filter((sid) => T.SPECIES[sid].kind !== 'crystal')));
       const chips = T.shuffleSeed(poolIds, r.no + 7).map((sid) => {
         const b = h('button.s6w-pc', { type: 'button', title: T.SPECIES[sid].name + ' — yeni oluşan katıya ekle' },
-          h('img', { alt: '', src: V().thumb(sid) }), h('span', null, h('b', { text: T.speciesLabel(sid) }), h('small', { text: T.SPECIES[sid].name })));
+          pic(sid), h('span', null, h('b', { text: T.speciesLabel(sid) }), h('small', { text: T.SPECIES[sid].name })));
         b.addEventListener('click', () => { if (st.add.length >= 8) { U.toast('En fazla 8 iyon ekleyebilirsin.'); return; } st.add.push(sid); changed(); fly(b); });
         return b;
       });
@@ -485,7 +506,8 @@
       if (askT) { const p = askT.querySelector('p'); if (p) p.remove(); askT.appendChild(todoEl); }
       const setMsg = (kind, html) => { msg.className = 's6-msg' + (kind ? ' ' + kind : ''); msg.innerHTML = html || ''; };
       const units = () => Math.min(...Object.keys(need).map((s) => Math.floor(st.add.filter((x) => x === s).length / need[s])));
-      let done = this.isDone();
+      const rec1 = S.data.tasks6.micro, waits = () => !!(rec1 && rec1.mk && rec1.id === r.id) && !this.isDone();
+      let done = this.isDone() || (waits() && st.made === r.after[crys]);
       let paint = () => {
         // yeni oluşan katı bölümü
         nwIons.innerHTML = '';
@@ -507,9 +529,11 @@
         // atom sayımı
         const cb = T.countAtoms(r.before), ca = T.countAtoms(afterModel()), act = st.add.length > 0 || st.made > 0;
         const els = T.EL_ORDER.filter((e) => cb[e] || ca[e]);
+        const qb = T.totalCharge(r.before), qa = T.totalCharge(afterModel());
         const allEq = els.every((e) => (cb[e] || 0) === (ca[e] || 0));
         cnt.innerHTML = '<b>Atom sayımı</b>' + els.map((e) => { const b = cb[e] || 0, a = ca[e] || 0;
           return `<span class="${!act ? '' : a === b ? 'good' : 'bad'}" title="${T.ELEMENTS[e].name}"><i style="background:${U.hex(T.ELEMENTS[e].color)}"></i>${e} <em>${b} → ${a}</em></span>`; }).join('')
+          + `<span class="${!act ? '' : qa === qb ? 'good' : 'bad'}" title="İyon yüklerinin toplamı"><b aria-hidden="true">±</b>Toplam yük <em>${T.fmtCharge(qb)} → ${T.fmtCharge(qa)}</em></span>`
           + `<span class="hint">${act && allEq ? 'Atom türleri değişmez · sayılar korunur' : 'Denklemde <b>(k)</b> ile yazılan maddeye bak'}</span>`;
         // yapılacaklar
         const L = [['Katıyı oluşturan iyonları ekle', st.add.length > 0 || st.made > 0], ['Kristal yap', st.made > 0], ['Kontrol et', done]];
@@ -524,10 +548,41 @@
         Object.keys(need).forEach((s) => { for (let k = 0; k < need[s] * u; k++) st.add.splice(st.add.indexOf(s), 1); });
         st.made += u;
         T.Audio.success(); save(); paint();
-        setMsg('ok', `İyonlar ${u > 1 ? u + ' × ' : ''}${lbl} kristaline dönüştü. Şimdi <b>Kontrol et</b>.`);
+        setMsg('ok', `${this.lattice(crys, u)} Şimdi <b>Kontrol et</b>.`);
       });
+      // telefonda atom sayımı satırı yok: toplam yük sonuç kutusunda yazar
+      const yuk = ` <span class="s6-yuk"><b>Toplam yük:</b> ${T.fmtCharge(T.totalCharge(r.before))} → ${T.fmtCharge(T.totalCharge(r.after))}.</span>`;
+      /** Doğru modelden sonra: seyirci iyonlar neden çözeltide kaldı? Doğru yanıtla görev tamamlanır. */
+      const askWhy = () => {
+        const { sp, salt } = this.spect(r), two = sp.join(' ve ');
+        if (!sp.length || !salt) { finish(); return; }
+        const okMsg = () => setMsg('ok', `<b>✓ Tanecik modeli doğru.</b>${yuk} <span class="s6-lg">${lbl}(k) kristali, kapta gördüğün katıdır. ${this.unitNote(crys)}</span>`);
+        okMsg();
+        this.setAsk('Doğru! Son adım: nedenini seç', '', 'ok');
+        const opts = h('div.s6-mqo', { role: 'group', 'aria-label': 'Neden seçenekleri' });
+        const box = h('div.s6-mq', null, h('b', { text: `${two} neden çözeltide kaldı?` }), opts);
+        T.shuffleSeed([
+          [`${salt} suda çözünür; bu karışımda katı oluşturmazlar.`],
+          ['Yükleri olmadığı için hiçbir iyonla etkileşmezler.', `Etiketlerine bak: ${two} yüklü taneciklerdir.`],
+          [`${lbl} örgüsünün içinde yer alırlar.`, `Örgüde yalnız ${ionNames.join(' ve ')} var. ${two} çözeltide ayrı ayrı duruyor.`]
+        ], r.no + 7).forEach((o) => {
+          const b = h('button.opt', { type: 'button', text: o[0] });
+          b.addEventListener('click', () => {
+            opts.querySelectorAll('.opt').forEach((x) => x.classList.remove('wrong'));
+            if (o[1]) { void b.offsetWidth; b.classList.add('wrong'); T.Audio.error(); setMsg('warn', '<b>✗ Tekrar düşün.</b> ' + o[1]); return; }
+            T.Audio.success(); box.remove(); finish();
+          });
+          opts.appendChild(b);
+        });
+        M.querySelector('.s6w').appendChild(box);
+        this.reveal(box);
+      };
+      const finish = () => {
+        const rec = S.data.tasks6.micro; rec.ok = true; rec.mk = false; S.save();
+        this.renderTabs(); success();
+      };
       const success = () => {
-        setMsg('ok', `<b>✓ Tanecik modeli doğru.</b> ${this.note(TASKS[this.idx], r)} · <b>▶</b> ile canlandırabilirsin.`);
+        setMsg('ok', `<b>✓ Tanecik modeli doğru.</b>${yuk} ${this.note(TASKS[this.idx], r)} · <b>▶</b> ile canlandırabilirsin.`);
         this.afterSuccess(foot);
         const nb = foot.lastElementChild; if (nb) nb.classList.remove('block');
       };
@@ -544,12 +599,13 @@
       chk.addEventListener('click', () => {
         const model = { before: Object.assign({}, r.before), after: afterModel() };
         const res = T.Eval.checkModel(model, { before: r.before, after: r.after });
-        const rec = this.record(res.pass);
+        const rec = this.record(false); // görev, neden sorusu da doğru yanıtlanınca tamamlanır
         if (res.pass) {
+          rec.mk = true; S.save();
           T.Audio.success(); done = true; paint();
-          success();
+          askWhy();
         } else if (st.add.length && !st.made && units() >= 1) {
-          T.Audio.error(); setMsg('warn', 'İyonları ekledin. Katıya dönüşmeleri için <b>⬚ Kristal yap</b> düğmesine bas.');
+          T.Audio.error(); setMsg('warn', 'İyonları ekledin. İyon örgüsünü oluşturmak için <b>⬚ Kristal yap</b> düğmesine bas.');
         } else {
           T.Audio.error();
           setMsg('warn', '<b>' + res.fb.title + '</b> ' + res.fb.text + (rec.tries >= 3 ? ' <span class="small">İpucu: Denklemde <b>(k)</b> ile gösterilen madde kristal olarak, <b>(suda)</b> ile gösterilen tuz, kuvvetli asit ve kuvvetli bazlar ayrı iyonlar olarak yer alır.</span>' : ''));
@@ -591,7 +647,7 @@
       ro.observe(M);
       const paint0 = paint; paint = () => { paint0(); fitSize(); };
       paint();
-      if (done) success();
+      if (this.isDone()) success(); else if (done) askWhy();
     },
 
     /* ---------- Görev 1 (kristal içermeyen tepkimeler için eski kurucu) ---------- */
@@ -647,7 +703,7 @@
         const u = units(), anyIon = Object.keys(need).some((s) => model.after[s]), hasCrys = !!model.after[crys];
         crysBtn.classList.toggle('primary', u >= 1);
         crysBtn.classList.toggle('ghost', u < 1);
-        crysNote.innerHTML = u >= 1 ? `İyonlar hazır: <b>⬚ Kristal yap</b> ile ${lbl} katısına dönüştür.`
+        crysNote.innerHTML = u >= 1 ? `İyonlar hazır: <b>⬚ Kristal yap</b> ile iyon örgüsünü oluştur.`
           : hasCrys ? `✓ ${lbl} kristali oluştu.`
             : anyIon ? `Kristal yüksüzdür: artı ve eksi yükler eşitlenmeli. ${ionNames.join(' ve ')} iyonlarından kaçar tane gerekir?`
               : `Kapta yeni oluşan katı hangi iyonlardan oluşur? Denklemde <b>(k)</b> ile yazılan maddeye bak.`;
@@ -659,7 +715,7 @@
         model.after[crys] = (model.after[crys] || 0) + u;
         T.Audio.success();
         this.builder._changed('after');
-        U.toast(`İyonlar ${u > 1 ? u + ' × ' : ''}${lbl} kristaline dönüştü.`, 1800);
+        U.toast(this.lattice(crys, u), 1800);
       });
       // sayaçın hemen altında (ipucu kutusunun üstünde): kaydırmadan görünsün
       if (crys) { this.builder.rightEl.insertBefore(crysBox, this.builder.hintEl.isConnected ? this.builder.hintEl : this.builder.rightSlot); updCrys(); }

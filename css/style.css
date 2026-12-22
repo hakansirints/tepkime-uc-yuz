@@ -3575,3 +3575,46 @@ html.phone-l:not(.phone-p) .s6-ir > .s6-virt { display: block; font-size: 12px; 
   html.phone-l:not(.phone-p) .s6-ir .s6-tri3 { gap: 1px; }
 }
 .s6-net { display: inline-block; }
+/* Görev 1: iyon topunun üstünde simge, köşesinde yük işareti (renk benzerliği tek ipucu kalmasın) */
+.s6m, .s6w-pc .s6m { position: relative; display: block; flex: none; }
+.s6m .sy { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 800 13px/1 Verdana, "DejaVu Sans", sans-serif; text-shadow: 0 0 3px #000, 0 0 2px #000; pointer-events: none; }
+.s6m .ch { position: absolute; top: -1px; right: -4px; width: 15px; height: 15px; display: grid; place-items: center; color: #fff; font: 800 12px/1 sans-serif; pointer-events: none; }
+.s6m .ch.p { background: #b45309; border-radius: 50%; }
+.s6m .ch.n { background: #1d4ed8; border-radius: 3px; }
+.s6w-pc .s6m .sy { font-size: 11px; }
+.s6w.sm .s6m .sy { font-size: 11px; } .s6w.xs .s6m .sy, html.phone-l .s6m .sy { font-size: 9px; }
+.s6w.xs .s6i .ch, html.phone-l .s6m .ch { display: none; }
+@media (max-width: 1000px) { .s6m .ch { display: none; } }
+/* atom sayımı: dar pencerede kesilmez, alt satıra geçer */
+.s6w-cnt { flex-wrap: wrap; row-gap: 4px; }
+.s6w-cnt > span.hint { white-space: normal; overflow: visible; }
+.s6-yuk { display: none; } html.phone-l .s6-yuk { display: inline; }
+/* dar ve kısa pencere: kartlardaki iyonlar üst üste binmesin */
+@media (max-width: 1000px) and (max-height: 700px) {
+  html:not(.phone-l) .s6w { gap: 6px 0; }
+  html:not(.phone-l) .s6w-ro, html:not(.phone-l) .s6w-pc span small { display: none; }
+  html:not(.phone-l) .s6w-card { padding: 7px 9px; gap: 5px; }
+  html:not(.phone-l) .s6w-g { padding: 3px 6px 4px; }
+  html:not(.phone-l) .s6w-pool { padding: 5px 9px; gap: 6px; flex-wrap: nowrap; }
+  html:not(.phone-l) .s6w-pool > b small { display: none; }
+  html:not(.phone-l) .s6w-cry { padding: 7px 12px; white-space: nowrap; }
+}
+/* en küçük yatay telefon: sonuç ve soru düğmeleriyle birlikte sığsın */
+@media (max-height: 380px) {
+  html.phone-l:not(.phone-p) .s6-main:has(.s6-mq) .s6-yuk { display: none; }
+  html.phone-l:not(.phone-p) .s6-main:has(.s6w-card.af.made) .s6-msg { font-size: 11.5px; line-height: 1.22; padding: 3px 8px; }
+}
+/* doğru modelden sonra ekleme şeridinin yerine "neden çözeltide kaldı?" sorusu gelir */
+.s6w:has(.s6w-card.af.made) .s6w-pool { display: none; }
+.s6-mq { grid-column: 1 / -1; grid-row: 2; border: 2px solid var(--accent); background: var(--accent-soft); border-radius: 16px; padding: 9px 12px; display: grid; gap: 7px; }
+.s6-mq > b { font-size: 14px; }
+.s6-mqo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.s6-mqo .opt { font-size: 13px; line-height: 1.3; padding: 8px 11px; }
+.s6-mqo .opt.wrong { animation: s5shake .3s; }
+html.phone-l .s6-mq { padding: 7px 8px; gap: 5px; border-radius: 12px; }
+html.phone-l .s6-mq > b { font-size: 13px; }
+html.phone-l .s6-mqo { grid-template-columns: 1fr; gap: 5px; }
+html.phone-l .s6-mqo .opt { font-size: 12.5px; padding: 7px 9px; }
+html.phone-l:not(.phone-p) .s6-main:has(> .s6w) .s6-mq { grid-column: 4; grid-row: 2; margin-left: 8px; }
+html.phone-l:not(.phone-p) .s6-main:has(.s6-mq) > .s6-foot { grid-row: 1; align-content: start; overflow-y: auto; }
+html.phone-l:not(.phone-p) .s6-main:has(.s6-mq) .s6-lg { display: none; }

@@ -189,6 +189,7 @@
         if (crystal) byText('button', /Kristal yap/, st.mainEl).click();
       }
     },
+    why(ok) { need($$('.s6-mqo .opt').find((b) => /suda çözünür/.test(b.textContent) === ok), 'Neden sorusu yok').click(); },
     check(st) { need(byText('button', /ontrol et/, st.mainEl), 'Kontrol düğmesi yok').click(); },
     guess(st, t) { type($('.s6-ta', st.area), t); s6.check(st); },
     eq(st) {
@@ -313,7 +314,10 @@
       ['Model boş', () => s6.work(0)],
       ['Yanlış (boş kontrol)', async () => s6.check(await s6.work(0))],
       ['Kristal yapılmadı', async () => { const st = await s6.work(0); s6.ions(st, false); s6.check(st); }],
-      ['Doğru', async () => { const st = await s6.work(0); s6.ions(st, true); s6.check(st); }],
+      ['Kristal yapıldı', async () => s6.ions(await s6.work(0), true)],
+      ['Neden sorusu', async () => { const st = await s6.work(0); s6.ions(st, true); s6.check(st); }],
+      ['Neden yanlış', async () => { const st = await s6.work(0); s6.ions(st, true); s6.check(st); s6.why(false); }],
+      ['Doğru', async () => { const st = await s6.work(0); s6.ions(st, true); s6.check(st); s6.why(true); }],
       'Görev 2 · gözlem tahmini',
       ['Görev kartı', () => s6.at(1)],
       ['Verilenleri inceleme', async () => (await s6.at(1)).start()],
