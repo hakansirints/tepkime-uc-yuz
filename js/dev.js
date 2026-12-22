@@ -157,7 +157,8 @@
   };
 
   /* ---------- 4. aşama ---------- */
-  async function test4(after) { await open(4); setModel(R0().before, after); T.Stage4.showRun(); T.Stage4.run(); skip(T.Stage4.rearr); }
+  const twice = (o) => { const a = {}; Object.keys(o).forEach((k) => { a[k] = o[k] * 2; }); return a; };
+  async function test4(after, before) { await open(4); setModel(before || R0().before, after); T.Stage4.showRun(); T.Stage4.run(); skip(T.Stage4.rearr); }
 
   /* ---------- 5. aşama ---------- */
   const s5 = {
@@ -244,7 +245,8 @@
       ['HCl’li taslak (korunuyor, yanlış)', async () => { const m = hclModel(); await open(2); setModel(m, R0().after); T.App.go(2, true); }],
       ['Doğrulanmış modele dönüş', async () => { await open(5); T.App.go(2, true); }],
       ['Doğrulandıktan sonra değişti', async () => { await open(5); setModel(R0().before, missingOne(R0())); T.App.go(2, true); }],
-      ['Canlandırma bitti', async () => { await open(2); setModel(R0().before, R0().after); T.App.go(2, true); await wait(60); const b = T.Stage2.builder; b.playMid(); await wait(60); skip(b.rearr); }]
+      ['Canlandırma bitti', async () => { await open(2); setModel(R0().before, R0().after); T.App.go(2, true); await wait(60); const b = T.Stage2.builder; b.playMid(); await wait(60); skip(b.rearr); }],
+      ['Model hakkında açık', async () => { await open(2); need(T.notes, 'Not yok').open(); }]
     ],
     3: [
       ['Görev 1 başı', () => s3.task(0)],
@@ -256,6 +258,7 @@
       ['Son görev başı', () => s3.task(R0().track.length - 1)],
       ['Aşama bitti', async () => { const st = await s3.task(R0().track.length - 1); s3.solve(); st.finishTask(true); }],
       ['Doğrulanmış modelle (uyarı yok)', async () => { await open(5); T.App.go(3, true); }],
+      ['Model hakkında açık', async () => { await open(3); need(T.notes, 'Not yok').open(); }],
       'Hatalı modelle gelince',
       ['Modelde bu atom yok', async () => { await open(3); setModel(without(R0().before, R0().track[0].el, R0().after), R0().after); T.App.go(3, true); }],
       ['Atom kayboldu', async () => { await open(3); setModel(R0().before, without(R0().after, R0().track[0].el, R0().before)); T.App.go(3, true); await wait(60); s3.mark(T.Stage3); s3.watch(T.Stage3); }]
@@ -267,7 +270,11 @@
       ['Hatalı: tepkime olmamış', () => test4(R0().before)],
       ['Model eksik (sonrası boş)', () => test4({})],
       ['Modeli düzenleme ekranı', async () => { await test4(missingOne(R0())); T.Stage4.showEdit(); }],
+      ['Hatalı: tür doğru, oran uyumsuz', () => test4(R0().after, twice(R0().before))],
+      ['Hatalı: HCl molekülü', () => test4(R0().after, hclModel())],
       ['Doğru model', () => test4(R0().after)],
+      ['Doğru model, 2 katı', () => test4(twice(R0().after), twice(R0().before))],
+      ['Model hakkında açık', async () => { await open(4); need(T.notes, 'Not yok').open(); }],
       ['Doğrulandıktan sonra değişti', async () => { await open(5); setModel(R0().before, missingOne(R0())); T.App.go(4, true); }]
     ],
     5: [
@@ -276,7 +283,8 @@
       ['Soru çıktı', () => s5.terms()],
       ['Yanlış yanıt', () => s5.answer(false)],
       ['İki kez yanlış (Bana göster)', () => s5.answer(false, 2)],
-      ['Doğru yanıt', () => s5.answer(true)]
+      ['Doğru yanıt', () => s5.answer(true)],
+      ['Model hakkında açık', async () => { await open(5); need(T.notes, 'Not yok').open(); }]
     ],
     6: [
       'Görev 1 · tanecik modeli',
@@ -298,7 +306,8 @@
       ['Verilenleri inceleme', async () => (await s6.at(2)).start()],
       ['Denklem boş', () => s6.work(2)],
       ['Yanlış denklem', async () => s6.check(await s6.work(2))],
-      ['Doğru (aşama bitti)', async () => { const st = await s6.work(2); s6.eq(st); s6.check(st); }]
+      ['Doğru (aşama bitti)', async () => { const st = await s6.work(2); s6.eq(st); s6.check(st); }],
+      ['Model hakkında açık', async () => { await s6.work(0); need(T.notes, 'Not yok').open(); }]
     ],
     7: [
       ['Hatalı modeli inceleme', () => s7.inspect()],
@@ -312,7 +321,8 @@
       ['Çok kısa yanıt', () => s7.explain('Atomlar korunur.')],
       ['Çelişkili yanıt uyarısı', () => s7.explain(CONTRA)],
       ['Yanıt gönderildi', () => s7.explain(ANSWER)],
-      ['Öğrenme özeti', async () => { const st = await s7.explain(ANSWER); st.showSummary(); }]
+      ['Öğrenme özeti', async () => { const st = await s7.explain(ANSWER); st.showSummary(); }],
+      ['Model hakkında açık', async () => { await s7.inspect(); need(T.notes, 'Not yok').open(); }]
     ]
   };
   const states = (n) => LIST[n].filter(Array.isArray);

@@ -379,6 +379,12 @@
     const kB = scaleOf(b, ref.before), kA = scaleOf(a, ref.after);
     C('species').pass = kB > 0 && kB === kA;
 
+    // "Tanecik türleri ve sayıları" geçmediyse neden: yeri olmayan tür | eksik tür | yalnız oran
+    if (!C('species').pass) {
+      const not = (x, y) => Object.keys(x).some((id) => !y[id]);
+      res.speciesWhy = not(b, ref.before) ? 'exB' : not(a, ref.after) ? 'exA' : not(ref.before, b) ? 'miB' : not(ref.after, a) ? 'miA' : 'ratio';
+    }
+
     res.pass = res.criteria.every((c) => c.pass);
 
     // Dönüt (öncelik sırası)

@@ -327,6 +327,7 @@
       if (n > 1 && !d.reaction) n = 1;
       const prev = this.stages[this.current];
       if (prev && prev.leave) prev.leave();
+      if (T.notes) T.notes.off();
       if (T.Viewer && T.Viewer.ready) T.Viewer.clear();
       this.task(null);
       this.current = n;
@@ -352,6 +353,7 @@
         const body = U.$('#ws-body');
         body.innerHTML = '';
         this.stages[n].enter(body);
+        if (n > 2) T.mountNotes(S.reaction, n); // "Model hakkında" bütün tanecik modellerinde (2. aşama kendi kurar)
       }
       this.renderStepper();
       if (T.Guide) T.Guide.onStage(n);

@@ -3184,7 +3184,8 @@ html.phone-p .trk-side > .trk-note, html.phone-l .trk-side > .trk-note { display
 .eq-tag{font-size:12px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:4px}
 .eq-in{font-size:13px;text-align:center;margin:6px 0 2px;color:var(--text)}
 .eq-in span{color:var(--muted);font-weight:700}
-html.phone-l:not(.phone-p) .eq-tag,html.phone-l:not(.phone-p) .eq-in{display:none}
+html.phone-l:not(.phone-p) .eq-tag,html.phone-l:not(.phone-p) .eq-in:not(.net){display:none}
+.eq-in[hidden]{display:none}
 .mn-pop{overflow-y:auto}
 
 /* Aşama 7: gerekçedeki konu işaretleri yalnızca ipucu (mavi, puan değil) ve çelişki uyarısı */
@@ -3364,6 +3365,8 @@ html.phone-l:not(.phone-p).m-typing #notebook:has(#nt-val.m-typing-el) #nt-card 
 
 /* ---------- Telefon: tepkime satırı yalnızca madde adları + Lab simgesi (2026-12-16) ---------- */
 html.phone-l .model-note.mn-head { display: none !important; }
+.model-note.mn-ico .mn-l, #ws-head.mn-dar #ws-kicker { display: none; }
+.model-note.mn-ico > summary { padding: 0 13px; }
 .mn-ft { display: none; }
 html.phone-l .mn-ft { display: flex; align-items: center; gap: 10px; padding: 10px 12px 12px; margin-top: 6px; border-top: 1px solid var(--line, rgba(0,0,0,.1)); font-size: 12.5px; color: var(--muted); }
 html.phone-l .mn-ft > span { flex: 1; min-width: 0; line-height: 1.3; }

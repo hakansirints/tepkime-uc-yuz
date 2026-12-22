@@ -207,7 +207,6 @@
     distractors: ['HCl', 'H2', 'Ag+', 'Cl-'],
     afterHint: 'Beyaz bir katı oluştu. Hangi iki iyon birleşip katı oluşturmuş olabilir? Geriye kalan iyonlar nerede bulunur?',
     eq: {
-      inner: { label: 'Net iyon denklemi', html: 'Ag⁺<sub>(suda)</sub> + Cl⁻<sub>(suda)</sub> → AgCl<sub>(k)</sub>' },
       r: [{ c: 1, f: 'AgNO₃', s: 'suda', sp: ['Ag+', 'NO3-'], m: 'fixed' }, { c: 1, f: 'HCl', s: 'suda', sp: ['H+', 'Cl-'], m: 'added' }],
       p: [{ c: 1, f: 'AgCl', s: 'k', sp: ['AgCl(k)'], m: 'solid' }, { c: 1, f: 'HNO₃', s: 'suda', sp: ['H+', 'NO3-'], m: 'solution' }]
     },

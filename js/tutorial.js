@@ -466,7 +466,7 @@
           h('span', { text: this.active ? '✕' : '🎓' }), h('b', { text: this.active ? 'Rehberi kapat' : 'Bu aşamayı anlat' }), this.active ? null : h('small', { text: `${g.steps.length} adım` })),
         h('button.tm-it', { role: 'menuitem', onclick: () => { this.toggleMenu(false); this.overview(); } },
           h('span', { text: '🧭' }), h('b', { text: 'Tüm aşamaların özeti' })),
-        n === 2 && T.Stage2 && T.Stage2.openNotes ? h('button.tm-it', { role: 'menuitem', onclick: () => { this.toggleMenu(false); setTimeout(() => T.Stage2.openNotes(), 0); } },
+        T.notes ? h('button.tm-it', { role: 'menuitem', onclick: () => { this.toggleMenu(false); setTimeout(() => T.notes && T.notes.open(), 0); } },
           h('span', { text: 'ⓘ' }), h('b', { text: 'Model hakkında' })) : null,
         h('div.tm-sep'),
         h('button.tm-it.tm-tg' + (pref.auto ? '.on' : ''), { role: 'menuitemcheckbox', 'aria-checked': pref.auto ? 'true' : 'false', onclick: (e) => {

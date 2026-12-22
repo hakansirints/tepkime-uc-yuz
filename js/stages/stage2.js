@@ -36,7 +36,7 @@
       // gözlem hatırlatması
       this.statusTxt = h('span.st-txt');
       this.status = h('span.grow', null, this.statusTxt);
-      this.note = modelNote(r);
+      this.note = modelNote(r, 2);
       // önceden kurulmuş model için balon çıkmasın: var olan tanecikler görülmüş sayılır
       this._tipSeen = new Set(); this.noteTips(true);
       this.nextBtn = h('button.btn.primary', { text: 'Modeli kaydet, atom takibine geç →' });
@@ -86,21 +86,20 @@
       if (silent) return;
       // telefonda satırda ⓘ düğmesi yok: ilk kart eklenince tüm notlar bir kez açılır (sonra "?" menüsünden)
       const nb = Object.keys(m.before || {}).length + Object.keys(m.after || {}).length;
-      if (nb && document.documentElement.classList.contains('phone-l') && !mnSeen() && this.openNotes) { this.openNotes(); return; }
+      if (nb && document.documentElement.classList.contains('phone-l') && !mnSeen() && T.notes) { T.notes.open(); return; }
       if (!fresh.length) return;
       const x = fresh[fresh.length - 1];
       showTip(this.builder && this.builder.regEl ? this.builder.regEl[x[1]] : null, x[2]);
     },
-    openNotes: null,
-    leave() { hideTip(); this.openNotes = null; if (this._noteOff) { this._noteOff(); this._noteOff = null; } if (this.builder) { this.builder.destroy(); this.builder = null; } }
+    leave() { hideTip(); if (T.notes) T.notes.off(); if (this.builder) { this.builder.destroy(); this.builder = null; } }
   };
 
   /* Model notları. Öğretmenin cümleleri (H⁺, Su, Ölçek, Canlandırma) aynen korunur;
      kristal, gaz ve varsayım maddeleri tepkimenin kendi taneciğiyle kısa yazılır. */
   const NOTE = {
     hplus: '<b>H⁺:</b> Sulu çözeltide H⁺, su molekülleriyle etkileşen hidrojen iyonunu temsil eden kısaltılmış gösterimdir; serbest hidrojen atomu değildir.',
-    water: (made) => '<b>Su:</b> Çözücü su molekülleri sadeleştirme amacıyla gösterilmemiştir.' + (made ? ' Modeldeki H₂O, tepkimede oluşan sudur.' : ''),
-    scale: '<b>Ölçek:</b> Her simge, denklemdeki oransal bir taneciği ya da formül birimini temsil eder; gerçek miktar ve boyut ölçekli değildir.',
+    water: (made) => '<b>Su:</b> Çözücü su tanecikleri sadeleştirme amacıyla gösterilmemiştir.' + (made ? ' Gösterilen su, tepkimede oluşan suyu temsil eder.' : ''),
+    scale: '<b>Ölçek:</b> Simge boyutları ölçekli değildir; sayılar denklemdeki en küçük tam sayı oranını temsil eder. Bu oranın tam katı da doğrudur.',
     anim: '<b>Canlandırma:</b> Bu canlandırma, atomların korunmasını açıklayan olası bir modeldir; tepkimenin gerçek basamaklarını birebir göstermez.'
   };
   function crystalShort(id) {
@@ -136,12 +135,14 @@
     tipTimer = setTimeout(hideTip, 8000);
   }
 
-  /** "Model hakkında": başlıkta rozetli düğme (telefonda madde adları satırında "Lab"ın yanında) */
-  function modelNote(r) {
+  /** "Model hakkında": başlıkta rozetli düğme (telefonda "?" menüsünden açılır).
+      n: aşama. 2. aşamada bütün notlar; 3–7. aşamalarda yalnız ortak açıklama (Su, Ölçek, Canlandırma):
+      gaz ve kristal notları 6. aşamanın sorularında cevabı ele verir. */
+  function modelNote(r, n) {
     const has = (sid) => !!((r.before && r.before[sid]) || (r.after && r.after[sid]) || (r.pool || []).includes(sid));
     const h2oMade = r.after && r.after.H2O && !(r.before && r.before.H2O);
     const gases = Object.keys(r.after || {}).filter((s) => T.SPECIES[s].gas);
-    const li = [];
+    let li = [];
     if (has('H+')) li.push(NOTE.hplus);
     li.push(NOTE.water(h2oMade));
     li.push(NOTE.scale);
@@ -151,6 +152,11 @@
     if (r.assume) li.push('<b>Varsayım:</b> ' + r.assume.split(/(?<=\.)\s+/)[0]);
     (r.modelNotes || []).forEach((x) => li.push(x));
     if (gases.length) li.push(gasShort(gases[0]).replace(/^<b>[^<]*<\/b>/, '<b>' + gases.map((g) => T.SPECIES[g].f).join(', ') + ':</b>'));
+    if (n > 2) {
+      // 6–7. aşamada başka tepkimeler çalışılır: su oluşup oluşmadığını söylemeyen cümle
+      li = [n > 5 ? NOTE.water(false) + ' Modelde su gösteriliyorsa bu, tepkimede oluşan suyu temsil eder.' : NOTE.water(h2oMade), NOTE.scale];
+      if (n !== 5) li.push(NOTE.anim); // 5. aşamada canlandırma yok
+    }
     // kompakt liste: solda etiket, sağda tek açıklama (tanecikle ilgili etiketler mavi, model varsayımları gri)
     const rows = li.map((x) => {
       const m = x.match(/^<b>(.*?):?<\/b>\s*([\s\S]*)$/), k = m ? m[1].replace(/:$/, '') : '', tx = m ? m[2] : x;
@@ -159,7 +165,7 @@
     }).join('');
     const pop = h('div.mn-pop.mn-v2', { role: 'note', 'aria-label': 'Model hakkında', hidden: true,
       html: `<div class="mn-hd"><b><span aria-hidden="true">ⓘ</span> Model hakkında</b><small>${li.length} not · modelin sadeleştirmeleri</small></div><dl class="mn-rows">${rows}</dl><div class="mn-ft"><span>Yeniden açmak için: aşama adının yanındaki <b>?</b></span><button type="button" class="btn primary sm mn-ok">Tamam</button></div>` });
-    const seen = mnSeen();
+    const seen = n > 2 || mnSeen();
     const d = h('details.model-note.mn-head' + (seen ? '' : '.mn-new'), null, h('summary', { title: 'Model hakkında', 'aria-label': 'Model hakkında, ' + li.length + ' not',
       html: '<span class="mn-i" aria-hidden="true">ⓘ</span><span class="mn-l"> Model hakkında</span>' }));
     const place = () => {
@@ -187,6 +193,19 @@
       for (const x of cands) if (vis(x)) return [x, x.querySelector('.rx-lab')];
       const hr = U.$('#ws-head .ws-head-right'); return [hr, U.$('#ws-reaction')];
     };
+    // başlık dar kalırsa (6. aşama: görev düğmeleri de orada) düğme yalnız ⓘ olur;
+    // yine sığmazsa üst çubukta da yazan "Aşama 6/7 — …" gizlenir, satır kırılmaz
+    const fit = () => {
+      if (n !== 6) return;
+      const hd = U.$('#ws-head');
+      d.classList.remove('mn-ico'); hd.classList.remove('mn-dar');
+      const wraps = () => {
+        const k = [...hd.querySelectorAll('#ws-kicker, .ws-head-right > *')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+        return k.length > 1 && Math.max(...k.map((q) => q.top)) > Math.min(...k.map((q) => q.bottom)) - 4;
+      };
+      if (wraps()) d.classList.add('mn-ico');
+      if (wraps()) hd.classList.add('mn-dar');
+    };
     const put = () => {
       const [p, before] = host(); if (!p) return;
       if (before === d) return;
@@ -196,21 +215,23 @@
     };
     document.body.appendChild(pop);
     pop.querySelector('.mn-ok').addEventListener('click', () => { d.open = false; });
-    Stage2.openNotes = () => { hideTip(); d.open = true; };
     d.addEventListener('toggle', () => {
       pop.hidden = !d.open;
-      if (d.open) { place(); d.classList.remove('mn-new'); try { localStorage.setItem('tuy-mn-acildi', '1'); } catch (e) { /* yok */ } }
+      if (d.open) { place(); d.classList.remove('mn-new'); if (n === 2) try { localStorage.setItem('tuy-mn-acildi', '1'); } catch (e) { /* yok */ } }
     });
     const close = (e) => { if (d.open && !d.contains(e.target) && !pop.contains(e.target)) d.open = false; };
-    const esc = (e) => { if (e.key === 'Escape' && d.open) d.open = false; }, rs = () => { put(); if (d.open) place(); };
+    const esc = (e) => { if (e.key === 'Escape' && d.open) d.open = false; }, rs = () => { put(); fit(); if (d.open) place(); };
     document.addEventListener('pointerdown', close); document.addEventListener('keydown', esc); window.addEventListener('resize', rs);
     // telefonda madde satırı yeniden yazılınca / yatayda alt şeride taşınınca düğme yeniden yerleşir
-    const mo = new MutationObserver(() => put());
+    const mo = new MutationObserver(() => { put(); fit(); });
     const ws = U.$('#ws-card'); if (ws) mo.observe(ws, { childList: true, subtree: true });
-    setTimeout(put, 0);
-    Stage2._noteOff = () => { mo.disconnect(); pop.remove(); d.remove(); document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); window.removeEventListener('resize', rs); };
+    setTimeout(() => { put(); fit(); }, 0);
+    if (T.notes) T.notes.off();
+    T.notes = { open: () => { hideTip(); d.open = true; }, off: () => { T.notes = null; U.$('#ws-head').classList.remove('mn-dar'); mo.disconnect(); pop.remove(); d.remove(); document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); window.removeEventListener('resize', rs); } };
     return d;
-  }  function shuffle(arr, seed) {
+  }
+  T.mountNotes = modelNote;
+  function shuffle(arr, seed) {
     const a = arr.slice();
     const r = U.rng(seed * 977 + 13);
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }

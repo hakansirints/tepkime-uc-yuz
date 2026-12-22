@@ -103,7 +103,13 @@
       if (key === 'counts') return (c.mismatch || []).map((e) => `${e}: önce ${c.before[e] || 0}, sonra ${c.after[e] || 0}`).join(' · ');
       if (key === 'charge') return `Önce ${T.fmtCharge(res.charge.before)}, sonra ${T.fmtCharge(res.charge.after)}`;
       if (key === 'rep') return 'Çözünen madde ayrı iyonlar, çökelek iyon örgüsü olmalı';
-      return 'Tanecik türlerini ya da sayılarını kontrol et';
+      return {
+        exB: 'Tepkime öncesinde bulunmaması gereken bir tanecik türü var',
+        exA: 'Tepkime sonrasında bulunmaması gereken bir tanecik türü var',
+        miB: 'Tepkime öncesinde bir tanecik türü eksik',
+        miA: 'Tepkime sonrasında bir tanecik türü eksik',
+        ratio: 'Tanecik türleri doğru; sayıların oranı uyumsuz'
+      }[res.speciesWhy] || 'Tanecik türlerini ya da sayılarını kontrol et';
     },
     run() {
       const m = S.data.model;

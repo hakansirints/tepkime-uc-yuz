@@ -76,6 +76,16 @@
   }
 
   /** Statik denklem öğesi (tıklanabilir terimler). onPick(term) */
+  /** Net iyon denklemi: iki yanda aynı kalan (seyirci) tanecikler çıkarılır. İyon kalmıyorsa boş döner. */
+  function netIon(r) {
+    const net = (x, y) => Object.keys(x).map((id) => [id, x[id] - (y[id] || 0)]).filter((e) => e[1] > 0);
+    const b = net(r.before, r.after), a = net(r.after, r.before);
+    if (!b.some(([id]) => T.SPECIES[id].kind === 'ion')) return '';
+    const st = (s) => (s.kind === 'ion' ? 'suda' : s.kind === 'crystal' ? 'k' : s.gas ? 'g' : 's');
+    const side = (l) => l.map(([id, n]) => (n > 1 ? n : '') + T.SPECIES[id].f + '<sub>(' + st(T.SPECIES[id]) + ')</sub>').join(' + ');
+    return side(b) + ' → ' + side(a);
+  }
+  T.netIon = netIon;
   function renderEquation(el, r, onPick) {
     el.innerHTML = '';
     const termEls = {};
@@ -166,6 +176,14 @@
       // denklemin hangi olayı anlattığı (ör. amonyak: kabın ağzı) ve kaptaki ayrı olay
       if (r.eq.tag) this.eqEl.before(h('div.eq-tag', { text: r.eq.tag }));
       if (r.eq.inner) this.eqEl.after(h('div.eq-in', { html: '<span>' + r.eq.inner.label + ':</span> ' + r.eq.inner.html }));
+      const net = netIon(r);
+      this.netEl = null;
+      if (net) {
+        this.netEl = h('div.eq-in.net', { html: '<span>Net iyon denklemi:</span> ' + net });
+        // nötrleşmede soru "hangi tanecik oluşur?": denklem cevabı söylemesin, yanıttan sonra görünür
+        this.netEl.hidden = r.obs.type === 'heat' && !S.data.done[5];
+        this.eqEl.after(this.netEl);
+      }
       this.setMacroState('before');
       this.renderProgress();
     },
@@ -272,6 +290,7 @@
         b.classList.add('right');
         wrap.querySelectorAll('.opt').forEach((x) => { x.disabled = true; x.classList.remove('wrong'); });
         el.classList.add('done');
+        if (this.netEl) this.netEl.hidden = false;
         kick.textContent = '✓ Doğru bağlantı · ' + T.speciesLabel(q.ans);
         qtxt.textContent = 'Aynı tepkimeyi üç farklı yolla gösterebiliyorsun.';
         fb.hidden = true;
