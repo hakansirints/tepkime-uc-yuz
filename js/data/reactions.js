@@ -222,19 +222,19 @@
     name: 'Bakır(II) nitrat + Sodyum hidroksit',
     fixed: { name: 'Bakır(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0x3aa0e0, opacity: 0.42 },
     added: { name: 'Sodyum hidroksit çözeltisi', state: 'sulu çözelti', vol: 60, color: 0xf3f6f8, opacity: 0.17 },
-    obs: { type: 'precipitate', precip: { color: 0x3b8fd6, amount: 1.0, style: 'gel' }, temp: 23.0, tint: { color: 0xcfe6f2, opacity: 0.22 } },
+    obs: { type: 'precipitate', precip: { color: 0x3b8fd6, name: 'açık mavi', amount: 1.0, style: 'gel' }, temp: 23.0, tint: { color: 0xcfe6f2, opacity: 0.22 } },
     evidence: { need: ['PRECIP'], support: ['COLOR'], wrong: ['GAS', 'SMOKE'] },
-    okText: 'Mavi çözeltide jel kıvamında mavi bir katı (çökelek) oluştu ve dibe çöktü; üstteki sıvının rengi açıldı.',
+    okText: 'Mavi çözeltide jel kıvamında açık mavi bir katı (çökelek) oluştu ve dibe çöktü; üstteki sıvının rengi açıldı.',
     before: { 'Cu2+': 1, 'NO3-': 2, 'Na+': 2, 'OH-': 2 },
     after: { 'Cu(OH)2(k)': 1, 'Na+': 2, 'NO3-': 2 },
     distractors: ['NaNO3(k)', 'H2O', 'Cu2+', 'OH-'],
-    afterHint: 'Mavi renkli bir katı oluştu. Bakır(II) iyonu hangi iyonlarla bir araya gelip katı oluşturmuş olabilir?',
+    afterHint: 'Açık mavi renkli bir katı oluştu. Bakır(II) iyonu hangi iyonlarla bir araya gelip katı oluşturmuş olabilir?',
     eq: {
       r: [{ c: 1, f: 'Cu(NO₃)₂', s: 'suda', sp: ['Cu2+', 'NO3-'], m: 'fixed' }, { c: 2, f: 'NaOH', s: 'suda', sp: ['Na+', 'OH-'], m: 'added' }],
       p: [{ c: 1, f: 'Cu(OH)₂', s: 'k', sp: ['Cu(OH)2(k)'], m: 'solid' }, { c: 2, f: 'NaNO₃', s: 'suda', sp: ['Na+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'Cu', from: 'Cu2+', name: 'bakır' }, { el: 'Na', from: 'Na+', name: 'sodyum', spectator: true }],
-    quiz: { q: 'Dipte biriken mavi katıyı hangi tanecik oluşturur?', ans: 'Cu(OH)2(k)' }
+    quiz: { q: 'Dipte biriken açık mavi katıyı hangi tanecik oluşturur?', ans: 'Cu(OH)2(k)' }
   });
 
   def({

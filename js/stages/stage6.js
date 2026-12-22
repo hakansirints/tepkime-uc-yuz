@@ -24,7 +24,7 @@
     sym: () => 'Kaptaki gözlem ve tanecik modeli sana verildi. <b>Sembolik gösterimi</b>, yani denklemin katsayılarını ve hâllerini sen tamamlayacaksın.'
   };
   const COLOR_WORDS = ['sarı', 'beyaz', 'mavi', 'turkuaz', 'yeşil', 'krem', 'kahve', 'turuncu', 'siyah', 'kırmızı', 'gri', 'mor', 'pembe'];
-  const PRECIP_COLOR = { pbno32_ki: 'parlak sarı', agno3_hcl: 'beyaz', cuno32_naoh: 'mavi', cacl2_na2co3: 'beyaz', agno3_ki: 'açık sarı', cuno32_na2co3: 'mavi-yeşil' };
+  const PRECIP_COLOR = { pbno32_ki: 'parlak sarı', agno3_hcl: 'beyaz', cuno32_naoh: 'açık mavi', cacl2_na2co3: 'beyaz', agno3_ki: 'açık sarı', cuno32_na2co3: 'mavi-yeşil' };
 
   // merdiven simgeleri: göz (makroskobik) · atom (tanecik) · formül (sembolik) · kilit
   const SV = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -41,7 +41,7 @@
   const SMALL_ICO = SV('<path d="M6 6l12 12M18 6L6 18"/>');
   function macroSentence(r) {
     const o = r.obs;
-    if (o.type === 'precipitate') return `Karışımda ${precipName(r) || 'renkli'} bir katı (çökelek) oluşur ve yavaş yavaş kabın dibine çöker.`;
+    if (o.type === 'precipitate') return `Karışımda ${precipName(r) || 'renkli'} bir katı (çökelek) oluşur.`; // çökme süresi yazılmaz: jelimsi çökelek bir süre askıda kalabilir
     if (o.type === 'gas') return r.fixed.solid ? 'Katı parçaların yüzeyinden gaz kabarcıkları çıkar, katı zamanla küçülür.' : 'Karışımda gaz kabarcıkları oluşur.';
     if (o.type === 'smoke') return 'Kabın ağzında beyaz bir duman oluşur, karışım ısınır.';
     return 'Karışım berrak kalır; termometre sıcaklığın arttığını gösterir.';
@@ -283,12 +283,17 @@
     },
     /** Katı molekül değildir: simge örgünün formül birimini gösterir */
     unitNote(crys) { return `Bağımsız bir ${T.speciesLabel(crys).replace(/\(k\)$/, '')} molekülü değildir; simge, örgünün <b>formül birimini</b> temsil eder.`; },
+    /** Görev 2 sonucu: ne oluşur + deneyde ne gözlenir. Çökeleğin rengi gözlemdir: modeldeki atom renklerinden çıkarılamaz (off: öğrenci başka renk yazdı) */
+    colorNote(r, off) {
+      const pn = r.obs.type === 'precipitate' && precipName(r), k = T.eqTerms(r).find((t) => t.side === 'p' && t.s === 'k');
+      return pn && k ? `${k.f} katısı oluşur; deneyde ${pn} çökelek gözlenir.<span class="s6-col">🎨 ${off ? 'Yazdığın renk gözlenenden farklı. ' : ''}Renk modelden çıkarılamaz, gözlemle öğrenilir.</span>` : '';
+    },
     note(t, r) {
       const crys = Object.keys(r.after).find((sid) => T.SPECIES[sid].kind === 'crystal'), pn = precipName(r);
       // seyirci iyonlar ve net iyon denklemi yalnız model doğru kurulunca yazılır; önceden görünse seçilecek iyonları söyler
       const { sp, salt } = this.spect(r), net = T.netIon(r);
       return t.miss === 'mic' ? (crys ? `${T.speciesLabel(crys)} kristali, kapta gördüğün ${pn ? pn + ' ' : ''}katıdır; denklemde (k) ile yazılır. ${this.unitNote(crys)} ${sp.length ? `${salt ? salt + ' suda çözünür: ' : ''}${sp.join(' ve ')} değişmeden çözeltide kalır: <b>seyirci iyonlardır</b>.` : ''}${net ? `<br><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span>` : ''}` : 'Modeldeki tanecikler, kapta gördüklerini ve denklemi tanecik düzeyinde anlatır.')
-        : t.miss === 'mac' ? (crys ? `Modeldeki kristal ve denklemdeki (k) sembolü, kapta ${pn ? pn + ' ' : ''}bir katı olarak görünür.` : macroSentence(r))
+        : t.miss === 'mac' ? (crys ? `Modeldeki kristal ve denklemdeki (k) sembolü, kapta bir katı olarak görünür: ${this.colorNote(r)}` : macroSentence(r))
           : 'Katsayılar modeldeki tanecik sayılarıyla, hâl sembolleri kapta gördüklerinle eşleşir.';
     },
     /** Sıradaki göreve / son aşamaya geçiş düğmesi */
@@ -740,8 +745,11 @@
     },
 
     /* ---------- Görev 2: makroskobik eksik ----------
-       Öğrenci gözlemi kendi cümlesiyle yazar (üretim). Ölçütler: Ne oluşur? · Rengi? (çökelekte) · Nerede? (isteğe bağlı).
-       İki denemeden sonra "Seçeneklerden seç" açılır; kimse takılı kalmaz. */
+       Öğrenci gözlemi kendi cümlesiyle yazar (üretim). Ölçütler: Ne oluşur? · Rengi? ve Nerede? (çökelekte, isteğe bağlı).
+       Renk denklemden ve modelden çıkarılamaz: istenmez, yanlış yazılırsa da yanıt geçer; gerçek renk sonuçta gösterilir.
+       İki farklı yanlış yanıttan sonra "Seçeneklerden seç" açılır; kimse takılı kalmaz.
+       Kayıt: yz yazarak, sc seçenekle deneme sayısı; yol = 'kendi' (ilk cümlesi doğru) · 'ipucu' (ipucundan sonra kendi
+       cümlesiyle) · 'secenek' (seçenekleri açtıktan sonra). Özet ve rapor bunu T.predictNote ile yazar. */
     predictCheck(text, r) {
       const ev = r.evidence || { need: [], wrong: [] }, type = r.obs.type;
       const pos = (spec) => spec.split('|').some((g) => T.Eval.mention(text, g) === 'pos');
@@ -761,7 +769,7 @@
         }
         res.where = /dib|dipte|çök/.test(norm) ? 'y' : null;
       }
-      res.pass = res.words >= 3 && res.kind === 'y' && (res.color === null || res.color === 'y');
+      res.pass = res.words >= 2 && res.kind === 'y'; // "Katı oluşur." yeterlidir
       return res;
     },
     taskMacro(r) {
@@ -774,7 +782,7 @@
       const grid = h('div.grid-tasks.k3a', null, mi.col, s.col, q.col);
       A.appendChild(grid);
       mi.mount();
-      const type = r.obs.type, correct = macroSentence(r);
+      const type = r.obs.type, correct = macroSentence(r), solid = type === 'precipitate';
       const rec0 = S.data.tasks6.macro;
       const fb = h('div');
       const showResult = () => {
@@ -787,20 +795,28 @@
         const p = V().addPanel(el, { near: 0.005, minDist: 0.1, labelRoom: 0, fitPad: 1.05 });
         this.panels.push(p); this.macros.push(new T.MacroView(p, r, 'after'));
       };
+      // geçiş düğmesi kartın altında durur: sonuç yazısı uzasa da görünür kalır
+      const ilerle = () => {
+        const ft = h('div.s6-foot.s6-qfoot', null, h('div.s6-msg'));
+        A.appendChild(ft);
+        this.afterSuccess(ft);
+        ft.lastElementChild.classList.remove('block'); ft.lastElementChild.style.marginTop = '';
+        this.reveal(fb);
+      };
       const success = (msg) => {
         T.Audio.success();
         const qf = A.querySelector('.s6-qfoot'); if (qf) qf.remove();
         fb.innerHTML = '';
-        fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Doğru tahmin</b>' + msg + ' İşte deneyin sonucu:' }));
+        fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Doğru tahmin</b>' + msg }));
         showResult();
-        this.afterSuccess(fb);
+        ilerle();
       };
       // daha önce doğru yapıldıysa sonucu göster
       if (rec0 && rec0.ok && rec0.id === r.id) {
         this.taskBar(q.box, 'Gözlem tahmini tamam', `Tahminin doğruydu.`);
-        fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Doğru tahmin</b>' + correct }));
+        fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Doğru tahmin</b>' + (this.colorNote(r) || correct) }));
         showResult();
-        this.afterSuccess(fb);
+        ilerle();
         return;
       }
       this.taskBar(q.box, 'Kapta ne gözlenir? Kendi cümlenle yaz',
@@ -815,14 +831,14 @@
       });
       const crit = h('div.s6-crit');
       const chips = [{ k: 'kind', t: 'Ne oluşur?' }];
-      if (type === 'precipitate' && precipName(r)) chips.push({ k: 'color', t: 'Rengi?' });
+      if (type === 'precipitate' && precipName(r)) chips.push({ k: 'color', t: 'Rengi?', opt: true });
       if (type === 'precipitate') chips.push({ k: 'where', t: 'Nerede?', opt: true });
       const renderCrit = (res) => {
         crit.innerHTML = '';
         chips.forEach((c) => {
-          const v = res ? res[c.k] : null;
+          const v = res && c.k !== 'color' ? res[c.k] : null; // renk değerlendirilmez
           const cls = v === 'y' ? '.y' : (v === 'n' || v === 'x') && !c.opt ? '.n' : c.opt ? '.opt' : '';
-          const txt = v === 'y' ? '✓ ' + (c.k === 'kind' ? 'Ne oluşur' : c.k === 'color' ? 'Rengi' : 'Nerede') : v === 'x' ? '✗ Rengi' : c.t + (c.opt ? ' (isteğe bağlı)' : '');
+          const txt = v === 'y' ? '✓ ' + (c.k === 'kind' ? 'Ne oluşur' : 'Nerede') : c.t + (c.opt ? ' (isteğe bağlı)' : '');
           crit.appendChild(h('span' + cls, { text: txt }));
         });
       };
@@ -833,7 +849,7 @@
       q.box.append(
         h('div.rep-h.macro.s6q', null, h('b', { text: 'Makroskobik' })),
         h('div.s6-qt', { text: 'Bu iki çözelti karışınca kapta ne görürsün?' }),
-        ta, crit, fb, optWrap);
+        ta, crit, solid ? h('p.s6-cn', { text: '🎨 Modeldeki renkler atomları ayırt etmek içindir; maddenin gerçek rengini göstermez.' }) : null, fb, optWrap);
       // düğme satırı Görev 1'deki gibi ızgaranın altında: telefonda kartlar kayarken hep görünür
       const qFoot = h('div.s6-foot.s6-qfoot', null, h('div.s6-msg'), alt, chk);
       A.appendChild(qFoot);
@@ -843,40 +859,56 @@
         heat: 'Denklemde ne katı ne gaz var. Gözle görülmeyen bir değişimi hangi ölçüm aracı gösterir?',
         smoke: 'Denklemde katı hâlde oluşan madde kabın ağzında nasıl görünür?'
       };
+      // yol kaydı; eski kayıtta (yz yoksa) önceki denemeler yazarak yapılmış sayılır
+      const say = (ok, sec) => {
+        const rec = this.record(ok);
+        if (rec.yz == null) rec.yz = rec.tries - 1;
+        if (sec) rec.sc = (rec.sc || 0) + 1; else rec.yz++;
+        if (ok) rec.yol = sec || rec.gor ? 'secenek' : rec.yz > 1 ? 'ipucu' : 'kendi';
+        S.save();
+        return rec;
+      };
       chk.addEventListener('click', () => {
         const res = this.predictCheck(ta.value, r);
         fb.innerHTML = '';
-        if (res.words < 3) {
+        // değişmeyen yanlış cümle yeni deneme sayılmaz (seçenekler düşünmeden açılmasın)
+        const son = S.data.tasks6.macro, nt = U.normTR(ta.value).trim();
+        if (!res.pass && son && son.id === r.id && son.last && son.last === nt) {
+          renderCrit(res);
+          fb.appendChild(h('div.feedback.warn', { html: '<b>Aynı cümle</b>Cümleni değiştirip yeniden dene. ' + (KIND_HINT[type] || '') }));
+          this.reveal(fb);
+          return;
+        }
+        if (res.words < 3 && !res.pass) {
           fb.appendChild(h('div.feedback.warn', { html: '<b>Biraz daha ayrıntı</b>Tahminini tam bir cümleyle yaz: Karışınca kapta ne oluşur?' }));
           return;
         }
         renderCrit(res);
-        const rec = this.record(res.pass);
-        rec.text = ta.value; S.save();
-        if (res.pass) { success(res.where === 'y' ? 'Ne oluştuğunu, rengini ve nereye çöktüğünü doğru yazdın.' : 'Modelde ve denklemde gördüğünü kapta gözlenecek değişime çevirdin.'); return; }
+        const rec = say(res.pass);
+        rec.text = ta.value; rec.last = nt; S.save();
+        if (res.pass) { success(solid ? this.colorNote(r, res.color === 'x') : 'Modelde ve denklemde gördüğünü kapta gözlenecek değişime çevirdin.'); return; }
         T.Audio.error();
-        const msg = res.kind !== 'y' ? (KIND_HINT[type] || 'Modelde tepkime öncesi ve sonrası aynı mı? Yeni bir tür oluşuyor mu?')
-          : res.color === 'x' ? 'Katı oluştuğu doğru ama renk tutmuyor. Kristali oluşturan iyonlara bak: bu iyonu içeren katılar laboratuvarda hangi renkte görünür?'
-            : 'Katı oluştuğu doğru. Peki rengi ne? Tanecik modelinde kristali oluşturan iyonlara bak.';
+        const msg = KIND_HINT[type] || 'Modelde tepkime öncesi ve sonrası aynı mı? Yeni bir tür oluşuyor mu?';
         fb.appendChild(h('div.feedback.warn', { html: '<b>Tekrar düşün</b>' + msg }));
         if (rec.tries >= 2) alt.hidden = false;
         this.reveal(fb);
       });
       // yedek: seçenekler (2 denemeden sonra)
-      const opts = [correct, 'Karışımda gaz kabarcıkları oluşur.', 'Karışım berrak kalır; termometre sıcaklığın arttığını gösterir.', 'Hiçbir değişim olmaz; çözeltiler yalnızca birbirine karışır.'];
-      if (type === 'precipitate') opts.splice(1, 0, `Karışımda ${precipName(r) === 'beyaz' ? 'sarı' : 'beyaz'} bir katı oluşur ve dibe çöker.`);
+      // seçeneklerde renk geçmez (modelden bulunamaz) ve dördü benzer uzunluktadır (doğru yanıt uzunluğundan belli olmasın)
+      const right = solid ? 'Karışımda bir katı (çökelek) oluşur.' : correct;
+      const opts = [right, 'Karışımda gaz kabarcıkları oluşur.', 'Karışım berrak kalır ve ısınır.', 'Karışımda hiçbir değişim olmaz.'];
       T.shuffleSeed(opts, r.no + 11).forEach((txt) => {
         const b = h('button.opt', { text: txt });
         b.addEventListener('click', () => {
           optWrap.querySelectorAll('.opt').forEach((x) => x.classList.remove('wrong'));
-          const ok = txt === correct;
-          this.record(ok);
-          if (ok) { success('Modelde ve denklemde <b>(k)</b> ile gösterilen kristal, kapta gözle görülen katıdır.'); return; }
+          const ok = txt === right;
+          say(ok, true);
+          if (ok) { success(this.colorNote(r) || 'Modelde ve denklemde gördüğünü kapta gözlenecek değişime çevirdin.'); return; }
           b.classList.add('wrong'); T.Audio.error();
         });
         optWrap.appendChild(b);
       });
-      alt.addEventListener('click', () => { optWrap.hidden = false; alt.hidden = true; ta.hidden = true; crit.hidden = true; chk.hidden = true; fb.innerHTML = ''; });
+      alt.addEventListener('click', () => { const g = S.data.tasks6.macro; if (g) { g.gor = true; S.save(); } optWrap.hidden = false; alt.hidden = true; ta.hidden = true; crit.hidden = true; chk.hidden = true; fb.innerHTML = ''; });
       if (rec0 && rec0.id === r.id && rec0.tries >= 2) alt.hidden = false;
     },
 
@@ -965,5 +997,12 @@
     }
   };
   T.macroSentence = macroSentence;
+  /** Gözlem tahmininin nasıl bulunduğu (özet ve rapor); eski kayıtlarda bilinmez → '' */
+  T.predictNote = (rec) => {
+    if (!rec || !rec.yol) return '';
+    if (rec.yol === 'kendi') return '<strong>yardımsız</strong> (ilk cümlesinde)';
+    if (rec.yol === 'ipucu') return `<strong>ipucuyla</strong> (${rec.yz}. cümlesinde)`;
+    return rec.sc ? `<strong>seçeneklerle</strong> (yazarak ${rec.yz}, seçenekle ${rec.sc} deneme)` : `<strong>seçenekleri gördükten sonra</strong> (${rec.yz}. cümlesinde)`;
+  };
   T.Stage6 = Stage6;
 })(window.TUY);

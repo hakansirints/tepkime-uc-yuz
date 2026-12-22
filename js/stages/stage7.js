@@ -41,7 +41,7 @@
   // deneyde gözlenen: makroskobik pencerenin altındaki açıklama
   function macroSentence(r) {
     const o = r.obs;
-    if (o.type === 'precipitate') return 'Karışımda bir katı (çökelek) oluşur ve yavaş yavaş kabın dibine çöker.';
+    if (o.type === 'precipitate') return 'Karışımda bir katı (çökelek) oluşur.';
     if (o.type === 'gas') return r.fixed.solid ? 'Katı parçaların yüzeyinden gaz kabarcıkları çıkar, katı zamanla küçülür.' : 'Karışımda gaz kabarcıkları oluşur.';
     if (o.type === 'smoke') return 'Kabın ağzında beyaz bir duman oluşur, karışım ısınır.';
     return 'Karışım berrak kalır; termometre sıcaklığın arttığını gösterir.';
@@ -603,7 +603,7 @@
         h('div.sum-card', { html: '<b>3 · Atom takibi</b>' + (d.trackLog.length ? d.trackLog.length + ' atom izlendi' : 'Tamamlandı') }),
         h('div.sum-card', { html: '<b>4 · Modeli sına</b>Model ' + (d.testRuns || 1) + ' kez çalıştırıldı' + (S.modelState() === 'ok' ? '' : '<br>' + MODEL_CHANGED) }),
         h('div.sum-card', { html: '<b>5 · Üç gösterim</b>Makroskobik, tanecik ve sembolik gösterimler ilişkilendirildi' }),
-        h('div.sum-card', { html: `<b>6 · Gösterimler arasında geçiş yap</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme` }),
+        h('div.sum-card', { html: `<b>6 · Gösterimler arasında geçiş yap</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme${T.predictNote(t6.macro) ? '<br>Gözlem tahmini: ' + T.predictNote(t6.macro) : ''}` }),
         h('div.sum-card', { html: '<b>7 · Hatalı modeli geliştir</b>' + esc((d.justification || '').slice(0, 220)) + ((d.justification || '').length > 220 ? '…' : '') })));
       det.appendChild(h('ul.rules', null,
         h('li.pass', { text: 'Kimyasal tepkimeyi gözlenebilir kanıtlarla (gaz çıkışı, çökelek oluşumu, sıcaklık değişimi, renk değişimi, duman) tanırım.' }),
@@ -658,7 +658,7 @@
         <h2>3 · Atom takibi</h2><p>${microTxt}</p>
         <h2>4 · Modeli sına</h2><p>${S.modelState() === 'ok' ? 'Beş ölçüt sağlandı: ' + T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ') + '.' : MODEL_CHANGED}</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>
         <h2>5 · Üç gösterim</h2><p class="pr-eq">${eq}</p>
-        <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>
+        <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>${T.predictNote(t6.macro) ? `<p class="pr-m">Gözlem tahmini: ${T.predictNote(t6.macro)}.</p>` : ''}
         <h2>7 · Hatalı modeli geliştir: gerekçem</h2><p>${esc(d.justification || '')}</p>
         <p class="pr-m">Otomatik sözcük eşleşmesi yalnızca ipucudur; yanıtın doğruluğunu öğretmen değerlendirir.</p>
         <table class="pr-rub"><tr><th>Ölçüt · 0 yok/yanlış · 1 kısmen doğru · 2 doğru ve kanıtla destekli</th><th>Öğretmen</th></tr>${T.Eval.RUBRIC.map((c) => `<tr><td>${c}</td><td class="c">☐ 0 &nbsp; ☐ 1 &nbsp; ☐ 2</td></tr>`).join('')}<tr><td><b>Toplam (8 üzerinden)</b></td><td></td></tr></table>

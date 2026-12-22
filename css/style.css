@@ -3575,6 +3575,13 @@ html.phone-l:not(.phone-p) .s6-ir > .s6-virt { display: block; font-size: 12px; 
   html.phone-l:not(.phone-p) .s6-ir .s6-tri3 { gap: 1px; }
 }
 .s6-net { display: inline-block; }
+/* Görev 2: renk gözlemden öğrenilir, modelden çıkarılmaz */
+.s6-cn { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.s6-col { display: block; margin-top: 5px; }
+.feedback .s6-col b, .s6-col b { display: inline; margin: 0; }
+html.phone-l .s6-cn { font-size: 12px; }
+html.phone-l .s6-done .feedback { font-size: 12.5px; line-height: 1.35; padding: 7px 10px; }
+html.phone-l:not(.phone-p) .s6-done > .rep-h { display: none; }
 /* Görev 1: iyon topunun üstünde simge, köşesinde yük işareti (renk benzerliği tek ipucu kalmasın) */
 .s6m, .s6w-pc .s6m { position: relative; display: block; flex: none; }
 .s6m .sy { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 800 13px/1 Verdana, "DejaVu Sans", sans-serif; text-shadow: 0 0 3px #000, 0 0 2px #000; pointer-events: none; }

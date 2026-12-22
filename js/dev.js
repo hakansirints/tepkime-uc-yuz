@@ -100,6 +100,7 @@
       if (n > 3) d.trackLog = r.track.map(() => true);
       if (n > 4) d.testRuns = 1;
       if (n > 6) ['micro', 'macro', 'sym'].forEach((k) => { d.tasks6[k] = { id: '', tries: 1, ok: true }; });
+      if (n > 6) Object.assign(d.tasks6.macro, { yz: 1, yol: 'kendi' });
     }
     resetStage1();
     if (!labOk) {
@@ -323,7 +324,11 @@
       ['Verilenleri inceleme', async () => (await s6.at(1)).start()],
       ['Tahmin boş', () => s6.work(1)],
       ['Yanlış tahmin', async () => s6.guess(await s6.work(1), 'Karışımda gaz kabarcıkları oluşur.')],
-      ['İki kez yanlış (seçenekler)', async () => { const st = await s6.work(1); s6.guess(st, 'Karışımda gaz kabarcıkları oluşur.'); s6.check(st); }],
+      ['İki kez yanlış (seçenekler)', async () => { const st = await s6.work(1); s6.guess(st, 'Karışımda gaz kabarcıkları oluşur.'); s6.guess(st, 'Hiçbir değişim olmaz kapta.'); }],
+      ['Aynı cümle yeniden gönderildi', async () => { const st = await s6.work(1); s6.guess(st, 'Karışımda gaz kabarcıkları oluşur.'); s6.check(st); }],
+      ['Seçenekler açık', async () => { const st = await s6.work(1); s6.guess(st, 'Karışımda gaz kabarcıkları oluşur.'); s6.guess(st, 'Hiçbir değişim olmaz kapta.'); need(byText('button', /Seçeneklerden/, st.area), 'Seçenek düğmesi yok').click(); }],
+      ['Renk yazılmamış (Katı oluşur.)', async () => s6.guess(await s6.work(1), 'Katı oluşur.')],
+      ['Farklı renk yazılmış', async () => s6.guess(await s6.work(1), 'Kırmızı bir çökelek dibe çöker.')],
       ['Doğru', async () => { const st = await s6.work(1); s6.guess(st, T.macroSentence(st.r)); }],
       'Görev 3 · denklem',
       ['Görev kartı', () => s6.at(2)],
@@ -346,6 +351,8 @@
       ['Çelişkili yanıt uyarısı', () => s7.explain(CONTRA)],
       ['Yanıt gönderildi', () => s7.explain(ANSWER)],
       ['Öğrenme özeti', async () => { const st = await s7.explain(ANSWER); st.showSummary(); }],
+      ['Öğrenme özeti: tahmin ipucuyla', async () => { const st = await s7.explain(ANSWER); S.data.tasks6.macro = { id: '', tries: 2, ok: true, yz: 2, yol: 'ipucu' }; st.showSummary(); }],
+      ['Öğrenme özeti: tahmin seçeneklerle', async () => { const st = await s7.explain(ANSWER); S.data.tasks6.macro = { id: '', tries: 4, ok: true, yz: 2, sc: 2, gor: true, yol: 'secenek' }; st.showSummary(); }],
       ['Model hakkında açık', async () => { await s7.inspect(); need(T.notes, 'Not yok').open(); }]
     ]
   };
