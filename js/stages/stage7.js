@@ -48,6 +48,7 @@
   }
   const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 
+  const MODEL_CHANGED = 'Model, doğrulandıktan sonra değiştirildi; son hâli henüz doğrulanmadı.';
   const Stage7 = {
     enter(body) {
       this.body = body;
@@ -600,7 +601,7 @@
         h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br>' + (T.Stage1.tempNote() ? T.Stage1.tempNote() + '<br>' : '') + '<span class="muted">' + (d.obsTeacher ? 'Öğretmen değerlendirmesi bekliyor' : d.obsTries + ' denemede tamamlandı') + '</span>' }),
         h('div.sum-card', { html: '<b>2 · Modelini oluştur</b>Kullanılan en yüksek destek düzeyi: ' + (hints ? hints + '. düzey' : 'destek kullanılmadı') }),
         h('div.sum-card', { html: '<b>3 · Atom takibi</b>' + (d.trackLog.length ? d.trackLog.length + ' atom izlendi' : 'Tamamlandı') }),
-        h('div.sum-card', { html: '<b>4 · Modeli sına</b>Model ' + (d.testRuns || 1) + ' kez çalıştırıldı' }),
+        h('div.sum-card', { html: '<b>4 · Modeli sına</b>Model ' + (d.testRuns || 1) + ' kez çalıştırıldı' + (S.modelState() === 'ok' ? '' : '<br>' + MODEL_CHANGED) }),
         h('div.sum-card', { html: '<b>5 · Üç gösterim</b>Makroskobik, tanecik ve sembolik gösterimler ilişkilendirildi' }),
         h('div.sum-card', { html: `<b>6 · Gösterimler arasında geçiş yap</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme` }),
         h('div.sum-card', { html: '<b>7 · Hatalı modeli geliştir</b>' + esc((d.justification || '').slice(0, 220)) + ((d.justification || '').length > 220 ? '…' : '') })));
@@ -655,7 +656,7 @@
         <h2>1 · Gözlem</h2><p>“${esc(d.observation || '')}”</p>${T.Stage1.tempNote() ? `<p>${T.Stage1.tempNote()}</p>` : ''}<p class="pr-m">${d.obsTeacher ? '<b>Öğretmen değerlendirmesi bekliyor.</b> Sistem bu gözlemi değerlendiremedi.' : (d.obsTries || 1) + '. denemede kabul edildi.'}</p>
         <h2>2 · Modelini oluştur</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
         <h2>3 · Atom takibi</h2><p>${microTxt}</p>
-        <h2>4 · Modeli sına</h2><p>Beş ölçüt sağlandı: ${T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ')}.</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>
+        <h2>4 · Modeli sına</h2><p>${S.modelState() === 'ok' ? 'Beş ölçüt sağlandı: ' + T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ') + '.' : MODEL_CHANGED}</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>
         <h2>5 · Üç gösterim</h2><p class="pr-eq">${eq}</p>
         <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>
         <h2>7 · Hatalı modeli geliştir: gerekçem</h2><p>${esc(d.justification || '')}</p>

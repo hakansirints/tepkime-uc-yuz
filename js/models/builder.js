@@ -17,7 +17,7 @@
   class Builder {
     /**
      * opts: {reaction, pool:[sid], model:{before,after}, lockBefore, showCounter, hints:true,
-     *        onChange(model), rightTop(el)}
+     *        onChange(model), rightTop(el), modelNote() → korunum kutusunun altındaki sınama durumu}
      */
     constructor(container, opts) {
       this.o = opts;
@@ -336,7 +336,7 @@
       const qRow = `<div class="cnt-r chg${showSt && !qOk ? ' mis' : ''}"><span class="pm" aria-hidden="true">±</span><span><b>Toplam yük</b></span><span class="n">${T.fmtCharge(qb)}</span><span class="ar">→</span><span class="n">${T.fmtCharge(qa)}</span><span class="st">${showSt ? (qOk ? '✓' : '≠') : ''}</span></div>`;
       const status = idle ? '<div class="cnt-status idle">Henüz tanecik eklemedin</div>' : !showSt ? '' : (mis.length
         ? `<div class="cnt-status bad">⚠️ Eşit değil: ${mis.join(', ')}</div>`
-        : '<div class="cnt-status">⚖️ Atomlar ve yük korunuyor</div>');
+        : '<div class="cnt-status">⚖️ Atomlar ve yük korunuyor</div>' + (this.o.modelNote ? this.o.modelNote() : ''));
       this.counterEl.innerHTML = status + `<div class="cnt-rows"><div class="cnt-hd"><span></span><span>Atom</span><span>Önce</span><span></span><span>Sonra</span><span></span></div>${rows}${qRow}</div>`;
     }
     _renderHints() {

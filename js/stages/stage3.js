@@ -9,6 +9,12 @@
   const LAY = { gap: 0.9, aspect: 1.6 }; // canlandırmanın (Rearranger) yerleşimiyle aynı: geçişte tanecikler yerinden oynamaz
 
   const ANIM_NOTE = 'Bu canlandırma, atomların korunmasını açıklayan olası bir modeldir; tepkimenin gerçek basamaklarını birebir göstermez.';
+  // Atom takibi sınanmamış modelle yapılır: uyarı bütün adımlarda görünür, model doğrulanınca kalkar
+  const DRAFT = 'Bu senin henüz bilimsel ölçütlerle sınanmamış taslak modelin.';
+  const draftNote = (cls) => {
+    const st = S.modelState();
+    return st === 'ok' ? null : h('p.trk-draft.' + cls, { html: '<span aria-hidden="true">📝</span> ' + (st === 'bad' ? 'Bu modelin son sınamada bilimsel ölçütleri geçmedi.' : DRAFT) });
+  };
   const Stage3 = {
     enter(body) {
       const r = S.reaction;
@@ -42,8 +48,11 @@
       // Önce → Sonra oku: canlandırma sırasında sarı, görev bitince yeşil
       this.arrow = U.trkArrow();
       this.side = h('div.side-card.trk-side');
+      // uyarının yeri: geniş ekranda görev kartı, dikey telefonda kartların üstü, yatay telefonda alt şerit (CSS biri dışında gizler)
+      const dp = draftNote('d-p'), dl = draftNote('d-l');
+      if (dp) body.appendChild(dp);
       body.appendChild(h('div.grid-track.track-a', null, h('div.track-main', null, this.pBefore, this.arrow, this.pAfter), this.side));
-      this.footer = h('div.ws-footer', null, h('span.grow', { html: 'Atomların izini sürerek <b>atomların yok olmadığını, yeniden düzenlendiğini</b> göreceksin.' }));
+      this.footer = h('div.ws-footer', null, dl, h('span.grow', { html: 'Atomların izini sürerek <b>atomların yok olmadığını, yeniden düzenlendiğini</b> göreceksin.' }));
       body.appendChild(this.footer);
 
       this.vb = V().addPanel(this.pBefore, { fitPad: 1.2, onPick: (hit) => this.pickBefore(hit) });
@@ -152,6 +161,7 @@
           [{ text: '← Modeline dön (Aşama 2)', cls: '.primary', onclick: () => T.App.go(2) }]);
       }
     },
+    _clearSide() { this.side.innerHTML = ''; const n = draftNote('d-s'); if (n) this.side.appendChild(n); },
     /* Görev kartı (solda): küçük başlık + büyük görev cümlesi + 3 adım + dönüt + renk anahtarı.
        Telefonda aynı kart "Görev" sekmesidir. */
     renderSide() {
@@ -161,7 +171,7 @@
         'İşaretlenen atomu takip et: <b>▶ Oynat</b> ile izle.',
         'Son durumda aynı atomun hangi tanecikte olduğunu seç.'
       ];
-      this.side.innerHTML = '';
+      this._clearSide();
       // başlık sarmalayıcısı masaüstünde görünmez (display: contents); yatay telefonda görev cümlesi ile "Görev 1/2" tek satırda
       this.side.appendChild(h('div.trk-hd', null,
         h('h3', { text: `🎯 Görev ${this.ti + 1}/${this.tasks.length}` }),
@@ -431,7 +441,7 @@
       this._doneCap = '';
       if (this.ti + 1 < this.tasks.length) { this.ti++; this.startTask(); return; }
       T.App.complete(3);
-      this.side.innerHTML = '';
+      this._clearSide();
       this.side.appendChild(h('h3', { html: '✅ Atom takibi tamamlandı' }));
       this.side.appendChild(h('div.feedback.ok', { html: '<b>Ne öğrendin?</b>Kimyasal tepkimelerde <b>atom türleri</b> ve <b>her türün toplam atom sayısı</b> korunur. Atomlar farklı biçimlerde bir araya gelerek yeni kimyasal türler oluşturabilir. <b>Toplam elektriksel yük</b> de korunur. Bazı iyonlar ise hiç değişmeden çözeltide kalır.' + (T.gasNote(S.reaction) ? '<br>' + T.gasNote(S.reaction) : '') }));
       const nb = h('button.btn.success.block.pulse.trk-acts.in-strip', { text: 'Modeli sına →' });

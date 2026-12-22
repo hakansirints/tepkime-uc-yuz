@@ -39,7 +39,14 @@
       this.renderCriteria(null);
       this.showStart();
       T.App.task({ target: this.side, text: 'Modelini çalıştır ve sına', hint: 'Sağdaki <b>▶ Modeli çalıştır</b> düğmesine bas; sonra hangi ölçütlerin geçtiğine bak.' });
-      if (S.data.done[4]) {
+      const st = S.modelState();
+      if (st === 'changed') {
+        this.setStat('chg', '✎ Modelin değişti. Yeniden sına.');
+        this.setActions(this.runBtn);
+      } else if (st === 'bad') {
+        this.setStat('bad', '✗ Son sınamada ölçütleri geçmedi');
+        this.setActions(this.runBtn, this.editLink());
+      } else if (S.data.done[4]) {
         this.setStat('ok', '✓ Bu aşamayı tamamladın');
         this.setActions(this.nextButton(), this.rerunLink());
       } else {
@@ -48,8 +55,13 @@
       }
       void r;
     },
-    setStat(kind, text) { this.statEl.className = 't4-stat ' + kind; this.statEl.textContent = text; },
+    setStat(kind, text, sub) { this.statEl.className = 't4-stat ' + kind; this.statEl.textContent = text; if (sub) this.statEl.appendChild(h('small', { text: sub })); },
     setActions(...els) { this.actEl.innerHTML = ''; els.forEach((e) => e && this.actEl.appendChild(e)); },
+    editLink() {
+      const b = h('button.t4-link', { text: '✎ Modeli düzenle' });
+      b.addEventListener('click', () => this.showEdit());
+      return b;
+    },
     rerunLink() {
       this.runBtn = h('button.t4-link', { text: '↺ Yeniden çalıştır' });
       this.runBtn.addEventListener('click', () => this.run());
@@ -120,8 +132,9 @@
       // kısa açıklama (öğreticinin yönlendiren sorusu) — kutusuz, küçük yazı
       this.fbEl.innerHTML = '';
       if (!res.pass) this.fbEl.appendChild(h('p.t4-note', { html: res.fb.text }));
+      S.data[res.pass ? 'modelOk' : 'modelBad'] = S.modelSig(); S.save();
       if (res.pass) {
-        this.setStat('ok', '✓ Beş ölçüt de sağlandı');
+        this.setStat('ok', '✓ Model doğrulandı', 'Beş ölçüt de sağlandı');
         // denkleştirme tek başına kanıt değildir: model gözlemlerle karşılaştırılır
         this.fbEl.appendChild(h('p.t4-note', { text: 'Dengeli bir model, deneyde olanı tek başına kanıtlamaz; modelini 1. aşamadaki gözlemlerinle karşılaştır.' }));
         T.Audio.success();
@@ -149,6 +162,7 @@
       const r = S.reaction;
       this.builder = new T.Builder(body, {
         reaction: r, pool: T.shuffleSeed(r.pool, r.no), model: S.data.model, showCounter: true,
+        modelNote: () => T.modelNote('Bitince yeniden sına.', 'Bitince yeniden sına.'),
         onChange: () => S.save()
       });
       const back = h('button.btn.primary', { text: '▶ Düzenlenmiş modeli sına' });

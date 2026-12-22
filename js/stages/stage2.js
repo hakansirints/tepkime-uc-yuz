@@ -3,6 +3,21 @@
   'use strict';
   const U = T.U, h = U.h, S = T.State;
 
+  const FOOT = {
+    draft: 'Taslak modelin 4. aşamada sınanacak.', ok: 'Modelin 4. aşamada doğrulandı.',
+    bad: 'Modelin ölçütleri geçmedi. Düzenleyip yeniden sına.', changed: 'Modelin değişti. 4. aşamada yeniden sına.'
+  };
+  /** Korunum kutusunun altındaki not: "korunuyor" ile "doğrulandı" karışmasın */
+  T.modelNote = (first, again) => {
+    const st = S.modelState(), x = {
+      draft: ['📝 Taslak: henüz sınanmadı', 'Korunum, modelin doğru olduğunu tek başına göstermez. ' + first],
+      changed: ['✎ Modelin değişti', 'Son hâli henüz doğrulanmadı. ' + again],
+      bad: ['✗ Son sınamada ölçütleri geçmedi', 'Korunum, modelin doğru olduğunu tek başına göstermez. Modelini düzenle.'],
+      ok: ['✓ Model doğrulandı', '4. aşamada beş ölçüt de sağlandı.']
+    }[st];
+    return `<div class="cnt-note ${st}"><b>${x[0]}</b><span>${x[1]}</span></div>`;
+  };
+
   const Stage2 = {
     enter(body) {
       const r = S.reaction;
@@ -13,6 +28,7 @@
         pool: shuffle(r.pool, r.no),
         model: d.model,
         showCounter: true,
+        modelNote: () => T.modelNote('4. aşamada sınanacak.', '4. aşamada yeniden sına.'),
         twoCard: true,
         onChange: () => { S.save(); this.updateFooter(); this.noteTips(); },
         onPlayed: () => this.updateFooter()
@@ -42,7 +58,7 @@
       const m = S.data.model;
       const nb = Object.keys(m.before).length, na = Object.keys(m.after).length;
       this.nextBtn.disabled = !(nb && na);
-      this.statusTxt.textContent = nb && na ? 'Modelin 4. aşamada sınanacak.' : '';
+      this.statusTxt.textContent = nb && na ? FOOT[S.modelState()] : '';
       const R = this.builder.regEl;
       if (!nb) T.App.task({ step: [1, 3], target: R.before, text: 'Tepkime öncesindeki tanecikleri yerleştir',
         hint: 'Havuzdan kartları <b><span class="sn r-before">1</span>Tepkime öncesi</b> bölümüne ekle. Karıştırmadan önce kaplarda hangi tanecikler vardı?' });

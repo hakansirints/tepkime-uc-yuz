@@ -131,6 +131,12 @@
     if (a[k] > 1) a[k]--; else if (Object.keys(a).length > 1) delete a[k]; else a[k]++;
     return a;
   }
+  function hclModel() { // H⁺ ve Cl⁻ yerine HCl molekülü: atom ve yük korunur ama model yanlıştır
+    const b = Object.assign({}, R0().before), n = Math.min(b['H+'] || 0, b['Cl-'] || 0);
+    need(n && R0().pool.includes('HCl'), 'Bu deneyde HCl kartı yok');
+    ['H+', 'Cl-'].forEach((k) => { b[k] -= n; if (!b[k]) delete b[k]; }); b.HCl = n;
+    return b;
+  }
   function without(o, el, spare) { // içinde bu atom olan tanecikler çıkarılmış
     const a = {}; Object.keys(o).forEach((k) => { if (!hasEl(k, el)) a[k] = o[k]; });
     if (!Object.keys(a).length) { const x = Object.keys(spare).find((k) => !hasEl(k, el)); a[x || 'H2O'] = 1; }
@@ -235,6 +241,9 @@
       ['Yarım (yalnız öncesi)', async () => { await open(2); setModel(R0().before, {}); T.App.go(2, true); }],
       ['Hatalı model (tanecik eksik)', async () => { await open(2); setModel(R0().before, missingOne(R0())); T.App.go(2, true); }],
       ['Doğru model', async () => { await open(2); setModel(R0().before, R0().after); T.App.go(2, true); }],
+      ['HCl’li taslak (korunuyor, yanlış)', async () => { const m = hclModel(); await open(2); setModel(m, R0().after); T.App.go(2, true); }],
+      ['Doğrulanmış modele dönüş', async () => { await open(5); T.App.go(2, true); }],
+      ['Doğrulandıktan sonra değişti', async () => { await open(5); setModel(R0().before, missingOne(R0())); T.App.go(2, true); }],
       ['Canlandırma bitti', async () => { await open(2); setModel(R0().before, R0().after); T.App.go(2, true); await wait(60); const b = T.Stage2.builder; b.playMid(); await wait(60); skip(b.rearr); }]
     ],
     3: [
@@ -246,6 +255,7 @@
       ['Doğru tanecik', async () => { await s3.task(0); s3.solve(); }],
       ['Son görev başı', () => s3.task(R0().track.length - 1)],
       ['Aşama bitti', async () => { const st = await s3.task(R0().track.length - 1); s3.solve(); st.finishTask(true); }],
+      ['Doğrulanmış modelle (uyarı yok)', async () => { await open(5); T.App.go(3, true); }],
       'Hatalı modelle gelince',
       ['Modelde bu atom yok', async () => { await open(3); setModel(without(R0().before, R0().track[0].el, R0().after), R0().after); T.App.go(3, true); }],
       ['Atom kayboldu', async () => { await open(3); setModel(R0().before, without(R0().after, R0().track[0].el, R0().before)); T.App.go(3, true); await wait(60); s3.mark(T.Stage3); s3.watch(T.Stage3); }]
@@ -257,7 +267,8 @@
       ['Hatalı: tepkime olmamış', () => test4(R0().before)],
       ['Model eksik (sonrası boş)', () => test4({})],
       ['Modeli düzenleme ekranı', async () => { await test4(missingOne(R0())); T.Stage4.showEdit(); }],
-      ['Doğru model', () => test4(R0().after)]
+      ['Doğru model', () => test4(R0().after)],
+      ['Doğrulandıktan sonra değişti', async () => { await open(5); setModel(R0().before, missingOne(R0())); T.App.go(4, true); }]
     ],
     5: [
       ['Başlangıç', () => open(5)],

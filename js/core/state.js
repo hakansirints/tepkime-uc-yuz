@@ -28,6 +28,7 @@
       hintsUsed: { before: 0, after: 0 },
       trackLog: [],
       testRuns: 0,
+      modelOk: '', modelBad: '', // 4. aşamada en son doğrulanan / geçemeyen modelin imzası
       tasks6: {},
       justification: '',
       completedReactions: {}
@@ -58,6 +59,21 @@
       this.data.done[n] = true;
       this.data.maxStage = Math.max(this.data.maxStage, Math.min(7, n + 1));
       this.save();
+    },
+    modelSig() {
+      const side = (o) => Object.keys(o || {}).filter((k) => o[k] > 0).sort().map((k) => k + ':' + o[k]).join(',');
+      const m = this.data.model || {};
+      return side(m.before) + '|' + side(m.after);
+    },
+    /** Öğrenci modelinin durumu: 'draft' sınanmadı · 'ok' doğrulandı · 'bad' son sınamada geçmedi · 'changed' doğrulandıktan sonra değişti */
+    modelState() {
+      const d = this.data, r = this.reaction, sig = this.modelSig();
+      if (d.modelOk && sig === d.modelOk) return 'ok';
+      if (d.modelBad && sig === d.modelBad) return 'bad';
+      if (!d.done[4]) return 'draft';
+      // eski kayıtlarda imza yok: model ölçütleri sağlıyorsa doğrulanmış sayılır
+      if (!d.modelOk && r && T.Eval.checkModel(d.model, { before: r.before, after: r.after }).pass) return 'ok';
+      return 'changed';
     },
     get reaction() { return this.data.reaction ? T.REACTIONS[this.data.reaction] : null; }
   };
