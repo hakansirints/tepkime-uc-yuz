@@ -165,15 +165,17 @@
         if (i) tri.appendChild(h('b', { text: '↓' }));
         tri.appendChild(h('div.s6-tb.' + k + (k === t.miss ? '.q' : ''), null, h('strong', { text: k === t.miss ? '?' : 'Verildi' }), h('span', { text: NM[k] })));
       });
+      // yatay telefonda sol sütunda yer yok: uyarının sağ sütundaki eşi görünür (CSS ikisinden birini gösterir)
+      const virt = () => (r.virtual ? h('p.s6-virt', { role: 'note', html: '⚠️ <b>' + (/kurşun/i.test(r.name) ? 'Kurşun bileşikleri zehirlidir; bu' : 'Bu') + ' deneyi gerçek ortamda kendin yapma.</b> Gerçek laboratuvarda ancak risk değerlendirmesi yapılarak, öğretmen gözetiminde ve atıklar ayrı toplanarak ele alınabilir.' }) : null);
       return h('div.s6-intro', null,
         h('div.s6-ib', null,
           h('span.s6-kick', { text: `Görev ${this.idx + 1} / ${TASKS.length} · ${r.name}` }), r.virtual ? h('span.r-virt', { text: 'Yalnızca sanal deney' }) : null,
           h('h3', { text: t.sub }),
-          r.virtual ? h('p.s6-virt', { text: r.id === 'pbno32_ki' ? 'Kurşun bileşikleri zehirlidir; bu deneyi gerçek ortamda kendin yapma.' : 'Bu deneyi gerçek ortamda kendin yapma.' }) : null,
+          virt(),
           h('p.s6-goal', { html: GOAL[t.miss](r) }),
           h('ol.s6-hs', null, ...hs.map((x, i) => h('li', null, h('i', { text: String(i + 1) }), h('span', { html: x })))),
           go),
-        tri);
+        h('div.s6-ir', null, tri, virt()));
     },
     isDone() { const rec = S.data.tasks6[TASKS[this.idx].key]; return !!(rec && rec.ok && rec.id === this.r.id); },
     /** Öğretmenin üç kutusu: dokununca açılır; "?" iki verilen incelenmeden kilitli */
@@ -268,7 +270,9 @@
     allDone() { return TASKS.every((x) => S.data.tasks6[x.key] && S.data.tasks6[x.key].ok); },
     note(t, r) {
       const crys = Object.keys(r.after).find((sid) => T.SPECIES[sid].kind === 'crystal'), pn = precipName(r);
-      return t.miss === 'mic' ? (crys ? `${T.speciesLabel(crys)} kristali, kapta gördüğün ${pn ? pn + ' ' : ''}katıdır; denklemde (k) ile yazılır. Çözeltide kalan iyonlar değişmez.` : 'Modeldeki tanecikler, kapta gördüklerini ve denklemi tanecik düzeyinde anlatır.')
+      // seyirci iyonlar ve net iyon denklemi yalnız model doğru kurulunca yazılır; önceden görünse seçilecek iyonları söyler
+      const sp = Object.keys(r.after).filter((sid) => T.SPECIES[sid].kind === 'ion' && r.before[sid] === r.after[sid]).map((sid) => T.speciesLabel(sid)), net = T.netIon(r);
+      return t.miss === 'mic' ? (crys ? `${T.speciesLabel(crys)} kristali, kapta gördüğün ${pn ? pn + ' ' : ''}katıdır; denklemde (k) ile yazılır. ${sp.length ? `${sp.join(' ve ')} değişmeden çözeltide kalır: <b>seyirci iyonlardır</b>.` : ''}${net ? `<br><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span>` : ''}` : 'Modeldeki tanecikler, kapta gördüklerini ve denklemi tanecik düzeyinde anlatır.')
         : t.miss === 'mac' ? (crys ? `Modeldeki kristal ve denklemdeki (k) sembolü, kapta ${pn ? pn + ' ' : ''}bir katı olarak görünür.` : macroSentence(r))
           : 'Katsayılar modeldeki tanecik sayılarıyla, hâl sembolleri kapta gördüklerinle eşleşir.';
     },
@@ -523,7 +527,7 @@
         setMsg('ok', `İyonlar ${u > 1 ? u + ' × ' : ''}${lbl} kristaline dönüştü. Şimdi <b>Kontrol et</b>.`);
       });
       const success = () => {
-        setMsg('ok', `<b>✓ Tanecik modeli doğru.</b> ${this.note(TASKS[this.idx], r)} <b>▶</b> ile canlandırabilirsin.`);
+        setMsg('ok', `<b>✓ Tanecik modeli doğru.</b> ${this.note(TASKS[this.idx], r)} · <b>▶</b> ile canlandırabilirsin.`);
         this.afterSuccess(foot);
         const nb = foot.lastElementChild; if (nb) nb.classList.remove('block');
       };
