@@ -3,6 +3,7 @@
 (function (T) {
   'use strict';
 
+  /* safety: maddeye özgü risk, derişimle birlikte. conc: güvenlik kartındaki derişim etiketi (sayısal derişim tanımlı değil) */
   const R = {};
   const list = [];
   function def(o) { R[o.id] = o; list.push(o); o.no = list.length; }
@@ -14,7 +15,8 @@
   def({
     id: 'nahco3_hcl',
     assume: 'Asidin yeterli olduğu varsayılır. Asit az olursa hidrojen karbonatın bir kısmı tepkimeye girmeden kalır ve daha az gaz çıkar.',
-    safety: 'Hidroklorik asit seyreltik olsa da göz ve cildi tahriş eder. Gözlük takılır, kabın ağzına yüz yaklaştırılmaz.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Hidroklorik asit seyreltikken göz ve cildi tahriş edebilir; derişikken ciddi yanık yapar. Gaz çıkarken kabın ağzına yüz yaklaştırılmaz.',
     name: 'Sodyum hidrojen karbonat + Hidroklorik asit',
     fixed: { name: 'Sodyum hidrojen karbonat çözeltisi', state: 'sulu çözelti', vol: 110, color: 0xeef6fb, opacity: 0.2 },
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xf2f8fc, opacity: 0.18 },
@@ -36,7 +38,8 @@
   def({
     id: 'caco3_hcl',
     assume: 'Asidin yeterli olduğu varsayılır. Asit az olursa mermerin bir kısmı tepkimeye girmeden kalır ve daha az gaz çıkar.',
-    safety: 'Hidroklorik asit göz ve cildi tahriş eder. Gaz çıkışı sırasında kabın ağzına yüz yaklaştırılmaz.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Hidroklorik asit seyreltikken göz ve cildi tahriş edebilir; derişikken ciddi yanık yapar. Gaz çıkarken kabın ağzına yüz yaklaştırılmaz.',
     name: 'Kalsiyum karbonat + Hidroklorik asit',
     fixed: { name: 'Kalsiyum karbonat (mermer parçaları)', state: 'katı', vol: 0, solid: { color: 0xf3f1ea, kind: 'marble' } },
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 70, color: 0xf2f8fc, opacity: 0.18 },
@@ -59,13 +62,14 @@
   def({
     id: 'na2co3_hcl',
     assume: 'Asidin yeterli olduğu varsayılır. Asit az olursa karbonat iyonu önce hidrojen karbonata (HCO₃⁻) dönüşür ve gaz çıkışı azalır.',
-    safety: 'Hidroklorik asit göz ve cildi tahriş eder. Köpüklenme olabileceği için kap yarıdan fazla doldurulmaz.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Hidroklorik asit seyreltikken göz ve cildi tahriş edebilir; derişikken ciddi yanık yapar. Sodyum karbonat gözü tahriş eder. Köpüklenme olabileceği için kap yarıdan fazla doldurulmaz.',
     name: 'Sodyum karbonat + Hidroklorik asit',
     fixed: { name: 'Sodyum karbonat çözeltisi', state: 'sulu çözelti', vol: 110, color: 0xeef6fb, opacity: 0.2 },
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 60, color: 0xf2f8fc, opacity: 0.18 },
     obs: { type: 'gas', gas: { rate: 0.95, foam: 0.3, dur: 11 }, temp: 23.2 },
     evidence: { need: ['GAS'], support: ['WARM'], wrong: ['PRECIP', 'SMOKE'] },
-    okText: 'Karışımda yoğun gaz kabarcıkları oluştu. Bu, yeni bir maddenin (bir gazın) oluştuğunu gösterir.',
+    okText: 'Karışımda yoğun gaz kabarcıkları oluştu. Kabarcıklar yeni bir gaz oluştuğuna işaret eder; sıcaklık artışı da bu yorumu destekler.',
     before: { 'Na+': 2, 'CO3 2-': 1, 'H+': 2, 'Cl-': 2 },
     after: { 'Na+': 2, 'Cl-': 2, 'H2O': 1, 'CO2': 1 },
     distractors: ['NaCl(k)', 'HCl', 'H2', 'HCO3-'],
@@ -80,14 +84,15 @@
 
   def({
     id: 'h2o2_ki',
-    safety: 'Hidrojen peroksit göz ve cildi tahriş eder. Köpük taşabilir; geniş bir kap kullanılır ve yüz kaba yaklaştırılmaz.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Hidrojen peroksit seyreltikken göz ve cildi tahriş edebilir; derişikken yakıcıdır ve köpük çok daha hızlı, sıcak çıkar. Köpük taşabilir; geniş bir kap kullanılır ve yüz kaba yaklaştırılmaz.',
     name: 'Hidrojen peroksit + Potasyum iyodür',
     fixed: { name: 'Hidrojen peroksit çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f9f4, opacity: 0.18 },
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 35, color: 0xf6f4ea, opacity: 0.2 },
     obs: { type: 'gas', gas: { rate: 1.0, foam: 1.0, dur: 13 }, temp: 31.5, tint: { color: 0xe7c46a, opacity: 0.42 } },
     evidence: { need: ['GAS'], support: ['WARM', 'FOAM', 'COLOR'], wrong: ['PRECIP', 'SMOKE'] },
     okText: 'Gaz kabarcıkları oluştu (köpük miktarı koşullara bağlıdır) ve karışım ısındı. Potasyum iyodür tepkimeyi hızlandırır ama kendisi harcanmaz.',
-    why: { q: 'Bu gözlem ne anlatıyor?', a: 'Gaz oluştuğunun temel kanıtı kabarcıklardır. <b>Yan olay:</b> kaptaki sarımsı renk, iyodür iyonlarının çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir; ana modelde gösterilmez. İyodür iyonları ana katalitik çevrimde yeniden oluşur.' },
+    why: { q: 'Bu gözlem ne anlatıyor?', a: 'Kabarcıklar gaz oluştuğuna işaret eder; bunu sıcaklık artışıyla birlikte yorumlarız. <b>Yan olay:</b> kaptaki sarımsı renk, iyodür iyonlarının çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir; ana modelde gösterilmez. İyodür iyonları ana katalitik çevrimde yeniden oluşur.' },
     before: { 'H2O2': 2, 'K+': 1, 'I-': 1 },
     after: { 'H2O': 2, 'O2': 1, 'K+': 1, 'I-': 1 },
     distractors: ['H2', 'KNO3(k)', 'CO2', 'H+'],
@@ -107,7 +112,8 @@
   /* ---------------- ISI DEĞİŞİMİ / DUMAN ---------------- */
   def({
     id: 'hcl_naoh',
-    safety: 'Sodyum hidroksit yakıcıdır, hidroklorik asit tahriş edicidir. Cilde değerse bol suyla yıkanır.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Sodyum hidroksit seyreltikken tahriş eder; derişimi arttıkça ağır yanık ve kalıcı göz hasarı yapar. Hidroklorik asit seyreltikken göz ve cildi tahriş edebilir; derişikken ciddi yanık yapar. Derişik çözeltiler karıştırılırsa karışım çok ısınıp sıçrayabilir. Cilde değerse bol suyla yıkanır.',
     name: 'Hidroklorik asit + Sodyum hidroksit',
     fixed: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 90, color: 0xf2f8fc, opacity: 0.18 },
     added: { name: 'Sodyum hidroksit çözeltisi', state: 'sulu çözelti', vol: 70, color: 0xf3f6f8, opacity: 0.18 },
@@ -130,7 +136,8 @@
   def({
     id: 'nh3_hcl',
     virtual: true, // öğrenci gerçek ortamda kendisi yapmaz
-    safety: 'Derişik amonyak ve hidroklorik asit buharları solunum yollarına zarar verir. Bu deneyi gerçek ortamda kendin yapma.',
+    conc: 'Derişik çözelti',
+    safety: 'Bu deneyde çözeltiler derişiktir: buharları solunum yollarına zarar verir, sıvıları ciddi yanık yapar. Bu deneyi gerçek ortamda kendin yapma.',
     name: 'Amonyak + Hidroklorik asit',
     fixed: { name: 'Amonyak çözeltisi', state: 'sulu çözelti', vol: 90, color: 0xf3f6f8, opacity: 0.18 },
     added: { name: 'Hidroklorik asit çözeltisi (derişik)', state: 'sulu çözelti', vol: 50, color: 0xf2f8fc, opacity: 0.18 },
@@ -165,7 +172,7 @@
     id: 'pbno32_ki',
     assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
     virtual: true, // öğrenci gerçek ortamda kendisi yapmaz
-    safety: 'Kurşun bileşikleri zehirlidir. Bu deneyi gerçek ortamda kendin yapma. Ağır metal içeren atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
+    safety: 'Kurşun bileşikleri seyreltik çözeltide de zehirlidir ve kurşun vücutta birikir. Bu deneyi gerçek ortamda kendin yapma. Ağır metal içeren atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Kurşun(II) nitrat + Potasyum iyodür',
     fixed: { name: 'Kurşun(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xf3f6f8, opacity: 0.17 },
@@ -187,7 +194,8 @@
   def({
     id: 'agno3_hcl',
     assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
-    safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Gümüş nitrat seyreltikken de ciltte koyu leke bırakır ve gözü tahriş eder; derişikken yakıcıdır. Hidroklorik asit seyreltikken göz ve cildi tahriş edebilir; derişikken ciddi yanık yapar. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Gümüş nitrat + Hidroklorik asit',
     fixed: { name: 'Gümüş nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Hidroklorik asit çözeltisi', state: 'sulu çözelti', vol: 50, color: 0xf2f8fc, opacity: 0.18 },
@@ -210,7 +218,8 @@
   def({
     id: 'cuno32_naoh',
     assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
-    safety: 'Bakır bileşikleri zararlıdır, sodyum hidroksit yakıcıdır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Bakır(II) nitrat yutulursa zararlıdır ve gözü tahriş eder; derişimi arttıkça risk büyür. Sodyum hidroksit seyreltikken tahriş eder; derişimi arttıkça ağır yanık ve kalıcı göz hasarı yapar. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Bakır(II) nitrat + Sodyum hidroksit',
     fixed: { name: 'Bakır(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0x3aa0e0, opacity: 0.42 },
     added: { name: 'Sodyum hidroksit çözeltisi', state: 'sulu çözelti', vol: 60, color: 0xf3f6f8, opacity: 0.17 },
@@ -232,7 +241,8 @@
   def({
     id: 'cacl2_na2co3',
     assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
-    safety: 'Maddeler göz ve cildi tahriş edebilir. Deneyden sonra eller yıkanır.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Kalsiyum klorür ve sodyum karbonat çözeltileri gözü tahriş eder; derişim arttıkça tahriş artar. Deneyden sonra eller yıkanır.',
     name: 'Kalsiyum klorür + Sodyum karbonat',
     fixed: { name: 'Kalsiyum klorür çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Sodyum karbonat çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xeef6fb, opacity: 0.18 },
@@ -254,7 +264,8 @@
   def({
     id: 'agno3_ki',
     assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
-    safety: 'Gümüş nitrat cilde değerse koyu leke bırakır ve gözü tahriş eder. Eldiven ve gözlük şarttır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Gümüş nitrat seyreltikken de ciltte koyu leke bırakır ve gözü tahriş eder; derişikken yakıcıdır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Gümüş nitrat + Potasyum iyodür',
     fixed: { name: 'Gümüş nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0xf3f6f8, opacity: 0.17 },
     added: { name: 'Potasyum iyodür çözeltisi', state: 'sulu çözelti', vol: 50, color: 0xf3f6f8, opacity: 0.17 },
@@ -276,7 +287,8 @@
   def({
     id: 'cuno32_na2co3',
     assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
-    safety: 'Bakır bileşikleri zararlıdır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
+    conc: 'Seyreltik çözelti',
+    safety: 'Bakır(II) nitrat yutulursa zararlıdır ve gözü tahriş eder; derişimi arttıkça risk büyür. Sodyum karbonat gözü tahriş eder. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Bakır(II) nitrat + Sodyum karbonat',
     fixed: { name: 'Bakır(II) nitrat çözeltisi', state: 'sulu çözelti', vol: 100, color: 0x3aa0e0, opacity: 0.42 },
     added: { name: 'Sodyum karbonat çözeltisi', state: 'sulu çözelti', vol: 55, color: 0xeef6fb, opacity: 0.18 },

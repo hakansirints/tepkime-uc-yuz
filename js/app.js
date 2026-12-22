@@ -211,6 +211,7 @@
                 <div class="wl-lv micro"><em>Neden oluyor?</em><i>⚛</i><b>Tanecik</b><small>Atom, iyon, molekül</small></div>
                 <div class="wl-lv sym"><em>Nasıl yazarım?</em><i>✎</i><b>Sembolik</b><small>Formül ve denklem</small></div>
               </div>
+              <p class="wl-ev"><span aria-hidden="true">🔍</span> Bu göstergeleri diğer gözlem ve verilerle birlikte yorumlarız.</p>
               <div class="wl-note"><i aria-hidden="true">⚖️</i><span><b>Tek büyük fikir:</b> Kimyasal tepkimelerde <b>atom türleri</b> ve <b>her türün toplam atom sayısı</b> korunur. Atomlar farklı biçimlerde bir araya gelerek yeni kimyasal türler oluşturabilir. <b>Toplam elektriksel yük</b> de korunur.</span></div>`;
       // ⚙ Yardım: aynı içerik kart olarak (liste yok, aşamalar sağda)
       if (!first) {
@@ -360,6 +361,8 @@
     reactionChip(r, title) {
       const el = U.$('#ws-reaction');
       el.textContent = r ? r.name : '';
+      // gerçek ortamda yapılmayacak deney (kurşun, derişik amonyak) her aşamada işaretli kalır
+      if (r && r.virtual) el.appendChild(U.h('span.r-virt', { text: 'Yalnızca sanal deney' }));
       el.title = r ? (title || 'Seçtiğin tepkime') : '';
       this.rxStrip(r, title);
     },
@@ -372,7 +375,7 @@
       const parts = r ? r.name.split(' + ') : [];
       const cols = r ? [r.fixed && r.fixed.color, r.added && r.added.color] : [];
       this._rxHtml = r ? `<span class="rx-tx" title="${title || 'Seçtiğin tepkime'}">${parts.map((p, i) =>
-        `<span class="rx-nm"><i class="rx-kp" style="--c:${hex(cols[i])}"></i>${p}${i < parts.length - 1 ? ' <span class="rx-pl">+</span>' : ''}</span>`).join('')}</span>` +
+        `<span class="rx-nm"><i class="rx-kp" style="--c:${hex(cols[i])}"></i>${p}${i < parts.length - 1 ? ' <span class="rx-pl">+</span>' : ''}</span>`).join('')}${r.virtual ? '<span class="r-virt">Yalnızca sanal deney</span>' : ''}</span>` +
         '<button type="button" class="rx-lab" title="Laboratuvara bak" aria-label="Laboratuvara bak"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 2.8h6M10 2.8v6.4L4.5 18.6A1.7 1.7 0 0 0 6 21.2h12a1.7 1.7 0 0 0 1.5-2.6L14 9.2V2.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lab</span></button>' : '';
       top.innerHTML = this._rxHtml;
       top.hidden = !r;

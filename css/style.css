@@ -3511,3 +3511,14 @@ html.phone-l #ws-task .wt-kicker, html.phone-l #wt-kick, html.phone-l #wt-step, 
 .target-switch button .sn, html.phone-l .m-tabs button .sn { width: 20px; height: 20px; font-size: 12px; }
 .r-chip, .idea { font-size: 12px; } .ot-fast { font-size: 11px; } .s6w-ro { font-size: 11.5px; }
 /* === T1 + T2 sonu === */
+/* ---------- 2026-12-22: göstergeler notu, derişim etiketi, 2–7. aşamalarda "Yalnızca sanal deney" ---------- */
+.wl-ev { margin: 0; padding: 6px 12px; border-radius: 12px; border-left: 3px solid var(--macro-ink); background: var(--macro-bg); font-size: 14px; font-weight: 650; line-height: 1.4; }
+.wl-page .wl-ev { margin: -8px 0 -5px; }
+html.phone-l .wl-ev { margin: 0; padding: 3px 9px; font-size: 12px; line-height: 1.3; }
+.sm-conc { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--fill); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+#ws-reaction .r-virt { margin-left: 8px; }
+.s6-kick:has(+ .r-virt) { margin-right: 8px; }
+/* kısa ekranda uzun uyarı kart içinde kayar; onay düğmesi hep görünür */
+@media (max-height: 560px) { .sm-card { padding-bottom: 0; } .sm-acts { position: sticky; bottom: 0; padding: 6px 0 10px; background: linear-gradient(transparent, var(--glass-strong) 25%); } .sm-list { margin-bottom: 4px; } }
+.s6-virt { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+html.phone-l .s6-virt { font-size: 12px; margin-bottom: 4px; }

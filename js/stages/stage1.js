@@ -157,6 +157,7 @@
         this._review = !!review;
         if (!review) this._safePending = true;
         U.$('#sm-title').textContent = (virt ? '🟣 ' : '⚠️ ') + this.safeLabel(r);
+        if (r && r.conc) U.$('#sm-title').appendChild(U.h('span.sm-conc', { text: r.conc }));
         U.$('#sm-sub').textContent = review ? 'Bu deneyin güvenlik notu.' : 'Bu deneye başlamadan önce oku.';
         const parts = ((r && r.safety) || '').split(/(?<=\.)\s+/).filter(Boolean);
         const own = parts.filter((p) => /kendin yapma/i.test(p)), hz = parts.filter((p) => !/kendin yapma/i.test(p));

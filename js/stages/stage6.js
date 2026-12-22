@@ -167,8 +167,9 @@
       });
       return h('div.s6-intro', null,
         h('div.s6-ib', null,
-          h('span.s6-kick', { text: `Görev ${this.idx + 1} / ${TASKS.length} · ${r.name}` }),
+          h('span.s6-kick', { text: `Görev ${this.idx + 1} / ${TASKS.length} · ${r.name}` }), r.virtual ? h('span.r-virt', { text: 'Yalnızca sanal deney' }) : null,
           h('h3', { text: t.sub }),
+          r.virtual ? h('p.s6-virt', { text: r.id === 'pbno32_ki' ? 'Kurşun bileşikleri zehirlidir; bu deneyi gerçek ortamda kendin yapma.' : 'Bu deneyi gerçek ortamda kendin yapma.' }) : null,
           h('p.s6-goal', { html: GOAL[t.miss](r) }),
           h('ol.s6-hs', null, ...hs.map((x, i) => h('li', null, h('i', { text: String(i + 1) }), h('span', { html: x })))),
           go),
