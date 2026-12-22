@@ -375,6 +375,8 @@
     const sameSides = (x, y) => Object.keys(x).length === Object.keys(y).length && Object.keys(x).every((id) => x[id] === y[id]);
     const noChange = sameSides(b, a) && !sameSides(ref.before, ref.after);
     C('rep').pass = !solubleUsed && !hclUsed && !precipMissing && !precipInBefore && !noChange;
+    // geçmediyse neden: tepkime olmamış | katı baştan var | gösterim kuralı
+    if (!C('rep').pass) res.repWhy = noChange ? 'same' : precipInBefore && !hclUsed && !solubleUsed && !precipMissing ? 'early' : 'rule';
     // 5) Türler ve oran
     const kB = scaleOf(b, ref.before), kA = scaleOf(a, ref.after);
     C('species').pass = kB > 0 && kB === kA;
@@ -413,8 +415,8 @@
       const sa = new Set(Object.keys(a)), ra = new Set(Object.keys(ref.after));
       const exB = [...sb].find((x) => !rb.has(x)), miB = [...rb].find((x) => !sb.has(x));
       const exA = [...sa].find((x) => !ra.has(x)), miA = [...ra].find((x) => !sa.has(x));
-      if (exB) res.fb = { kind: 'bad', title: 'Tepkime öncesini kontrol et', text: `Tepkime öncesi bölümünde başlangıçtaki kaplarda bulunmayan bir tanecik var: <b>${T.speciesLabel(exB)}</b>. Kaplara hangi maddeleri koymuştuk ve bunlar suda hangi taneciklere ayrılır?` };
-      else if (miB) res.fb = { kind: 'bad', title: 'Tepkime öncesini kontrol et', text: 'Tepkime öncesi bölümünde bir tanecik türü eksik. İki kaptaki maddelerin suda hangi taneciklere ayrıldığını düşün.' };
+      if (exB) res.fb = { kind: 'bad', title: 'Tepkime öncesini kontrol et', text: `Tepkime öncesi bölümünde başlangıçtaki kaplarda bulunmayan bir tanecik var: <b>${T.speciesLabel(exB)}</b>. Kaplara hangi maddeleri koymuştuk ve bunlar hangi taneciklerle gösterilir?` };
+      else if (miB) res.fb = { kind: 'bad', title: 'Tepkime öncesini kontrol et', text: 'Tepkime öncesi bölümünde bir tanecik türü eksik. İki kaptaki maddelerin hangi taneciklerle gösterildiğini düşün.' };
       else if (exA) res.fb = { kind: 'bad', title: 'Tepkime sonrasını kontrol et', text: `Tepkime sonrasındaki <b>${T.speciesLabel(exA)}</b> taneciği bu tepkimede oluşmaz. Gözlem kanıtını ve tepkime öncesindeki tanecikleri tekrar düşün.` };
       else if (miA) res.fb = { kind: 'bad', title: 'Tepkime sonrasını kontrol et', text: 'Atomlar dengede ama tepkime sonrasında bir tanecik türü eksik. Gözlemde gördüğün değişimi hangi tanecik açıklıyor?' };
       else res.fb = { kind: 'bad', title: 'Sayılar oranlı değil', text: 'Tanecik türlerin doğru! Ancak tanecik sayıları birbiriyle uyumlu değil. Her türden kaç tanecik tepkimeye girdiğini ve kaç tanecik oluştuğunu düşün.' };

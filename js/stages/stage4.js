@@ -92,6 +92,15 @@
         this.critEl.appendChild(row);
       });
     },
+    /** Gösterim kuralı deneye göre: katı oluşmayan deneyde "oluşan katı" denmez, moleküler çözünen iyonlaşmaz */
+    _repRule() {
+      const r = S.reaction, crys = (o) => Object.keys(o).find((id) => T.SPECIES[id].kind === 'crystal');
+      const b0 = crys(r.before);
+      return 'Bu deneyde kuvvetli elektrolitler sulu ortamda ayrı iyonlarıyla gösterilir.' +
+        (crys(r.after) ? ' Oluşan iyonik katı bir iyon örgüsüyle temsil edilir.'
+          : b0 ? ` Katı ${T.SPECIES[b0].f} bir iyon örgüsüyle temsil edilir.`
+            : r.before.H2O2 ? ' Moleküler çözünenler iyonlarına ayrılmaz.' : '');
+    },
     /** Geçmeyen ölçüt için kısa neden */
     _why(key, res) {
       const c = res.counts, nm = (e) => T.ELEMENTS[e].name;
@@ -102,7 +111,7 @@
       }
       if (key === 'counts') return (c.mismatch || []).map((e) => `${e}: önce ${c.before[e] || 0}, sonra ${c.after[e] || 0}`).join(' · ');
       if (key === 'charge') return `Önce ${T.fmtCharge(res.charge.before)}, sonra ${T.fmtCharge(res.charge.after)}`;
-      if (key === 'rep') return 'Çözünen madde ayrı iyonlar, çökelek iyon örgüsü olmalı';
+      if (key === 'rep') return res.repWhy === 'same' ? 'Yeni tanecik oluşmamış: öncesi ile sonrası aynı' : res.repWhy === 'early' ? 'Bu katı başlangıçta yoktu' : this._repRule();
       return {
         exB: 'Tepkime öncesinde bulunmaması gereken bir tanecik türü var',
         exA: 'Tepkime sonrasında bulunmaması gereken bir tanecik türü var',

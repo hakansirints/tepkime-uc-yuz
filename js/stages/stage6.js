@@ -548,7 +548,7 @@
           T.Audio.error(); setMsg('warn', 'İyonları ekledin. Katıya dönüşmeleri için <b>⬚ Kristal yap</b> düğmesine bas.');
         } else {
           T.Audio.error();
-          setMsg('warn', '<b>' + res.fb.title + '</b> ' + res.fb.text + (rec.tries >= 3 ? ' <span class="small">İpucu: Denklemde <b>(k)</b> ile gösterilen madde kristal olarak, <b>(suda)</b> ile gösterilenler ayrı iyonlar olarak yer alır.</span>' : ''));
+          setMsg('warn', '<b>' + res.fb.title + '</b> ' + res.fb.text + (rec.tries >= 3 ? ' <span class="small">İpucu: Denklemde <b>(k)</b> ile gösterilen madde kristal olarak, <b>(suda)</b> ile gösterilen tuz, kuvvetli asit ve kuvvetli bazlar ayrı iyonlar olarak yer alır.</span>' : ''));
         }
       });
       // Canlandırma: iki kartın üstünde açılan 3B pencere
@@ -673,7 +673,7 @@
         } else {
           T.Audio.error();
           let extra = '';
-          if (rec.tries >= 3) extra = '<br><span class="small">İpucu: Denklemde <b>(k)</b> ile gösterilen madde kristal olarak, <b>(suda)</b> ile gösterilenler ayrı iyonlar olarak yer alır.</span>';
+          if (rec.tries >= 3) extra = '<br><span class="small">İpucu: Denklemde <b>(k)</b> ile gösterilen madde kristal olarak, <b>(suda)</b> ile gösterilen tuz, kuvvetli asit ve kuvvetli bazlar ayrı iyonlar olarak yer alır.</span>';
           fb.appendChild(h('div.feedback.' + res.fb.kind, { html: '<b>' + res.fb.title + '</b>' + res.fb.text + extra }));
         }
       });

@@ -75,7 +75,8 @@
     2: { name: NAME(2), lead: 'Tepkimenin <b>öncesini ve sonrasını</b> taneciklerle oluşturacaksın.', steps: [
       { short: 'Havuzdan tanecik ekle', skip: true,
         key: 'Havuzdan <b>öncesindeki taneciklere</b> dokun.',
-        text: 'Kaplarda hangi maddeler vardı? Suda çözünen maddeler <b>iyonlarına ayrılır</b>. Yanlış eklediğin taneciğe 3B bölümde dokunarak geri al. Takılırsan <b>💡 İpucu al</b>.',
+        get text() { return 'Kaplarda hangi maddeler vardı? ' + (d().reaction === 'nh3_hcl' ? 'Bu deneyde maddeler gaz hâlinde karşılaşır; gazlar <b>molekülleriyle</b> gösterilir.'
+          : 'Çözünen tuzlar, kuvvetli asitler ve kuvvetli bazlar suda <b>iyonlarına ayrılır</b> (kuvvetli elektrolit). Şeker gibi moleküler çözünenler ayrılmaz.') + ' Yanlış eklediğin taneciğe 3B bölümde dokunarak geri al. Takılırsan <b>💡 İpucu al</b>.'; },
         target: first(() => S2().builder.gridEl),
         check: () => hasAny(d().model && d().model.before) },
       { short: 'Sonrasını oluştur', skip: true,

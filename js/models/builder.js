@@ -347,7 +347,9 @@
       const ref = side === 'before' ? r.before : r.after;
       const texts = [
         side === 'before'
-          ? `Kaplarda <b>${r.fixed.name.toLocaleLowerCase('tr-TR')}</b> ve <b>${r.added.name.toLocaleLowerCase('tr-TR')}</b> vardı. Suda çözünen tuzlar, asitler ve bazlar suda <b>iyonlarına ayrılır</b>. Bu deneylerdeki iyonik katıları (çökelek) <b>düzenli iyon örgüsüyle</b> temsil ediyoruz.`
+          ? `Kaplarda <b>${r.fixed.name.toLocaleLowerCase('tr-TR')}</b> ve <b>${r.added.name.toLocaleLowerCase('tr-TR')}</b> vardı. ${r.before.HCl
+            ? 'Bu deneyde maddeler gaz hâlinde karşılaşır; gazlar <b>molekülleriyle</b> gösterilir.'
+            : 'Çözünen tuzlar, kuvvetli asitler ve kuvvetli bazlar suda <b>iyonlarına ayrılır</b>.' + (r.before.H2O2 ? ' Hidrojen peroksit ise <b>molekül</b> olarak çözünür.' : '') + ' Bu deneylerdeki iyonik katıları (çökelek) <b>düzenli iyon örgüsüyle</b> temsil ediyoruz.'}`
           : r.afterHint,
         'Bu bölümde bulunması gereken tanecikler: ' + Object.keys(ref).map((s) => '<b>' + T.SPECIES[s].name.toLocaleLowerCase('tr-TR') + '</b>').join(', ') + '.',
         'Formül ipucu: ' + Object.keys(ref).map((s) => `<b>${T.speciesLabel(s)}</b> ×${ref[s]}`).join(', ')

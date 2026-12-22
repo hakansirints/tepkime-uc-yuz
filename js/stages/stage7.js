@@ -411,7 +411,7 @@
         (mis.length ? 'Arkadaşımın modelinde atom ' + (T.EL_ORDER.some((e) => !cb[e] !== !ca[e]) ? 'türleri ve sayıları' : 'sayıları') + ' tutmuyordu (' + mis.join(', ') + '). '
           : 'Arkadaşımın modelinde atom türleri ve sayıları korunuyordu ama tanecikler hiç değişmemişti; yani tepkime olmamıştı. Korunum gereklidir ama tek başına yetmez. ') +
         (T.totalCharge(B.before) !== T.totalCharge(B.after) ? 'Toplam yük de korunmamıştı (' + T.fmtCharge(T.totalCharge(B.before)) + ' → ' + T.fmtCharge(T.totalCharge(B.after)) + '). ' : '') +
-        (B.fix || 'Suda çözünen maddeleri ayrı iyonlar, katıları kristal olarak ve doğru sayıda gösterince hem atom türleri hem atom sayıları korundu.');
+        (B.fix || 'Kuvvetli elektrolitleri ayrı iyonlar, katıları kristal olarak ve doğru sayıda gösterince hem atom türleri hem atom sayıları korundu.');
       let warnedFor = null; // çelişki uyarısı bir kez gösterilir; aynı metinle ikinci basışta gönderilir
       send.addEventListener('click', () => {
         const ev = upd();
@@ -608,7 +608,7 @@
       det.appendChild(h('ul.rules', null,
         h('li.pass', { text: 'Kimyasal tepkimeyi gözlenebilir kanıtlarla (gaz çıkışı, çökelek oluşumu, sıcaklık değişimi, renk değişimi, duman) tanırım.' }),
         h('li.pass', { text: 'Kimyasal tepkimede atom türlerinin, her türün toplam atom sayısının ve toplam elektriksel yükün korunduğunu açıklarım.' }),
-        h('li.pass', { text: 'Sulu çözeltideki maddeleri ayrı iyonlar, katı çökelekleri kristal yapı olarak modellerim.' }),
+        h('li.pass', { text: 'Sulu çözeltideki kuvvetli elektrolitleri ayrı iyonlar, katı çökelekleri kristal yapı olarak modellerim.' }),
         h('li.pass', { text: 'Bir tepkimeyi makroskobik, tanecik ve sembolik düzeyde gösterir; gösterimler arasında geçiş yaparım.' }),
         h('li.pass', { text: 'Fiziksel hâl sembollerini ve katsayıları tanecik modeliyle ilişkilendiririm.' }),
         h('li.pass', { text: 'Bir modeli ölçütlere göre eleştirir, düzeltir ve düzeltmemi gerekçelendiririm.' })));

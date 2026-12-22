@@ -213,7 +213,7 @@
       return st;
     }
   };
-  const ANSWER = 'Arkadaşımın modelinde tanecikler doğru gösterilmemişti. Suda çözünen maddeleri ayrı iyonlar olarak gösterdim. ' +
+  const ANSWER = 'Arkadaşımın modelinde tanecikler doğru gösterilmemişti. Kuvvetli elektrolitleri ayrı iyonlar olarak gösterdim. ' +
     'Atom türleri ve atom sayıları korunur; atomlar yeniden düzenlenir.';
   const CONTRA = 'Bence tepkime sırasında bazı atomlar yok olur ve yerine yeni atomlar oluşur. Bu yüzden arkadaşımın modelindeki atom sayılarının farklı olması çok normaldir.';
 
@@ -239,6 +239,7 @@
     ],
     2: [
       ['Boş model', () => open(2)],
+      ['İlk ipucu açık', async () => { await open(2); const b = T.Stage2.builder; b.hintLevel.before = 1; b.hintOpen = { before: 0, after: -1 }; b._renderHints(); b._showHint(); }],
       ['Yarım (yalnız öncesi)', async () => { await open(2); setModel(R0().before, {}); T.App.go(2, true); }],
       ['Hatalı model (tanecik eksik)', async () => { await open(2); setModel(R0().before, missingOne(R0())); T.App.go(2, true); }],
       ['Doğru model', async () => { await open(2); setModel(R0().before, R0().after); T.App.go(2, true); }],
@@ -280,6 +281,12 @@
       ['Modeli düzenleme ekranı', async () => { await test4(missingOne(R0())); T.Stage4.showEdit(); }],
       ['Hatalı: tür doğru, oran uyumsuz', () => test4(R0().after, twice(R0().before))],
       ['Hatalı: HCl molekülü', () => test4(R0().after, hclModel())],
+      ['Hatalı: çözünen tuz kristal', () => {
+        const r = R0(), C = T.SPECIES, k = need(r.pool.find((id) => C[id].soluble && C[id].comps.every((c) => r.after[c[0]])), 'Bu deneyde çözünen tuz kristali kartı yok');
+        const a = Object.assign({}, r.after), n = Math.min(...C[k].comps.map((c) => Math.floor(a[c[0]] / C[k].comps.filter((x) => x[0] === c[0]).length)));
+        C[k].comps.forEach((c) => { a[c[0]] -= n; if (!a[c[0]]) delete a[c[0]]; }); a[k] = n;
+        return test4(a);
+      }],
       ['Doğru model', () => test4(R0().after)],
       ['Doğru model, 2 katı', () => test4(twice(R0().after), twice(R0().before))],
       ['Model hakkında açık', async () => { await open(4); need(T.notes, 'Not yok').open(); }],
