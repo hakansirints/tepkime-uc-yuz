@@ -13,8 +13,8 @@
       this.cleanup();
       body.innerHTML = '';
       const r = S.reaction;
-      // kırmızı halka açıklaması yalnızca kayıp / yoktan çıkan atom varsa görünür
-      this.redEl = h('span.t4-red', { hidden: true }, h('i'), 'Kırmızı halka: yok olan ya da yoktan çıkan atom');
+      // kırmızı halka açıklaması yalnızca eksik / fazla gösterilen atom varsa görünür
+      this.redEl = h('span.t4-red', { hidden: true }, h('i'), 'Kırmızı halka: modelde eksik ya da fazla gösterilen atom');
       this.panelEl = h('div.mpanel', null,
         h('div.ptitle', null, h('span.n', { text: '▶' }), h('span.ptxt', { text: 'Modelinin çalıştırılması' }), this.redEl),
         h('div.pempty', { text: '“Modeli çalıştır” düğmesine bas.' }));
@@ -134,7 +134,7 @@
       this.rearr = new T.Rearranger(this.panel, m.before, m.after, { duration: 6 });
       this.panel.fit(true, this.rearr.fitBoth());
       S.data.testRuns = (S.data.testRuns || 0) + 1; S.save();
-      T.App.task({ target: this.panelEl, text: 'Atomların nereye gittiğini izle', hint: 'Kırmızı halkalı atom var mı? Varsa o atom yok oluyor ya da yoktan ortaya çıkıyor demektir.' });
+      T.App.task({ target: this.panelEl, text: 'Atomların nereye gittiğini izle', hint: 'Kırmızı halkalı atom var mı? Kırmızı halka, modelde eksik ya da fazla gösterilen atomu belirtir. Gerçek kimyasal tepkimede atomlar korunur.' });
       this.rearr.play(() => this.showResult());
     },
     showResult() {
@@ -177,9 +177,11 @@
       const r = S.reaction;
       this.builder = new T.Builder(body, {
         reaction: r, pool: T.shuffleSeed(r.pool, r.no), model: S.data.model, showCounter: true,
+        twoCard: true, // 2. aşamadaki gibi Önce → Sonra: üç kart dar ekranda sıkışıyordu
         modelNote: () => T.modelNote('Bitince yeniden sına.', 'Bitince yeniden sına.'),
         onChange: () => S.save()
       });
+      this.builder.el.classList.add('t4-edit');
       const back = h('button.btn.primary', { text: '▶ Düzenlenmiş modeli sına' });
       back.addEventListener('click', () => { this.showRun(); setTimeout(() => this.run(), 200); });
       body.appendChild(h('div.ws-footer', null, h('span.grow'), back));

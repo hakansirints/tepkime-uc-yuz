@@ -444,12 +444,15 @@
       P.querySelector('.ptitle .ptxt').textContent = ph === 'before' ? REG.before.title : ph === 'mid' ? 'Tanecikler etkileşirken' : 'Etkileşim tamamlandı';
       P.querySelector('.ptitle .n').textContent = ph === 'before' ? '1' : ph === 'mid' ? '⟳' : '✓';
       this.backBtn.hidden = ph === 'before';
+      // önce ile sonranın atomları eşit değilse "✓ düzenlendi" denmez
+      const odd = ph === 'done' && !!(R.map.lostB.length || R.map.newA.length);
       if (ph === 'before') this.cap.textContent = '';
       else if (ph === 'mid') this.cap.textContent = this.rewinding ? 'Başa dönülüyor…' : 'Tanecikler etkileşiyor, atomlar yeni düzenine geçiyor…';
+      else if (odd) this.cap.textContent = 'Kırmızı halka: modelde eksik ya da fazla gösterilen atom.';
       else this.cap.innerHTML = '<span class="ev">✓ Atomlar yeniden düzenlendi. Sonuç, <b>Tepkime sonrası</b> modelinle aynı.</span>';
       // yatay telefonda alt yazı şeridi yerine başlıkta kısa hâli
       const pc = P.querySelector('.ptitle .pcap');
-      if (pc) { pc.textContent = ph === 'before' ? '' : ph === 'mid' ? (this.rewinding ? '· başa dönülüyor…' : '· atomlar yer değiştiriyor…') : '· sonrası modelinle aynı'; pc.classList.toggle('ok', ph === 'done'); }
+      if (pc) { pc.textContent = ph === 'before' ? '' : ph === 'mid' ? (this.rewinding ? '· başa dönülüyor…' : '· atomlar yer değiştiriyor…') : odd ? '· halkalı atom eksik ya da fazla' : '· sonrası modelinle aynı'; pc.classList.toggle('ok', !odd && ph === 'done'); }
     }
     /** Yatay telefon: kartı üst çubuk ile alt şerit arasındaki tüm alana büyüt / geri al */
     toggleBig(key, on) {

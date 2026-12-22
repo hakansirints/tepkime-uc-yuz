@@ -122,7 +122,7 @@
         target: first(() => S4().critEl) },
       { short: 'Modeli çalıştır', skip: true,
         key: '<b>▶ Modeli çalıştır</b>’a bas ve izle.',
-        text: 'Yok olan ya da yoktan ortaya çıkan atom <b>kırmızı halkayla</b> işaretlenir.',
+        text: 'Modelde eksik ya da fazla gösterilen atom <b>kırmızı halkayla</b> işaretlenir.',
         target: first(() => S4().runBtn),
         check: () => !!d().done[4] || /\b(ok|bad|warn|fail|err)\b/.test(S4().statEl.className) },
       { short: 'Sonucu oku',
@@ -146,7 +146,7 @@
         check: () => !!d().done[5] || (S5().termEls && Object.keys(S5().termEls).every((k) => S5().seen.has(k))) },
       { short: 'Soruyu cevapla', skip: true,
         key: 'Sembolik kartın altındaki <b>soruyu cevapla</b>.',
-        text: 'Üç gösterimi birleştir. Yanılırsan ipucu kapta nereye bakacağını söyler.',
+        text: 'Vurgular ilk yanıtından sonra açılır. Yanılırsan ipucu kapta nereye bakacağını söyler; doğru yanıtın nedenini de seçersin.',
         target: first(() => S5().quizEl, () => S5().eqEl),
         check: () => !!d().done[5] }
     ] },

@@ -122,6 +122,8 @@
   --el: calc(var(--sl) + var(--gx));
   --er: calc(var(--sr) + var(--gx));
 }
+/* iPhone Chrome: tarayıcı yan payı kendisi bırakıyor, sayfa bir daha eklerse çift boşluk oluşur */
+html.crios { --sl: 0px; --sr: 0px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); }
 body { -webkit-font-smoothing: antialiased; letter-spacing: -.005em; }
@@ -710,6 +712,13 @@ html.phone-l .t4-side { gap: 7px; }
 .three-regions { display: grid; grid-template-columns: 1fr 0.8fr 1fr; gap: 8px; min-height: 0; }
 /* 2. aşama (C2): Önce → Sonra, aradaki ok; Canlandır Önce kartında (3. aşamayla aynı dil) */
 .three-regions.two-regions { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); gap: 0; }
+/* 4. aşama düzenleme ekranı, dar pencere: kartlara yer açmak için ok ve sayaç daralır */
+@media (min-width: 901px) and (max-width: 1100px) and (min-height: 561px) {
+  html:not(.phone-l) .grid-build.t4-edit { grid-template-columns: 220px 1fr 235px; }
+  html:not(.phone-l) .t4-edit .three-regions.two-regions { grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); }
+}
+/* dar pencerede havuz 170 px: numara gizlenir ki "Öncesi / Sonrası" kesilmesin */
+@media (max-width: 900px) { html:not(.phone-l) .target-switch .btn .sn { display: none; } }
 .two-regions .mpanel .pbtns[hidden] { display: none; }
 /* dar kartta kaydırıcı küçülür, düğmeler hep sığar (2. ve 3. aşama) */
 .two-regions .mpanel .pbtns, .track-a .mpanel .pbtns { width: calc(100% - 20px); }
@@ -866,7 +875,7 @@ html.phone-l .s6-giv.one .s6l > .s5-ms { top: 6px; right: 6px; left: auto; }
 .s5-q[hidden] { display: none; }
 .s5-q.done { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
 .s5-qk { color: var(--accent); font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
-.s5-q.done .s5-qk { color: var(--ok); }
+.s5-q.done .s5-qk { color: var(--ok); text-transform: none; font-size: 11.5px; } /* formül büyük harfe çevrilmesin: PbI₂ */
 .s5-qt { font-weight: 700; font-size: 14px; line-height: 1.3; }
 .s5-q .s5-opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .s5-q .opt { min-width: 0; text-align: center; padding: 7px 2px; border-radius: 10px; font-size: 14px; }
@@ -880,6 +889,15 @@ html.phone-l .s6-giv.one .s6l > .s5-ms { top: 6px; right: 6px; left: auto; }
 .s5-fb .x { color: var(--bad); }
 .s5-show { border: 0; margin-left: 6px; padding: 3px 10px; border-radius: var(--pill); background: var(--warn); color: #fff; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
 .s5-next { align-self: stretch; }
+/* doğru yanıttan sonraki gerekçe: seçenekler alt alta, sola yaslı */
+/* uzun formül (ör. Cu(OH)₂(k)) düğmesinden taşmasın: sığmazsa alt satıra geçer */
+html:not(.phone-p) .s5-q .s5-opts { display: flex; flex-wrap: wrap; }
+html:not(.phone-p) .s5-q.done .s5-opts { display: none; }
+html:not(.phone-p) .s5-q .s5-opts .opt { flex: 1 1 0; min-width: max-content; padding-left: 6px; padding-right: 6px; }
+.s5-why { display: grid; gap: 5px; }
+.s5-q .s5-why .opt { text-align: left; padding: 7px 10px; font-size: 13px; line-height: 1.3; }
+.s5-ok { font-size: 12.5px; line-height: 1.38; }
+html.phone-l .s5-q .s5-why .opt { padding: 6px 9px; font-size: 12.5px; }
 /* telefon: aynı düzen, daha sıkı */
 html.phone-l .s5 .sym-panel { padding: 8px 10px; gap: 6px; }
 html.phone-l .s5-q { padding: 6px 8px; gap: 5px; border-radius: 12px; }
@@ -2335,7 +2353,7 @@ html.phone-l .modal-card.tut-ov-card { padding: 12px 10px 10px; border-radius: 2
 html.intro-on #a2hs-card { display: none !important; }
 #intro { display: flex; flex-direction: column; }
 .wl-page { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; gap: 0;
-  padding: 0 max(32px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left)); }
+  padding: 0 max(32px, var(--sr)) max(28px, env(safe-area-inset-bottom)) max(32px, var(--sl)); }
 #intro .wl-head { position: sticky; top: 0; z-index: 2; gap: 14px; padding: max(18px, env(safe-area-inset-top)) max(32px, calc((100% - 1176px) / 2)) 14px;
   background: var(--bg); box-shadow: 0 1px 0 var(--line); }
 #intro .wl-mark, #intro h2, #intro .wl-kicker { }
@@ -2404,8 +2422,8 @@ html.intro-on #a2hs-card { display: none !important; }
 @media (max-width: 520px) { .wl-sl { display: none; } #intro .wl-kicker { display: none; } }
 /* telefon yatay: kısa ekran, iki sütun sıkışık */
 @media (max-height: 560px) {
-  .wl-page { padding: 0 max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); }
-  #intro .wl-head { padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
+  .wl-page { padding: 0 max(16px, var(--sr)) 12px max(16px, var(--sl)); }
+  #intro .wl-head { padding: max(8px, env(safe-area-inset-top)) max(16px, var(--sr)) 8px max(16px, var(--sl)); }
   #intro h2 { font-size: 17px; }
   #intro .wl-mark { transform: scale(.72); transform-origin: left center; margin-right: -10px; }
   .wl-start { height: 38px; padding: 0 16px; font-size: 14px; }

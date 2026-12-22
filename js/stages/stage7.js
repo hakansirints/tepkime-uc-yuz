@@ -311,7 +311,7 @@
         const res = this.res = T.Eval.checkModel(model, { before: r.before, after: r.after });
         // telefonda pencere kısa süre sonra kapanır: kırmızı çerçeveler kartlarda görünsün
         if (isP()) this._midTmr = setTimeout(() => { if (!this.busy) setMid(false); }, 1500);
-        cap.textContent = res.pass ? '✓ Atomlar yeniden düzenlendi; hiçbiri yok olmadı, yoktan çıkmadı.' : 'Kırmızı halka: yok olan ya da yoktan çıkan atom.';
+        cap.textContent = res.pass ? '✓ Atomlar yeniden düzenlendi; hiçbiri yok olmadı, yoktan çıkmadı.' : 'Kırmızı halka: modelde eksik ya da fazla gösterilen atom.';
         if (st.phase === 'inspect') {
           st.checked = true; T.Audio.error();
           const [k, t] = susFeedback();

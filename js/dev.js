@@ -112,6 +112,7 @@
   }
 
   /* ---------- 1. aşama ---------- */
+  const fill = () => { $('#nt-val').value = deg(T.Lab.thermo.temp); }; // doğru değer hazır gelir: Kaydet'e basınca ilerler
   const s1 = {
     async measured() { await open(1); wear(); S.data.tFirst = '22,0'; T.Stage1.refresh(); },
     async ended() { await s1.measured(); pourTo(isDone); pane(true); },
@@ -162,6 +163,7 @@
 
   /* ---------- 5. aşama ---------- */
   const s5 = {
+    async why(ok) { await s5.answer(true); const W = T.Stage5.why5(R0()), t = W.o.find((o) => !o[1] === ok)[0]; need($$('.s5-why .opt', T.Stage5.quizEl).find((b) => b.textContent === t), 'Gerekçe yok').click(); },
     async terms(part) { await open(5); const e = T.Stage5.termEls, k = Object.keys(e); k.slice(0, part ? Math.max(1, k.length >> 1) : k.length).forEach((x) => e[x].click()); },
     async answer(ok, n) {
       await s5.terms();
@@ -222,20 +224,21 @@
     1: [
       ['Güvenlik adımı', () => open(1)],
       ['Güvenlik kartı açık', async () => { await open(1); T.Stage1.wear(); }],
-      ['İlk sıcaklık isteniyor', async () => { await open(1); wear(); pane(true); }],
-      ['İlk sıcaklık yanlış', async () => { await open(1); wear(); pane(true); $('#nt-val').value = '30'; T.Stage1.saveTemp(); }],
+      ['İlk sıcaklık isteniyor', async () => { await open(1); wear(); pane(true); fill(); }],
       ['Aktarmaya hazır', () => s1.measured()],
       ['Tepkime sürüyor', async () => { await s1.measured(); pourTo((L) => L.sim && L.state === 'reacting' && L.sim.t > 3); }],
       ['Deney sürerken not', async () => { await s1.measured(); pourTo((L) => L.sim && L.state === 'reacting' && L.sim.t > 3); pane(true); type($('#obs-text'), 'İlk notum: karışımı izliyorum.'); }],
-      ['Son sıcaklık isteniyor', () => s1.ended()],
+      ['Son sıcaklık isteniyor', async () => { await s1.ended(); fill(); }],
       ['Gözlem yazılacak', () => s1.write()],
       ['Yanlış gözlem', () => s1.send('Hiçbir değişim olmadı, sıcaklık değişmedi.')],
-      ['Ters yazılmış sıcaklık', () => { const r = R0(), t = r.obs.temp || 22, d = t - 22; need(Math.abs(d) > 0.05, 'Bu deneyde sıcaklık değişmiyor'); return s1.send(r.okText + ' Sıcaklık ' + deg(t) + ' °C’den 22,0 °C’ye ' + (d > 0 ? 'yükseldi.' : 'düştü.')); }],
       ['Eksik gözlem', () => s1.send(R0().obs.type === 'heat' ? 'Karışım berrak kaldı.' : T.Eval.tempSentence(R0()))],
       ['Anlaşılmadı: öğretmene bırak', () => s1.send('Bugün hava çok güzeldi.', 'Okuldan sonra eve gittim.')],
       ['Doğru gözlem', () => s1.right()],
       ['Model koşulları açık', async () => { await s1.right(); $('#nt-note details').open = true; }],
-      ['Büyük grafik', async () => { await s1.right(); pane(false); T.Stage1.bigGraph(true); }]
+      ['Büyük grafik', async () => { await s1.right(); pane(false); T.Stage1.bigGraph(true); }],
+      'Bilerek yanlış yazılanlar (İleri bunları atlar)',
+      ['Hata: ilk sıcaklığa 30 yazıldı', async () => { await open(1); wear(); pane(true); $('#nt-val').value = '30'; T.Stage1.saveTemp(); }, 'Aktarmaya hazır'],
+      ['Hata: ters yazılmış sıcaklık', () => { const r = R0(), t = r.obs.temp || 22, d = t - 22; need(Math.abs(d) > 0.05, 'Bu deneyde sıcaklık değişmiyor'); return s1.send(r.okText + ' Sıcaklık ' + deg(t) + ' °C’den 22,0 °C’ye ' + (d > 0 ? 'yükseldi.' : 'düştü.')); }, 'Doğru gözlem']
     ],
     2: [
       ['Boş model', () => open(2)],
@@ -299,6 +302,8 @@
       ['Yanlış yanıt', () => s5.answer(false)],
       ['İki kez yanlış (Bana göster)', () => s5.answer(false, 2)],
       ['Doğru yanıt', () => s5.answer(true)],
+      ['Gerekçe yanlış', () => s5.why(false)],
+      ['Gerekçe doğru', () => s5.why(true)],
       ['Model hakkında açık', async () => { await open(5); need(T.notes, 'Not yok').open(); }]
     ],
     6: [
@@ -424,8 +429,12 @@
   function step(d) {
     let n = at.n, i = at.i + d;
     if (at.i < 0) i = 0;
-    if (i < 0) { if (n === 1) return; n--; i = states(n).length - 1; }
-    if (i >= states(n).length) { if (n === 7) { U.toast('🧪 Son duruma geldin.'); return; } n++; i = 0; }
+    // üçüncü öğe: bilerek yanlış durumdan sonra dönülecek doğru durum
+    const back = d > 0 && at.i >= 0 && states(n)[at.i][2];
+    if (back) { go(n, states(n).findIndex((x) => x[0] === back)); return; }
+    const len = (k) => states(k).filter((x) => !x[2]).length;
+    if (i < 0) { if (n === 1) return; n--; i = len(n) - 1; }
+    if (d > 0 && i >= len(n)) { if (n === 7) { U.toast('🧪 Son duruma geldin.'); return; } n++; i = 0; }
     go(n, i);
   }
   function drag(e) {

@@ -115,6 +115,28 @@
     return termEls;
   }
 
+  /** Doğru yanıtın gerekçesi: soru ve üç seçenek [metin, yanlışsa dönüt]. Gözlem tek başına maddeyi belirlemez. */
+  function whyOf(r) {
+    const a = r.quiz.ans, L = T.speciesLabel(a), heat = r.obs.type === 'heat';
+    const was = [`${L} tepkimeden önce de kaptaydı.`, `Tanecik kartında tepkime öncesine bak: ${L} orada yok.`];
+    if (heat) return { q: 'H₂O’yu nasıl belirledin?', o: [
+      ['H⁺ ile OH⁻ birleşip H₂O oluşturur; Na⁺ ve Cl⁻ değişmeden kalır.'],
+      ['Sıcaklık artışı, oluşan taneciğin H₂O olduğunu tek başına gösterir.', 'Sıcaklık artışı bir değişim olduğunu gösterir, hangi taneciğin oluştuğunu göstermez. Tepkime öncesi ile sonrasını karşılaştır.'],
+      ['Na⁺ ile Cl⁻ birleşip H₂O oluşturur.', 'Na⁺ ve Cl⁻ tepkime öncesinde de sonrasında da var; değişmeden kalıyorlar.']] };
+    if (T.SPECIES[a].gas) return { q: L + '’yi nasıl belirledin?', o: [
+      [`Kabarcıklar bir gaz çıktığını gösterir; denklemde gaz olan tek ürün ${L}(g).`],
+      [`Kabarcıkların görünüşünden gazın ${L} olduğu anlaşılır.`, 'Kabarcık yalnız bir gaz çıktığını gösterir, hangi gaz olduğunu göstermez. Denklemdeki hâl yazılarına bak.'],
+      was] };
+    if (r.before.NH3) return { q: `Dumanın ${L} olduğunu nasıl belirledin?`, o: [
+      [`Duman, havada asılı katı taneciklerdir; denklemdeki tek ürün katı ${L}.`],
+      ['Duman, görünür hâle gelen NH₃ gazıdır.', 'Beyaz duman gaz değil, havada asılı çok küçük katı taneciklerdir. Denklemde katı olan maddeye bak.'],
+      was] };
+    return { q: `Katının ${L} olduğunu nasıl belirledin?`, o: [
+      [`Kapta bir katı oluştu; denklemde katı olan tek ürün ${L}.`],
+      ['Katının rengi, hangi madde olduğunu tek başına kanıtlar.', 'Renk ipucu verir ama tek başına yetmez; benzer renkte başka katılar da vardır. Denklemdeki hâl yazılarına bak.'],
+      was] };
+  }
+
   const Stage5 = {
     enter(body) {
       this.body = body;
@@ -123,6 +145,7 @@
       this.seen = new Set();
       this.sel = null;
       this.quizShown = false;
+      this.locked = false; // soru açıkken ilk yanıta kadar vurgu yok
 
       this.macroEl = h('div.mpanel', null, h('div.pempty', { text: '' }));
       this.microEl = h('div.mpanel.aq', null, h('div.pempty', { text: '' }));
@@ -180,8 +203,8 @@
       this.netEl = null;
       if (net) {
         this.netEl = h('div.eq-in.net', { html: '<span>Net iyon denklemi:</span> ' + net });
-        // nötrleşmede soru "hangi tanecik oluşur?": denklem cevabı söylemesin, yanıttan sonra görünür
-        this.netEl.hidden = r.obs.type === 'heat' && !S.data.done[5];
+        // sorunun cevabını söylemesin: yanıttan sonra görünür
+        this.netEl.hidden = !S.data.done[5];
         this.eqEl.after(this.netEl);
       }
       this.setMacroState('before');
@@ -202,9 +225,20 @@
       if (this.sel) this.macro.highlight(this.sel.side === (s === 'before' ? 'r' : 'p') ? this.sel.m : null);
     },
 
-    select(t) {
+    /** Bütün vurguları kaldırır; kap "Sonra" hâlinde kalır */
+    clearSel(info) {
+      this.sel = null;
+      Object.keys(this.termEls).forEach((k) => this.termEls[k].classList.remove('sel'));
+      this.setMacroState('after');
+      this.macro.highlight(null);
+      this.focusMicro(() => false);
+      this.infoEl.innerHTML = `<div class="s5-info1">${info}</div>`;
+    },
+
+    select(t, silent) {
+      if (this.locked) { U.toast('Önce soruyu yanıtla; vurgular ilk yanıtından sonra açılır.'); return; }
       this.sel = t;
-      T.Audio.click();
+      if (!silent) T.Audio.click();
       Object.keys(this.termEls).forEach((k) => this.termEls[k].classList.toggle('sel', t.key === k));
       if (t.key) { this.seen.add(t.key); this.termEls[t.key].classList.add('seen'); }
       const want = t.side === 'r' ? 'before' : 'after';
@@ -268,7 +302,12 @@
       el.hidden = false;
       el.classList.remove('done');
       this.progressEl.hidden = true;
-      this.infoEl.innerHTML = this.sel ? this.describe(this.sel) : '';
+      if (S.data.done[5]) this.infoEl.innerHTML = this.sel ? this.describe(this.sel) : '';
+      else {
+        // bağımsız ölçme: cevap vurgulu kalmasın, ilk yanıta kadar terimlere dokunmak da vurgu açmasın
+        this.clearSel('Vurgular ilk yanıtından sonra açılır');
+        this.locked = true;
+      }
       const opts = [];
       Object.keys(r.after).concat(Object.keys(r.before)).forEach((s) => { if (opts.indexOf(s) < 0) opts.push(s); });
       let list = opts.slice(0, 5);
@@ -286,16 +325,48 @@
       const fb = h('div.s5-fb', { hidden: true, 'aria-live': 'polite' });
       el.append(kick, qtxt, wrap, fb);
       const next = () => { const nb = h('button.btn.success.pulse.s5-next', { text: 'Gösterimler arasında geçiş yap →' }); nb.addEventListener('click', () => T.App.go(6)); return nb; };
-      const markDone = (b) => {
+      // dar ekranda gerekçe / dönüt kaydırılan kartın altında kalmasın
+      const down = (x) => requestAnimationFrame(() => { [fb.closest('.sym-panel'), fb.closest('.rep-col')].forEach((sp) => { if (sp && sp.scrollHeight > sp.clientHeight + 1) sp.scrollTop = sp.scrollHeight; }); this._reveal(x); });
+      const markDone = (b, ask) => {
+        this.locked = false;
         b.classList.add('right');
         wrap.querySelectorAll('.opt').forEach((x) => { x.disabled = true; x.classList.remove('wrong'); });
         el.classList.add('done');
         if (this.netEl) this.netEl.hidden = false;
         kick.textContent = '✓ Doğru bağlantı · ' + T.speciesLabel(q.ans);
-        qtxt.textContent = 'Aynı tepkimeyi üç farklı yolla gösterebiliyorsun.';
         fb.hidden = true;
-        el.appendChild(next());
-        requestAnimationFrame(() => this._reveal(el));
+        const finish = () => { qtxt.textContent = 'Aynı tepkimeyi üç farklı yolla gösterebiliyorsun.'; el.appendChild(next()); down(el); };
+        if (!ask) { finish(); return; }
+        // yanıt üç gösterimde de işaretlenir, ardından gerekçe sorulur
+        if (ansT) this.select(ansT, true);
+        const W = whyOf(r), why = h('div.s5-why', { role: 'group', 'aria-label': 'Gerekçe seçenekleri' });
+        qtxt.textContent = W.q;
+        T.shuffleSeed(W.o, r.no + 7).forEach((o) => {
+          const wb = h('button.opt', { text: o[0] });
+          wb.addEventListener('click', () => {
+            why.querySelectorAll('.opt').forEach((x) => x.classList.remove('wrong'));
+            if (o[1]) {
+              void wb.offsetWidth;
+              wb.classList.add('wrong');
+              T.Audio.error();
+              fb.hidden = false;
+              fb.innerHTML = '<b class="x">✗ Tekrar düşün.</b> ' + o[1];
+              down(fb);
+              return;
+            }
+            T.Audio.success();
+            why.remove();
+            fb.hidden = true;
+            el.insertBefore(h('div.s5-ok', { text: '✓ ' + o[0] }), fb);
+            finish();
+            T.App.complete(5);
+            T.App.task({ target: el, step: [2, 2], text: 'Doğru bağlantı!', hint: 'Gözle gördüğün değişimi taneciklerle ve formüllerle ilişkilendirdin. <b>Gösterimler arasında geçiş yap</b> düğmesiyle devam et.' });
+          });
+          why.appendChild(wb);
+        });
+        el.insertBefore(why, fb);
+        T.App.task({ target: el, step: [2, 2], text: 'Yanıtının nedenini seç', hint: 'Gözlem tek başına hangi madde olduğunu söylemez; denklemden ve tanecik modelinden de yararlan.' });
+        down(el);
       };
       list.forEach((s) => {
         const b = h('button.opt', { title: T.SPECIES[s].name }, h('b', { text: T.speciesLabel(s) }));
@@ -303,14 +374,13 @@
           wrap.querySelectorAll('.opt').forEach((x) => x.classList.remove('wrong'));
           if (s === q.ans) {
             T.Audio.success();
-            markDone(b);
-            T.App.complete(5);
-            T.App.task({ target: el, step: [2, 2], text: 'Doğru bağlantı!', hint: 'Gözle gördüğün değişimi taneciklerle ve formüllerle ilişkilendirdin. <b>Gösterimler arasında geçiş yap</b> düğmesiyle devam et.' });
+            markDone(b, true);
           } else {
             void b.offsetWidth; // sallanma her yanlışta yeniden oynasın
             b.classList.add('wrong');
             T.Audio.error();
             this.wrongs++;
+            if (this.locked) { this.locked = false; this.infoEl.innerHTML = '<div class="s5-info1">Vurgular açıldı: terimlere, kaba ve taneciklere dokunabilirsin</div>'; }
             fb.hidden = false;
             fb.innerHTML = `<b class="x">${this.wrongs > 1 ? '✗ Yine olmadı.' : '✗ Tekrar düşün.'}</b> ${hint}`;
             if (this.wrongs > 1 && ansT) {
@@ -374,6 +444,7 @@
     leave() {
       if (T.Mobile && T.Mobile.closeTip) T.Mobile.closeTip();
       this.quizShown = false;
+      this.locked = false;
       if (this.macro) { this.macro.dispose(); this.macro = null; }
       if (this.macroPanel) { V().removePanel(this.macroPanel); this.macroPanel = null; }
       if (this.microPanel) { V().removePanel(this.microPanel); this.microPanel = null; }
@@ -383,5 +454,6 @@
   T.microPair = microPair;
   T.eqTerms = eqTerms;
   T.renderEquation = renderEquation;
+  Stage5.why5 = whyOf;
   T.Stage5 = Stage5;
 })(window.TUY);
