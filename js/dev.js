@@ -193,6 +193,10 @@
     why(ok) { need($$('.s6-mqo .opt').find((b) => /suda çözünür/.test(b.textContent) === ok), 'Neden sorusu yok').click(); },
     check(st) { need(byText('button', /ontrol et/, st.mainEl), 'Kontrol düğmesi yok').click(); },
     guess(st, t) { type($('.s6-ta', st.area), t); s6.check(st); },
+    bozEq(st, hal, sel) { // hal: bozulacak ürünün hâli
+      const i = T.eqTerms(st.r).filter((t) => !t.cat).findIndex((t) => t.side === 'p' && t.s === hal), e = $(sel, $$('.eq-fill .term', st.area)[i]);
+      type(e, sel === '.coef' ? (e.value === '1' ? '2' : '1') : 'suda', 'change');
+    },
     eq(st) {
       const el = $$('.eq-fill .term', st.area);
       T.eqTerms(st.r).filter((t) => !t.cat).forEach((t, j) => { type($('.coef', el[j]), String(t.c), 'change'); type($('.state', el[j]), t.s, 'change'); });
@@ -335,6 +339,8 @@
       ['Verilenleri inceleme', async () => (await s6.at(2)).start()],
       ['Denklem boş', () => s6.work(2)],
       ['Yanlış denklem', async () => s6.check(await s6.work(2))],
+      ['Yanlış: tuz katsayısı', async () => { const st = await s6.work(2); s6.eq(st); s6.bozEq(st, 'suda', '.coef'); s6.check(st); }],
+      ['Yanlış: su (suda)', async () => { const st = await s6.work(2); s6.eq(st); s6.bozEq(st, 's', '.state'); s6.check(st); }],
       ['Doğru (aşama bitti)', async () => { const st = await s6.work(2); s6.eq(st); s6.check(st); }],
       ['Model hakkında açık', async () => { await s6.work(0); need(T.notes, 'Not yok').open(); }]
     ],

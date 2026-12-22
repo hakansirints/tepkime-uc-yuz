@@ -288,13 +288,24 @@
       const pn = r.obs.type === 'precipitate' && precipName(r), k = T.eqTerms(r).find((t) => t.side === 'p' && t.s === 'k');
       return pn && k ? `${k.f} katısı oluşur; deneyde ${pn} çökelek gözlenir.<span class="s6-col">🎨 ${off ? 'Yazdığın renk gözlenenden farklı. ' : ''}Renk modelden çıkarılamaz, gözlemle öğrenilir.</span>` : '';
     },
+    /** Görev 3: çözünen ürün modelde ayrı iyonlarla durur; iyon sayıları kaç formül birimi olduğunu gösterir */
+    saltTerm(r) { return T.eqTerms(r).find((t) => t.side === 'p' && t.s === 'suda' && (t.sp || []).length > 1); },
+    ionNote(r) {
+      const t = this.saltTerm(r);
+      return t ? `${t.f}(suda) için ${t.sp.map((s) => r.after[s] + ' ' + T.speciesLabel(s)).join(' ve ')}, ${['', 'bir', 'iki', 'üç', 'dört'][t.c]} formül biriminin oranını gösterir.` : '';
+    },
+    /** Denklem doğru yazılınca: seyirci iyonlar ve net iyon denklemi */
+    netNote(r) {
+      const { sp } = this.spect(r), net = T.netIon(r);
+      return (sp.length ? ` ${sp.join(' ve ')} değişmeden kalır: seyirci ${sp.length > 1 ? 'iyonlardır' : 'iyondur'}.` : '') + (net ? `<span class="s6-col"><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span></span>` : '');
+    },
     note(t, r) {
       const crys = Object.keys(r.after).find((sid) => T.SPECIES[sid].kind === 'crystal'), pn = precipName(r);
       // seyirci iyonlar ve net iyon denklemi yalnız model doğru kurulunca yazılır; önceden görünse seçilecek iyonları söyler
       const { sp, salt } = this.spect(r), net = T.netIon(r);
       return t.miss === 'mic' ? (crys ? `${T.speciesLabel(crys)} kristali, kapta gördüğün ${pn ? pn + ' ' : ''}katıdır; denklemde (k) ile yazılır. ${this.unitNote(crys)} ${sp.length ? `${salt ? salt + ' suda çözünür: ' : ''}${sp.join(' ve ')} değişmeden çözeltide kalır: <b>seyirci iyonlardır</b>.` : ''}${net ? `<br><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span>` : ''}` : 'Modeldeki tanecikler, kapta gördüklerini ve denklemi tanecik düzeyinde anlatır.')
         : t.miss === 'mac' ? (crys ? `Modeldeki kristal ve denklemdeki (k) sembolü, kapta bir katı olarak görünür: ${this.colorNote(r)}` : macroSentence(r))
-          : 'Katsayılar modeldeki tanecik sayılarıyla, hâl sembolleri kapta gördüklerinle eşleşir.';
+          : 'Katsayılar modeldeki tanecik sayılarıyla, hâl sembolleri kapta gördüklerinle eşleşir. ' + this.ionNote(r) + this.netNote(r);
     },
     /** Sıradaki göreve / son aşamaya geçiş düğmesi */
     nextBtn(block) {
@@ -946,12 +957,14 @@
       ps.forEach((t, i) => { if (i) fill.appendChild(h('span.eq-op', { text: '+' })); fill.appendChild(mkTerm(t)); });
       q.box.appendChild(fill);
       q.box.appendChild(h('div.legend', { html: '(k) katı · (s) sıvı · (g) gaz · (suda) sulu çözelti' }));
+      if (r.assume) q.box.appendChild(h('p.s6-cn', { html: '<b>Varsayım:</b> ' + r.assume.split(/(?<=\.)\s+/)[0] }));
       const chk = h('button.btn.primary.block', { text: '✓ Denklemi kontrol et' });
       const fb = h('div');
       q.box.appendChild(chk);
       q.box.appendChild(fb);
       chk.addEventListener('click', () => {
-        let coefBad = 0, stBad = 0;
+        let coefBad = 0, stBad = 0, saltBad = false, bos = false;
+        const salt = this.saltTerm(r), hal = new Set(); // hal: yanlış seçilen terimlerin doğru hâlleri
         const gcd = (a, b) => (b ? gcd(b, a % b) : a);
         const vals = terms.map((t) => +ctl[t.key].c.value);
         const g = vals.reduce((a, b) => gcd(a, b));
@@ -959,8 +972,8 @@
           const k = ctl[t.key];
           const cOk = +k.c.value / g === t.c;
           const sOk = k.st.value === t.s;
-          if (!cOk) coefBad++;
-          if (!sOk) stBad++;
+          if (!cOk) { coefBad++; if (salt && t.key === salt.key) saltBad = true; }
+          if (!sOk) { stBad++; if (k.st.value) hal.add(t.s); else bos = true; }
           k.el.classList.toggle('bad', !(cOk && sOk));
           k.el.classList.toggle('good', cOk && sOk);
         });
@@ -969,14 +982,26 @@
         this.record(ok);
         if (ok) {
           T.Audio.success();
-          fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Denklem tamam</b>Gözlemi ve tanecik modelini sembolik gösterime çevirdin. Katsayılar atomların korunduğunu, hâl sembolleri ise kapta ne gördüğünü anlatır.' }));
-          this.afterSuccess(fb);
+          fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Denklem tamam</b>' + this.ionNote(r) + this.netNote(r) }));
+          // geçiş düğmesi Görev 2'deki gibi kartın altında: sonuç yazısı uzasa da görünür
+          chk.remove();
+          terms.forEach((t) => { ctl[t.key].c.disabled = true; ctl[t.key].st.disabled = true; });
+          const ft = h('div.s6-foot.s6-qfoot', null, h('div.s6-msg'));
+          A.appendChild(ft);
+          this.afterSuccess(ft);
+          ft.lastElementChild.classList.remove('block'); ft.lastElementChild.style.marginTop = '';
+          this.reveal(fb);
         } else {
           T.Audio.error();
           const msgs = [];
-          if (coefBad) msgs.push('Kırmızı çerçeveli terimlerden bazılarının <b>katsayısını</b> tanecik modelindeki sayılarla karşılaştır. Örneğin bir taraftaki klor atomlarını say, öbür taraftakiyle eşit mi?');
-          if (stBad) msgs.push('Bazı <b>fiziksel hâl</b> seçimlerini yeniden düşün: Kapta kabarcık olarak gördüğün madde hangi hâldedir? Suda iyonlarına ayrılmış madde nasıl gösterilir?');
-          fb.appendChild(h('div.feedback.warn', { html: '<b>Henüz değil</b>' + msgs.join('<br>') }));
+          // tuzun katsayısı yanlışsa iyon–formül birimi açıklaması; baştan yazılmaz, katsayıyı söyler
+          if (saltBad) msgs.push('<b>Katsayı:</b> ' + this.ionNote(r) + (coefBad > 1 ? ' Öbür kırmızı terimlerin katsayısını da modeldeki sayılarla karşılaştır.' : ''));
+          else if (coefBad) msgs.push('Kırmızı çerçeveli terimlerden bazılarının <b>katsayısını</b> tanecik modelindeki sayılarla karşılaştır. Örneğin bir taraftaki klor atomlarını say, öbür taraftakiyle eşit mi?');
+          // hâl ipucu yalnız yanlış seçilen terimleri sorar
+          const HAL = { k: 'Tepkimeden önce kapta parça parça gördüğün madde hangi hâldedir?', s: 'Oluşan su bir çözünen değil, sıvının kendisidir. Hangi hâl simgesiyle yazılır?', g: 'Kapta kabarcık olarak gördüğün madde hangi hâldedir?', suda: 'Suda iyonlarına ayrılmış madde nasıl gösterilir?' };
+          if (hal.size) msgs.push('<b>Hâl:</b> ' + Object.keys(HAL).filter((x) => hal.has(x)).map((x) => HAL[x]).join(' '));
+          if (bos) msgs.push('<b>Hâl:</b> Seçilmemiş hâl simgeleri var; her terim için birini seç.');
+          fb.appendChild(h('div.feedback.warn', { html: '<b>Henüz değil</b>' + msgs.map((x) => '<span class="s6-col">' + x + '</span>').join('') }));
           this.reveal(fb);
         }
       });

@@ -2762,6 +2762,9 @@ html.phone-p .s6-main .grid-tasks > .rep-col:not(:has(.qmark)):has(.mpanel) { he
 html.phone-p .s6-main .grid-tasks .s5-ms { transform: none; }
 html.phone-p .s6-qfoot { flex-wrap: nowrap; }
 html.phone-p .s6-qfoot .s6-chk { flex: 1 1 auto; min-width: 0; }
+html.phone-p .s6-qfoot > .btn.success { flex: 1 1 auto; min-width: 0; }
+/* dar pencerede Önce/Sonra düğmesi "Makroskobik" başlığını örtmesin */
+@media (max-width: 1100px) { html:not(.phone-l) .rep-col.s6l > .target-switch.s5-ms { top: 32px; } }
 /* 5. aşama (telefon dikey): Makroskobik → Tanecik → Sembolik alt alta, tüm kartlar kayar */
 html.phone-p .grid-three.s5 { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; gap: 8px; }
 html.phone-p .grid-three.s5 > .rep-col { flex: none; }
