@@ -558,7 +558,7 @@
         const wrap = M.querySelector('.s6w');
         const old = wrap.querySelector('.s6w-anim'); if (old) old.remove();
         const el = h('div.mpanel.aq.s6w-ap', null, h('div.pempty', { text: '' }));
-        const cap = h('div.s6w-cap', { text: 'Bağlar kopuyor, atomlar yeni düzenine geçiyor…' });
+        const cap = h('div.s6w-cap', { text: 'Tanecikler etkileşiyor, atomlar yeni düzenine geçiyor…' });
         const close = h('button.btn.sm', { type: 'button', text: 'Kapat' });
         const ov = h('div.s6w-anim', null, h('div.s6w-ah', null, h('b', { text: 'Tanecikler etkileşirken' }), close), el, cap);
         wrap.appendChild(ov);

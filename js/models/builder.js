@@ -6,7 +6,7 @@
 
   const REG = {
     before: { n: 1, title: 'Tepkime öncesi', note: 'Başlangıçta kaplarda bulunan tanecikler.' },
-    mid: { n: 2, title: 'Tanecikler etkileşirken', note: 'Bağlar kırılır, atomlar yeniden düzenlenir.' },
+    mid: { n: 2, title: 'Tanecikler etkileşirken', note: 'Bağlar değişebilir, atomlar yeniden düzenlenir.' },
     after: { n: 3, title: 'Tepkime sonrası', note: 'Oluşan tanecikler ve ortamda kalanlar.' }
   };
   // yatay telefon kart büyütme düğmesi simgeleri (metin değil: sekme adlarına karışmasın)
@@ -66,7 +66,7 @@
         strip.addEventListener('click', (e) => { e.stopPropagation(); this.toggleRegion(key, true); });
         // kısa yönlendirme sorusu (yalnızca yatay telefonda görünür)
         const q = key === 'before' ? (o.lockBefore ? null : 'Karıştırmadan önce kaplarda hangi tanecikler vardı?')
-          : key === 'mid' ? 'Bağlar kırılır, atomlar yeniden düzenlenir. ▶ Canlandır ile izle.'
+          : key === 'mid' ? 'Bağlar değişebilir, atomlar yeniden düzenlenir. ▶ Canlandır ile izle.'
             : 'Tepkime bitince kapta hangi tanecikler var?';
         const num = String(this.two && key === 'after' ? 2 : r.n);
         strip.querySelector('.n').textContent = num;
@@ -443,11 +443,11 @@
       P.querySelector('.ptitle .n').textContent = ph === 'before' ? '1' : ph === 'mid' ? '⟳' : '✓';
       this.backBtn.hidden = ph === 'before';
       if (ph === 'before') this.cap.textContent = '';
-      else if (ph === 'mid') this.cap.textContent = this.rewinding ? 'Başa dönülüyor…' : 'Bağlar kopuyor, atomlar yeni düzenine geçiyor…';
+      else if (ph === 'mid') this.cap.textContent = this.rewinding ? 'Başa dönülüyor…' : 'Tanecikler etkileşiyor, atomlar yeni düzenine geçiyor…';
       else this.cap.innerHTML = '<span class="ev">✓ Atomlar yeniden düzenlendi. Sonuç, <b>Tepkime sonrası</b> modelinle aynı.</span>';
       // yatay telefonda alt yazı şeridi yerine başlıkta kısa hâli
       const pc = P.querySelector('.ptitle .pcap');
-      if (pc) { pc.textContent = ph === 'before' ? '' : ph === 'mid' ? (this.rewinding ? '· başa dönülüyor…' : '· bağlar kopuyor…') : '· sonrası modelinle aynı'; pc.classList.toggle('ok', ph === 'done'); }
+      if (pc) { pc.textContent = ph === 'before' ? '' : ph === 'mid' ? (this.rewinding ? '· başa dönülüyor…' : '· atomlar yer değiştiriyor…') : '· sonrası modelinle aynı'; pc.classList.toggle('ok', ph === 'done'); }
     }
     /** Yatay telefon: kartı üst çubuk ile alt şerit arasındaki tüm alana büyüt / geri al */
     toggleBig(key, on) {

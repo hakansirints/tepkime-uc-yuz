@@ -256,10 +256,18 @@
       ['Yanlış tanecik seçti', async () => { const st = await s3.task(0); s3.mark(st); s3.watch(st); s3.pick(st, false); }],
       ['Doğru tanecik', async () => { await s3.task(0); s3.solve(); }],
       ['Son görev başı', () => s3.task(R0().track.length - 1)],
+      ['Son görev, doğru tanecik', async () => { await s3.task(R0().track.length - 1); s3.solve(); }],
       ['Aşama bitti', async () => { const st = await s3.task(R0().track.length - 1); s3.solve(); st.finishTask(true); }],
       ['Doğrulanmış modelle (uyarı yok)', async () => { await open(5); T.App.go(3, true); }],
       ['Model hakkında açık', async () => { await open(3); need(T.notes, 'Not yok').open(); }],
       'Hatalı modelle gelince',
+      ['Seyirci iyon taslakta katıya geçmiş', async () => {
+        const i = R0().track.findIndex((t) => t.spectator), t = need(R0().track[i], 'Bu deneyde seyirci iyon görevi yok');
+        const k = need(R0().pool.find((id) => T.SPECIES[id].kind === 'crystal' && T.SPECIES[id].comps.some((c) => c[0] === t.from)), 'Bu deneyde bu iyonun katı kartı yok');
+        const a = {}; Object.keys(R0().after).forEach((id) => { if (!T.SPECIES[k].comps.some((c) => c[0] === id)) a[id] = R0().after[id]; }); a[k] = 1;
+        await open(3); setModel(R0().before, a); T.App.go(3, true); await wait(60);
+        for (let n = 0; n < i; n++) { s3.solve(); T.Stage3.finishTask(true); } s3.solve();
+      }],
       ['Modelde bu atom yok', async () => { await open(3); setModel(without(R0().before, R0().track[0].el, R0().after), R0().after); T.App.go(3, true); }],
       ['Atom kayboldu', async () => { await open(3); setModel(R0().before, without(R0().after, R0().track[0].el, R0().before)); T.App.go(3, true); await wait(60); s3.mark(T.Stage3); s3.watch(T.Stage3); }]
     ],

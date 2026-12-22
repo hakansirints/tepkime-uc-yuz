@@ -335,7 +335,7 @@
         setMsg('', 'Model çalışıyor… Ortadaki bölümü izle.');
         paint();
         pel.querySelector('.pempty').textContent = '';
-        cap.textContent = 'Bağlar kopuyor, atomlar yeniden düzenleniyor…';
+        cap.textContent = 'Tanecikler etkileşiyor, atomlar yeniden düzenleniyor…';
         if (isP()) setMid(true);
         const R = this.rearr = new T.Rearranger(p, model.before, model.after, { duration: 4.5 });
         p.fit(true, R.fitBoth());
@@ -407,7 +407,7 @@
       // örnek yanıt: arkadaşının modelindeki sayım farkıyla kişiselleşir
       const cb = T.countAtoms(B.before), ca = T.countAtoms(B.after);
       const mis = T.EL_ORDER.filter((e) => (cb[e] || 0) !== (ca[e] || 0)).map((e) => e + ': ' + (cb[e] || 0) + ' → ' + (ca[e] || 0));
-      const SAMPLE = 'Kimyasal tepkimede atomlar yok olmaz, yoktan var olmaz; yalnızca bağlar kopar ve atomlar yeniden düzenlenir. Bu yüzden tepkimeden önce hangi tür atomlar varsa sonra da aynı türler, aynı sayıda bulunmalıdır. ' +
+      const SAMPLE = 'Kimyasal tepkimede atomlar yok olmaz, yoktan var olmaz; bağlar değişebilir ve atomlar yeniden düzenlenir. Bu yüzden tepkimeden önce hangi tür atomlar varsa sonra da aynı türler, aynı sayıda bulunmalıdır. ' +
         (mis.length ? 'Arkadaşımın modelinde atom ' + (T.EL_ORDER.some((e) => !cb[e] !== !ca[e]) ? 'türleri ve sayıları' : 'sayıları') + ' tutmuyordu (' + mis.join(', ') + '). '
           : 'Arkadaşımın modelinde atom türleri ve sayıları korunuyordu ama tanecikler hiç değişmemişti; yani tepkime olmamıştı. Korunum gereklidir ama tek başına yetmez. ') +
         (T.totalCharge(B.before) !== T.totalCharge(B.after) ? 'Toplam yük de korunmamıştı (' + T.fmtCharge(T.totalCharge(B.before)) + ' → ' + T.fmtCharge(T.totalCharge(B.after)) + '). ' : '') +

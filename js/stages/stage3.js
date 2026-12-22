@@ -15,6 +15,15 @@
     const st = S.modelState();
     return st === 'ok' ? null : h('p.trk-draft.' + cls, { html: '<span aria-hidden="true">📝</span> ' + (st === 'bad' ? 'Bu modelin son sınamada bilimsel ölçütleri geçmedi.' : DRAFT) });
   };
+  /* İyon görevi: tek atomlu iyonlarda (ve bütün hâlde kalan nitratta) "Na⁺ içindeki sodyum" denmez, iyonun kendisi izlenir.
+     Taslakta bu iyon yoksa (ör. HCl molekülü çizilmişse) boş döner; görev atom diliyle sürer. */
+  function ionOf(t, ids) {
+    const s = T.SPECIES[t.from], one = s.atoms.length === 1;
+    if (s.kind !== 'ion' || !(one || t.spectator) || !ids.includes(t.from)) return null;
+    const nm = s.name.charAt(0).toLocaleLowerCase('tr-TR') + s.name.slice(1);
+    return { f: s.f, one, nm, nun: `${nm}nun (${s.f})`, na: `${nm}na (${s.f})` };
+  }
+  const ASK4 = 'Gerçek tepkimede de böyle mi? Bunu 4. aşamada sınayacaksın.';
   const Stage3 = {
     enter(body) {
       const r = S.reaction;
@@ -117,7 +126,7 @@
     _restArrow() {
       if (this.step === 2) this.arrow.set('ready', '▶ hazır');
       else if (this.step === 3) this.arrow.set('ready', 'izlendi');
-      else if (this.step >= 4) this.arrow.set('ok', '✓ aynı atom');
+      else if (this.step >= 4) this.arrow.set('ok', this.ion ? '✓ aynı iyon' : '✓ aynı atom');
     },
     _tick(dt) {
       const R = this.rearr;
@@ -141,6 +150,7 @@
     },
     startTask() {
       const t = this.tasks[this.ti];
+      this.ion = ionOf(t, this.bIds);
       this.step = 1;
       this.chosenB = null;
       this.mapInfo = null;
@@ -165,8 +175,12 @@
     /* Görev kartı (solda): küçük başlık + büyük görev cümlesi + 3 adım + dönüt + renk anahtarı.
        Telefonda aynı kart "Görev" sekmesidir. */
     renderSide() {
-      const t = this.tasks[this.ti];
-      const steps = [
+      const t = this.tasks[this.ti], I = this.ion;
+      const steps = I ? [
+        `Başlangıçtaki <b>${I.na}</b> dokun.`,
+        'İşaretlenen iyonu takip et: <b>▶ Oynat</b> ile izle.',
+        'Son durumda işaretli iyonun nerede olduğunu bul.'
+      ] : [
         `Başlangıçta <b>${t.name}</b> atomu içeren taneciğe dokun.`,
         'İşaretlenen atomu takip et: <b>▶ Oynat</b> ile izle.',
         'Son durumda aynı atomun hangi tanecikte olduğunu seç.'
@@ -176,9 +190,9 @@
       this.side.appendChild(h('div.trk-hd', null,
         h('h3', { text: `🎯 Görev ${this.ti + 1}/${this.tasks.length}` }),
         // renk noktası son kelimeyle aynı satırda kalsın
-        h('div.trk-title', null, `${cap(t.name)} atomunun izini `,
+        h('div.trk-title', null, `${cap(I ? I.nun : t.name + ' atomunun')} izini `,
           h('span.nw', null, 'sür.', h('span.wt-dot', { style: { background: U.hex(T.ELEMENTS[t.el].color) } })))));
-      if (t.spectator) this.side.appendChild(h('p.small.muted', { style: { margin: '-4px 0 2px' }, text: 'Bu atom bir iyonun içinde: tepkimede değişip değişmediğine bak.' }));
+      if (I) this.side.appendChild(h('p.small.muted', { style: { margin: '-4px 0 2px' }, text: (I.one ? '' : `Sarı halka iyonun ${t.name} atomunu gösterir. `) + (t.spectator ? 'Tepkime öncesinde ve sonrasında aynı iyon mu? İzle ve karar ver.' : 'Tepkime bitince bu iyon nerede? İzle ve bul.') }));
       // Tek adım (B modeli): 3 parçalı ilerleme + yalnızca o anki adım büyük + hangi kartta + "Sıradaki"
       const cur = this.step - 1; // 0..2; 3 = bitti
       const bar = h('div.trk-bar', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '3', 'aria-valuenow': String(Math.min(cur, 3)) });
@@ -208,7 +222,7 @@
         this.side.appendChild(sw);
       }
       T.EL_ORDER.filter((e) => els.has(e)).forEach((e) => leg.appendChild(h('span' + (e === t.el && cur <= 2 ? '.hl' : ''), null,h('i', { style: { background: U.hex(T.ELEMENTS[e].color) } }), h('b', { text: e }), ' ' + T.ELEMENTS[e].name)));
-      leg.appendChild(h('span.tk', null, h('i'), 'Takip edilen atom'));
+      leg.appendChild(h('span.tk', null, h('i'), I && I.one ? 'Takip edilen iyon' : 'Takip edilen atom'));
       this.side.appendChild(leg);
       this.fbState = null;
       this.paintCaps();
@@ -273,16 +287,18 @@
         a = `Aynı ${t.name} atomu şimdi hangi tanecikte? <b>Dokun.</b>`;
       } else { b = ''; a = this._doneCap || ''; }
       // tek yönerge kartın başlığında; alttaki yazı yalnızca canlandırma sırasında kalır
-      const chip = `<span class="trk-chip"><i style="background:${U.hex(T.ELEMENTS[t.el].color)}"></i>${t.el} ${t.name}</span>`;
+      const I = this.ion, dot = `<i style="background:${U.hex(T.ELEMENTS[t.el].color)}"></i>`;
+      const chip = `<span class="trk-chip">${dot}${I ? I.f + ' ' + I.nm : t.el + ' ' + t.name}</span>`;
+      const follow = I ? 'Sarı halkayı gözünle takip et…' : 'Sarı halkalı atomu gözünle takip et…';
       const moving = R && (R.playing || (R.t > 0 && R.t < 0.98) || this.rewinding);
       let cb = ['', ''], ca = ['', ''];
-      if (this.step === 1) { cb = ['', `👆 Dokun: ${chip} içeren tanecik`]; ca = ['lock', '🔒 3. adımda burada seçeceksin']; b = ''; a = ''; }
+      if (this.step === 1) { cb = ['', `👆 Dokun: ${chip}${I ? '' : ' içeren tanecik'}`]; ca = ['lock', '🔒 3. adımda burada seçeceksin']; b = ''; a = ''; }
       else if (this.step === 2) {
-        cb = moving ? ['', 'Sarı halkalı atomu gözünle takip et…'] : ['', `▶ <b>Oynat</b>'a bas, sarı halkalı atomu izle`];
+        cb = moving ? ['', follow] : ['', `▶ <b>Oynat</b>'a bas, sarı halka${I ? 'yı' : 'lı atomu'} izle`];
         ca = ['lock', '🔒 İzledikten sonra burada seçeceksin']; b = ''; a = '';
       } else if (this.step === 3) {
-        cb = moving ? ['', 'Sarı halkalı atomu gözünle takip et…'] : ['good', '✓ İzledin. Sıra <b>Sonra</b> kartında ↓'];
-        ca = ['', `👆 Dokun: sarı halkalı <span class="trk-chip"><i style="background:${U.hex(T.ELEMENTS[t.el].color)}"></i>${t.el}</span> hangi tanecikte?`]; b = ''; a = '';
+        cb = moving ? ['', follow] : ['good', '✓ İzledin. Sıra <b>Sonra</b> kartında ↓'];
+        ca = ['', `👆 Dokun: sarı halkalı <span class="trk-chip">${dot}${I ? I.f : t.el}</span> ${I ? 'şimdi nerede' : 'hangi tanecikte'}?`]; b = ''; a = '';
       } else if (this.step >= 4 && this._doneCap) { ca = ['good', this._doneCap]; a = ''; }
       const now = Date.now();
       if (this._warnB && this._warnB.until > now && this.step === 1) cb = ['warn', this._warnB.html];
@@ -305,7 +321,7 @@
     /* Görev şeridi: masaüstünde görev başlığı + ilerleme (adımlar soldaki kartta).
        Telefonda şerit üst barda tek satırdır: orada metin o anki eylemi söyler. */
     strip() {
-      const t = this.tasks[this.ti];
+      const t = this.tasks[this.ti], I = this.ion;
       const st = [this.ti + 1, this.tasks.length];
       const phone = T.Mobile && T.Mobile.on;
       const dot = `<span class="wt-dot" style="background:${U.hex(T.ELEMENTS[t.el].color)}"></span>`;
@@ -317,12 +333,12 @@
         return;
       }
       const P = [
-        { target: this.pBefore, act: `${cap(t.name)} atomunu içeren taneciğe dokun` },
-        { target: this.pBefore, act: '▶ Oynat: işaretli atomu gözünle takip et' },
-        { target: this.pAfter, act: 'Atom şimdi hangi tanecikte? Ona dokun' }
+        { target: this.pBefore, act: I ? `${cap(I.na)} dokun` : `${cap(t.name)} atomunu içeren taneciğe dokun` },
+        { target: this.pBefore, act: `▶ Oynat: işaretli ${I ? 'iyonu' : 'atomu'} gözünle takip et` },
+        { target: this.pAfter, act: I ? `${I.f} şimdi nerede? Ona dokun` : 'Atom şimdi hangi tanecikte? Ona dokun' }
       ][Math.min(2, this.step - 1)];
       T.App.task({ step: st, target: P.target,
-        text: phone ? P.act : `${cap(t.name)} atomunun izini sür ${dot}`,
+        text: phone ? P.act : `${cap(I ? I.nun : t.name + ' atomunun')} izini sür ${dot}`,
         hint: 'Adımlar soldaki görev kartında.' });
     },
     _btn(a) {
@@ -352,7 +368,13 @@
       const t = this.tasks[this.ti];
       const g = hit.group;
       const sp = T.SPECIES[g.userData.sid];
-      const idx = sp.atoms.findIndex((a) => a.el === t.el);
+      const idx = sp.atoms.findIndex((a) => a.el === t.el), I = this.ion;
+      if (I && g.userData.sid !== t.from) {
+        T.Audio.error();
+        this.fb('warn', 'Aradığın iyon bu değil', `<b>${T.speciesLabel(g.userData.sid)}</b> taneciğine dokundun. Etiketlere bak ve <b>${I.f}</b> iyonunu bul.`);
+        this._warn('b', `✗ Bu ${T.speciesLabel(g.userData.sid)}. ${I.f} etiketini ara.`);
+        return;
+      }
       if (idx < 0) {
         T.Audio.error();
         this.fb('warn', 'Bu tanecikte yok', `<b>${T.speciesLabel(g.userData.sid)}</b> taneciğinde ${t.name} atomu yok. Renk anahtarına bak ve ${t.name} atomu içeren taneciği bul.`);
@@ -370,7 +392,7 @@
       this.renderSide();
       // oynatma çubuğu belirdi: kadraj alttaki çubuk ve yazı için yer açsın
       requestAnimationFrame(() => this.vb.fit(false, this.rearr.fitBoth()));
-      this.fb('info', 'Atom işaretlendi', `${T.speciesLabel(g.userData.sid)} içindeki ${t.name} atomu sarı halkayla işaretlendi. Şimdi aynı kartta <b>▶ Oynat</b> düğmesine bas ve onu gözünle takip et.`);
+      this.fb('info', I ? 'İyon işaretlendi' : 'Atom işaretlendi', `${!I ? `${T.speciesLabel(g.userData.sid)} içindeki ${t.name} atomu` : I.one ? `${cap(I.nm)} (${I.f})` : `${cap(I.nun)} ${t.name} atomu`} sarı halkayla işaretlendi. Şimdi aynı kartta <b>▶ Oynat</b> düğmesine bas ve onu gözünle takip et.`);
       this.playBtn.classList.add('pulse');
     },
     play() {
@@ -396,9 +418,10 @@
     _afterFirstPlay() {
       this.playBtn.textContent = '▶ Tekrar izle';
       if (this.mapInfo && this.mapInfo.lost) {
-        this.fb('bad', 'Atom kayboldu mu?', 'İşaretli atom tepkime sonrasında hiçbir taneciğe gitmedi ve kayboldu. Gerçekte <b>atomlar yok olamaz</b>! Modelinin tepkime sonrası bölümünde bu atomu içeren bir tanecik eksik. Bunu 4. aşamada sınayıp düzelteceksin.',
+        const I = this.ion;
+        this.fb('bad', I ? 'İyon kayboldu mu?' : 'Atom kayboldu mu?', `İşaretli ${I ? 'iyon' : 'atom'} tepkime sonrasında hiçbir taneciğe gitmedi ve kayboldu. Gerçekte <b>atomlar yok olamaz</b>! Modelinin tepkime sonrası bölümünde ${I ? this.tasks[this.ti].name + ' içeren' : 'bu atomu içeren'} bir tanecik eksik. Bunu 4. aşamada sınayıp düzelteceksin.`,
           [{ text: '← Modelini düzelt', onclick: () => T.App.go(2) }, { text: 'Devam et', cls: '.primary', onclick: () => this.finishTask(false) }]);
-      } else this.fb('info', 'Şimdi sen bul', 'Animasyonu istediğin kadar tekrar izleyebilir ya da kaydırıcıyla ileri geri sarabilirsin. Sonra <b><span class="sn r-after">2</span>Sonra</b> kartında atomun bulunduğu taneciğe dokun.');
+      } else this.fb('info', 'Şimdi sen bul', 'Animasyonu istediğin kadar tekrar izleyebilir ya da kaydırıcıyla ileri geri sarabilirsin. Sonra <b><span class="sn r-after">2</span>Sonra</b> kartında ' + (this.ion ? 'işaretli iyonu bul ve dokun.' : 'atomun bulunduğu taneciğe dokun.'));
     },
     pickAfter(hit) {
       if (this.step !== 3 || !hit || !hit.group) return;
@@ -414,20 +437,41 @@
         if (idx >= 0) Mol.markAtom(g.userData.atoms[idx], 0xffd84a);
         const lb = T.speciesLabel(g.userData.sid), lb0 = T.speciesLabel(this.bIds[this.chosenB]);
         // şeritte: başlık = ne oldu, alt satır = ne öğrendin
-        const title = t.spectator
-          ? `${cap(t.name)} atomu ${lb} olarak kaldı.`
-          : `Aynı ${t.name} atomu şimdi ${lb} taneciğinde.`;
-        const txt = t.spectator
-          ? `${T.SPECIES[t.from].name} tepkimede değişmeden çözeltide kalır; bu nedenle <b>seyirci iyondur</b>.`
-          : 'Atom yok olmadı, yeni atom oluşmadı; atomlar <b>yeniden düzenlendi</b>.';
-        this._doneCap = `<span class="ev"><b>${lb}</b> içindeki ${t.name}, başlangıçta <b>${lb0}</b> içindeydi.</span>`;
+        const I = this.ion, sp = T.SPECIES[g.userData.sid], same = g.userData.sid === t.from;
+        let title = `Aynı ${t.name} atomu şimdi ${lb} taneciğinde.`;
+        let txt = 'Atom yok olmadı, yeni atom oluşmadı; atomlar <b>yeniden düzenlendi</b>.';
+        let dc = `<b>${lb}</b> içindeki ${t.name}, başlangıçta <b>${lb0}</b> içindeydi.`;
+        if (I && same) { // iyon değişmedi; seyirci değilse bu yalnızca öğrencinin taslağıdır
+          title = t.spectator ? `${cap(I.nm)} değişmeden kaldı.` : `Taslak modelinde ${I.nm} değişmeden kaldı.`;
+          txt = t.spectator ? `${I.f}, tepkime öncesinde ve sonrasında aynı iyon olarak çözeltide bulunur. Tepkimeye doğrudan katılmadığı için <b>seyirci iyondur</b>.` : ASK4;
+          dc = `<b>${I.f}</b>: önce de sonra da aynı iyon.`;
+        } else if (I && !t.spectator && this.r.after[g.userData.sid]) { // çökelek: iyon katının yapısına girdi
+          title = `${cap(I.nm)} şimdi ${lb} katısında.`;
+          txt = 'İyon yok olmadı; öteki iyonlarla birlikte <b>katının yapısına katıldı</b>.';
+          dc = `<b>${I.f}</b> önce çözeltideydi, şimdi <b>${lb}</b> katısında.`;
+        } else if (I) { // taslakta iyon başka bir taneciğe geçmiş: gerçek tepkimeymiş gibi anlatılmaz
+          title = `Taslak modelinde ${I.nm} ${lb} ${sp.kind === 'crystal' ? 'katısına' : 'taneciğine'} geçti.`;
+          txt = ASK4;
+          dc = `Taslağında <b>${I.f}</b>, <b>${lb}</b> içinde.`;
+        } else if (t.spectator) { // taslakta seyirci iyon baştan yok (ör. HCl molekülü çizilmiş)
+          const one = sp.kind === 'ion' && sp.atoms.length === 1;
+          title = one ? `Taslak modelinde ${t.name} önce ${lb0} içindeydi, şimdi ${lb} iyonu.` : `Taslak modelinde ${t.name} atomu şimdi ${lb} taneciğinde.`;
+          txt = ASK4;
+          if (one) dc = `Önce <b>${lb0}</b> içindeydi, şimdi <b>${lb}</b> iyonu.`;
+        }
+        this._doneCap = `<span class="ev">${dc}</span>`;
         this.step = 4;
-        this.arrow.set('ok', '✓ aynı atom');
+        this.arrow.set('ok', I ? '✓ aynı iyon' : '✓ aynı atom');
         this.pAfter.classList.add('trk-done');
         this.renderSide();
         this.fb('ok', title, txt, [{ text: this.ti + 1 < this.tasks.length ? 'Sonraki görev →' : 'Aşamayı tamamla →', cls: '.success', onclick: () => this.finishTask(true) }]);
       } else {
         T.Audio.error();
+        if (this.ion) {
+          this.fb('warn', 'Tekrar izle', `Sarı halkalı ${this.ion.f} <b>${T.speciesLabel(g.userData.sid)}</b> taneciğine gitmedi. <b>▶ Tekrar izle</b> ile sarı halkayı takip et.`);
+          this._warn('a', `✗ ${this.ion.f} buraya gitmedi. ▶ Tekrar izle.`);
+          return;
+        }
         const has = T.SPECIES[g.userData.sid].atoms.some((a) => a.el === t.el);
         this.fb('warn', 'Tekrar izle', has
           ? `<b>${T.speciesLabel(g.userData.sid)}</b> taneciğinde de ${t.name} var ama işaretli atom buraya gitmedi. <b>▶ Tekrar izle</b> ile sarı halkayı takip et.`
@@ -441,9 +485,10 @@
       this._doneCap = '';
       if (this.ti + 1 < this.tasks.length) { this.ti++; this.startTask(); return; }
       T.App.complete(3);
+      const spect = this.tasks.some((x) => x.spectator); // amonyak dumanında başlangıçta iyon yoktur
       this._clearSide();
       this.side.appendChild(h('h3', { html: '✅ Atom takibi tamamlandı' }));
-      this.side.appendChild(h('div.feedback.ok', { html: '<b>Ne öğrendin?</b>Kimyasal tepkimelerde <b>atom türleri</b> ve <b>her türün toplam atom sayısı</b> korunur. Atomlar farklı biçimlerde bir araya gelerek yeni kimyasal türler oluşturabilir. <b>Toplam elektriksel yük</b> de korunur. Bazı iyonlar ise hiç değişmeden çözeltide kalır.' + (T.gasNote(S.reaction) ? '<br>' + T.gasNote(S.reaction) : '') }));
+      this.side.appendChild(h('div.feedback.ok', { html: '<b>Ne öğrendin?</b>Kimyasal tepkimelerde <b>atom türleri</b> ve <b>her türün toplam atom sayısı</b> korunur. Atomlar farklı biçimlerde bir araya gelerek yeni kimyasal türler oluşturabilir. <b>Toplam elektriksel yük</b> de korunur.' + (spect ? ' Bazı iyonlar ise hiç değişmeden çözeltide kalır.' : '') + (T.gasNote(S.reaction) ? '<br>' + T.gasNote(S.reaction) : '') }));
       const nb = h('button.btn.success.block.pulse.trk-acts.in-strip', { text: 'Modeli sına →' });
       nb.addEventListener('click', () => T.App.go(4));
       this.side.appendChild(nb);
@@ -453,7 +498,7 @@
       go4.addEventListener('click', () => T.App.go(4));
       T.App.task({ step: [this.tasks.length, this.tasks.length], kind: 'ok', kicker: 'Aşama tamamlandı', target: T.Mobile && T.Mobile.on ? this.side : null, tag: false,
         text: 'Atom takibi tamamlandı: atomlar yok olmadı, yeniden düzenlendi.',
-        hint: 'Tanecikler arasındaki bağlar kırılır, atomlar yeni tanecikler oluşturur. Bazı iyonlar hiç değişmeden çözeltide kalır.',
+        hint: 'Tepkimeye katılan taneciklerde bağlar değişebilir, atomlar yeniden düzenlenir.' + (spect ? ' Bazı iyonlar değişmeden kalır.' : ''),
         actions: [go4] });
     },
     /** ⓘ düğmesi + gövdeye taşınan açılır kutu (3B tuvalin üstünde kalsın) */
