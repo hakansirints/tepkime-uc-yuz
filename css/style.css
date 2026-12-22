@@ -3069,7 +3069,8 @@ html.phone-l.narrow-l #topbar #ws-task .wt-bars { display: none; }
 [data-theme="dark"] .nb-temps.bad .nt-in { border-color: #ff8a80; }
 [data-theme="dark"] .nt-err { color: #ffb4ab; }
 /* telefonda tek iş: sıcaklık kaydedilene kadar gözlem alanı bekler */
-html.phone-l #notebook.nt-on > :is(.field-label, textarea, .field-meta, #btn-check-obs, #obs-feedback) { display: none; }
+html.phone-l #notebook.nt-on > :is(.field-label, .obs-guide, textarea, .field-meta, #btn-check-obs, #obs-feedback) { display: none; }
+html.phone-l #notebook.nt-on.obs-note > :is(.field-label, #obs-text) { display: block; } /* geçici not: son sıcaklık beklenirken de yazılabilir */
 html.phone-l .nb-temps { margin: 4px 0 6px; }
 html.phone-l .nt-on .nt-help { display: block; margin: 7px 4px 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 html.phone-l .nb-temps.bad .nt-help { display: none; }
@@ -3116,6 +3117,12 @@ html.phone-l.m-lab #reaction-panel.closed .rp-body { display: none; }
 html.phone-l #notebook:has(.nt-note details[open]) #btn-check-obs { position: static; }
 
 /* ===== Gözlem ölçütleri (kelime sayacının yerine): üç ölçüt ayrı işaretlenir ===== */
+/* gözlem yönergesi ve geçici not satırı */
+.obs-guide { margin: -2px 0 6px; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+#notebook:has(#btn-check-obs.success) .obs-guide { display: none; }
+#notebook.obs-note .obs-lock { display: block; margin: 6px 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+html.phone-l .obs-guide, html.phone-l #notebook.obs-note .obs-lock { margin: 0 0 3px; font-size: 11.5px; line-height: 1.25; }
+.obs-next { margin-top: 8px; }
 .obs-crit { flex-wrap: wrap; justify-content: flex-start; gap: 4px; padding: 0; list-style: none; }
 .obs-crit li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: var(--fill-2); color: var(--muted); font-size: 11.5px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
 .obs-crit i { font-style: normal; }
@@ -3243,7 +3250,7 @@ html.phone-p.phone-l.m-lab #temp-graph.big { width: auto; }
   #notebook > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   #notebook .panel-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   #notebook .nb-temps { margin: 10px 0 8px; }
-  #notebook.obs-locked > :is(.field-label, textarea, .obs-crit, #obs-feedback, #btn-check-obs) { display: none; }
+  #notebook.obs-locked > :is(.field-label, .obs-guide, textarea, .obs-crit, #obs-feedback, #btn-check-obs) { display: none; }
   #notebook.obs-locked .obs-lock { display: block; margin: 8px 0 0; padding: 9px 11px; border-radius: 12px; border: 1px dashed var(--line-strong); font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 }
 /* genişte ölçütler ve düğme aynı satırda (kısa adlarla); daha darda alt alta */

@@ -74,6 +74,7 @@
       T.Lab.on('state', (st) => { this.refresh(); if (st === 'idle' || st === 'ready') this.timer('hide'); });
       T.Lab.on('done', () => {
         this.timer('done');
+        if (document.activeElement === ta) return; // not yazılırken imleç başka kutuya kaçmasın
         const ta2 = U.$(this.needTemp() ? '#nt-val' : '#obs-text');
         // dokunmatik ekranda klavye açılıp sahneyi kapatmasın
         if (!ta2.disabled && !matchMedia('(pointer: coarse)').matches) ta2.focus({ preventScroll: true });
@@ -563,14 +564,19 @@
     },
     /** Model koşulları. Derişim tanımlı değildir: sıcaklıklar tepkimeye özel model değerleridir. */
     modelRules() {
-      const r = S.reaction;
-      return [
-        `Büyük beher: ${r.fixed.vol ? r.fixed.vol + ' mL' : 'katı madde'}, küçük beher: ${r.added.vol} mL`,
-        'Başlangıç sıcaklığı: 22,0 °C',
+      const r = S.reaction, solid = !r.fixed.vol;
+      const rules = [
+        `${r.fixed.name}: ${solid ? 'katı' : r.fixed.vol + ' mL'}, 22,0\u00a0°C`,
+        `${r.added.name}: ${r.added.vol} mL, 22,0\u00a0°C`,
+        `Derişim: ${/^Derişik/.test(r.conc || '') ? 'derişik' : 'seyreltik'} kabul edilir; sayısal değer tanımlı değildir.`,
         'Sıcaklıklar model değeridir; derişimden hesaplanmaz.',
         'Ortamla ısı alışverişi hesaba katılmaz.',
-        `Saat ${T.Lab.TIME_SCALE} kat hızlı: 1 saniye, modelde ${T.Lab.TIME_SCALE} saniyedir.`
+        `Saat ${T.Lab.TIME_SCALE} kat hızlı: 1 saniye, modelde ${T.Lab.TIME_SCALE} saniyedir.`,
+        'Bu grafikten doğrudan tepkime entalpisi hesaplanamaz.'
       ];
+      // asit–karbonat deneyleri: sonuç bütün gruba genellenmesin
+      if (['nahco3_hcl', 'caco3_hcl', 'na2co3_hcl'].includes(r.id)) rules.push('Bu sonuç yalnız bu deneye aittir; tüm asit–karbonat tepkimelerine genellenemez.');
+      return rules;
     },
     /** Özet ve rapor için sıcaklık kaydı (yazılmadıysa boş) */
     tempNote() {
@@ -579,8 +585,12 @@
       if (d.tFirst && d.tLast && S.reaction) return rec + '<br>' + this.tempResult() + '<br><small>Model koşulları: ' + this.modelRules().map((x) => x.replace(/\.$/, '')).join(' · ') + '</small>';
       return rec;
     },
+    /** Not alanı çözelti aktarılınca açılır; yazılmış not deney yenilense de açık kalır */
+    canNote() {
+      return this.canCheck() || ['pouring', 'reacting', 'done'].includes(T.Lab.state) || !!(S.reaction && (S.data.observation || '').trim());
+    },
     canCheck() {
-      // gözlem, son sıcaklık kaydedilince açılır (deney sürerken yazılamaz)
+      // denetim, son sıcaklık kaydedilince açılır (not daha önce de alınabilir)
       return (T.Lab.state === 'done' && !!S.data.tLast) || S.data.done[1];
     },
     refresh() {
@@ -603,11 +613,14 @@
       U.$('#btn-pour').disabled = st !== 'ready';
       U.$('#btn-reset-exp').disabled = !r || st === 'ready' || st === 'pouring';
       const ta = U.$('#obs-text');
-      ta.disabled = !this.canCheck();
-      // deney bitene kadar gözlem bölümü tek satırlık not olarak bekler (geniş ekran)
+      ta.disabled = !this.canNote();
+      // çözelti aktarılana kadar gözlem bölümü tek satırlık not olarak bekler (geniş ekran); sonra geçici not alınabilir
       U.$('#notebook').classList.toggle('obs-locked', ta.disabled && !d.done[1]);
+      const noting = !ta.disabled && !this.canCheck();
+      U.$('#notebook').classList.toggle('obs-note', noting);
+      U.$('#obs-lock').textContent = noting ? '📝 Şimdiden not alabilirsin. Kontrol, son sıcaklık kaydedilince açılır.' : '🔒 Not alanı, çözelti aktarılınca açılır.';
       this.syncTemps();
-      ta.placeholder = ta.disabled ? 'Önce deneyi yap, sonra gördüklerini buraya yaz…' : 'Örnek başlangıç: “Maddeler karıştırıldığında…”';
+      ta.placeholder = ta.disabled ? 'Çözeltiyi aktarınca gördüklerini buraya yazabilirsin…' : 'Örnek başlangıç: “Maddeler karıştırıldığında…”';
       this.flow();
       this.setMainButton();
     },

@@ -26,7 +26,7 @@
     before: { 'Na+': 1, 'HCO3-': 1, 'H+': 1, 'Cl-': 1 },
     after: { 'Na+': 1, 'Cl-': 1, 'H2O': 1, 'CO2': 1 },
     distractors: ['NaCl(k)', 'HCl', 'H2', 'O2', 'CO3 2-'],
-    afterHint: 'Gözleminde kabarcıklar gördün; demek ki bir gaz molekülü oluştu. Hidrojen karbonat iyonundaki atomlar yeniden düzenlenerek hangi gazı ve hangi sıvıyı oluşturabilir?',
+    afterHint: 'Gözleminde kabarcıklar gördün; bu, bir gaz oluştuğuna işaret eder. Hidrojen karbonat iyonundaki atomlar yeniden düzenlenerek hangi gazı ve hangi sıvıyı oluşturabilir?',
     eq: {
       r: [{ c: 1, f: 'NaHCO₃', s: 'suda', sp: ['Na+', 'HCO3-'], m: 'fixed' }, { c: 1, f: 'HCl', s: 'suda', sp: ['H+', 'Cl-'], m: 'added' }],
       p: [{ c: 1, f: 'NaCl', s: 'suda', sp: ['Na+', 'Cl-'], m: 'solution' }, { c: 1, f: 'H₂O', s: 's', sp: ['H2O'], m: 'solution' }, { c: 1, f: 'CO₂', s: 'g', sp: ['CO2'], m: 'gas' }]
@@ -73,7 +73,7 @@
     before: { 'Na+': 2, 'CO3 2-': 1, 'H+': 2, 'Cl-': 2 },
     after: { 'Na+': 2, 'Cl-': 2, 'H2O': 1, 'CO2': 1 },
     distractors: ['NaCl(k)', 'HCl', 'H2', 'HCO3-'],
-    afterHint: 'Kabarcıklar bir gaz oluştuğunu gösterir. Karbonat iyonu ile hidrojen iyonları hangi gaz ve sıvıyı oluşturur? Sodyum ve klorür iyonları ne olur?',
+    afterHint: 'Kabarcıklar bir gaz oluştuğuna işaret eder. Karbonat iyonu ile hidrojen iyonları hangi gaz ve sıvıyı oluşturur? Sodyum ve klorür iyonları ne olur?',
     eq: {
       r: [{ c: 1, f: 'Na₂CO₃', s: 'suda', sp: ['Na+', 'CO3 2-'], m: 'fixed' }, { c: 2, f: 'HCl', s: 'suda', sp: ['H+', 'Cl-'], m: 'added' }],
       p: [{ c: 2, f: 'NaCl', s: 'suda', sp: ['Na+', 'Cl-'], m: 'solution' }, { c: 1, f: 'H₂O', s: 's', sp: ['H2O'], m: 'solution' }, { c: 1, f: 'CO₂', s: 'g', sp: ['CO2'], m: 'gas' }]
@@ -99,7 +99,7 @@
     catalyst: 'KI',
     notes: { 'I-': '<b>Yan olay:</b> Kaptaki sarımsı renk, iyodür iyonlarının çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir; ana modelde gösterilmez. İyodür iyonları ana katalitik çevrimde yeniden oluşur.' },
     modelNotes: ['<b>Yan olay:</b> Kaptaki sarımsı renk, iyodürün çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir; ana modelde gösterilmez. İyodür iyonları ana katalitik çevrimde yeniden oluşur.'],
-    afterHint: 'Kabarcıklar bir gaz oluştuğunu gösterir. Hidrojen peroksit moleküllerindeki atomlar hangi gazı ve hangi sıvıyı oluşturabilir? Potasyum ve iyodür iyonları tepkimede harcanmaz.',
+    afterHint: 'Kabarcıklar bir gaz oluştuğuna işaret eder. Hidrojen peroksit moleküllerindeki atomlar hangi gazı ve hangi sıvıyı oluşturabilir? Potasyum ve iyodür iyonları tepkimede harcanmaz.',
     eq: {
       cat: { f: 'KI', sp: ['K+', 'I-'], m: 'added' },
       r: [{ c: 2, f: 'H₂O₂', s: 'suda', sp: ['H2O2'], m: 'fixed' }],

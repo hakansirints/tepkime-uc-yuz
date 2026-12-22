@@ -185,12 +185,23 @@
   }
   const diff = (r) => Math.round(((r.obs.temp == null ? T0 : r.obs.temp) - T0) * 10) / 10;
   const expected = (r) => { const d = diff(r); return d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'same'; };
+  /** "19,6 °C’den 22,0 °C’ye düştü": -den ve -e ekli sayıların yönü (up · down · ''). Eklere bakılır: "19,6 °C’ye düştü, önce 22,0 idi" doğrudur */
+  const UNIT = "\\s*(?:°\\s*c?|derece|santigrat(?: derece)?)?\\s*['’`´]?\\s*", NOLET = '(?![a-zçğıöşü])';
+  const FROM_N = new RegExp('(\\d+(?:[.,]\\d+)?)' + UNIT + '(?:den|dan|ten|tan)' + NOLET), TO_N = new RegExp('(\\d+(?:[.,]\\d+)?)' + UNIT + '(?:ye|ya|e|a)' + NOLET);
+  function numberDir(text) {
+    const t = text.toLocaleLowerCase('tr-TR'), a = t.match(FROM_N), b = t.match(TO_N);
+    if (!a || !b) return '';
+    const d = parseFloat(b[1].replace(',', '.')) - parseFloat(a[1].replace(',', '.'));
+    return d > 0.05 ? 'up' : d < -0.05 ? 'down' : '';
+  }
   /** 'o' tamam · 'w' eksik · 'x' yanlış */
   function tempState(text, r) {
     const s = tempDirs(text), want = expected(r), small = Math.abs(diff(r)) <= 0.5;
     if (!s.size) return { st: 'w', said: null };
     if (s.size > 1) return { st: 'x', said: 'both' };
     const said = [...s][0];
+    const nd = said === 'same' ? '' : numberDir(text);
+    if (said === want && nd && nd !== said) return { st: 'x', said: said + '#' };
     if (said === want || (said === 'same' && small)) return { st: 'o', said };
     if (said === 'changed' && want !== 'same') return { st: 'w', said };
     return { st: 'x', said };
@@ -258,6 +269,7 @@
     // 3) Sıcaklığın yönü
     const see = seen ? 'o' : 'w';
     const saw = !seen ? '' : type === 'gas' ? (bubbles ? 'Kabarcıkları' : 'Gaz çıkışını') : type === 'precipitate' ? 'Oluşan katıyı' : type === 'smoke' ? 'Dumanı' : 'Sıvının görünüşünün değişmediğini';
+    if (tm.st === 'x' && /#$/.test(tm.said)) return res('bad', 'Sıcaklığa yeniden bak', 'Yazdığın sayıların sırası sıcaklığın ' + (tm.said === 'up#' ? 'artmasıyla' : 'azalmasıyla') + ' uyuşmuyor. İlk ve son sıcaklığı deftere kaydettiğin değerlerle karşılaştır.' + (seen ? '' : ' Kapta ne gördüğünü de yaz.'), see);
     if (tm.st === 'x') {
       const t = { up: 'Sıcaklığın arttığını yazmışsın', down: 'Sıcaklığın azaldığını yazmışsın', same: 'Sıcaklığın aynı kaldığını yazmışsın', changed: 'Sıcaklığın değiştiğini yazmışsın', both: 'Sıcaklığın hem arttığını hem azaldığını yazmışsın' }[tm.said];
       return res('bad', 'Sıcaklığa yeniden bak', t + '; grafikteki ilk ve son değerleri karşılaştır.' + (seen ? '' : ' Kapta ne gördüğünü de yaz.'), see);
@@ -268,8 +280,9 @@
       const t = { up: 'sıcaklık artışını', down: 'sıcaklık düşüşünü', same: 'sıcaklığın değişmediğini' }[tm.said];
       const note = gases.length ? ' Gazın adı gözle görülmez; bunu sonraki aşamalarda modelden çıkaracaksın.' : '';
       // tepkimeye özel açıklama: gözlemle modeli birbirine bağlar (açılır satır)
-      const why = `<details class="obs-why"><summary>🔍 ${reaction.why ? reaction.why.q : 'Bu gözlem ne anlatıyor?'}</summary>${reaction.okText}${reaction.why ? '<br>' + reaction.why.a : ''}</details>`;
-      return res('ok', 'Doğru gözlem', saw + ' ve ' + t + ' belirledin. Başlangıç ve son sıcaklığı da kaydettin.' + note + why, 'o');
+      const why = `<details class="obs-why"><summary>🔍 ${reaction.why ? reaction.why.q : 'Bu gözlem ne anlatıyor?'}</summary>${reaction.okText}${reaction.why ? '<br>' + reaction.why.a : ''}${type === 'gas' ? '<br>Kabarcıklar, gazın hangi gaz olduğunu göstermez. Bunu model ve denklemle belirleyeceksin.' : ''}</details>`;
+      const next = '<div class="obs-next"><b>Sırada:</b> Gözlemlerini tanecik modeliyle açıklarken oluşabilecek yeni maddeyi belirt.</div>';
+      return res('ok', 'Doğru gözlem', saw + ' ve ' + t + ' belirledin. Başlangıç ve son sıcaklığı da kaydettin.' + note + next + why, 'o');
     }
 
     // 5) Eksik: fark ettiğini söyle, eksiği sor

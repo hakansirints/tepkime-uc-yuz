@@ -562,7 +562,8 @@
      İlk deneyde gözlük ve eldiven masada durur; "takmak" tek dokunuşluk bir adımdır (ceza yok).
      Takılınca masadan kalkar (kullanıcıya geçer) ve arayüzde simge olarak kalır. */
   const SAFETY_KEY = 'tuy-guvenlik';
-  Lab.safetyWorn = function () { try { return localStorage.getItem(SAFETY_KEY) === '1'; } catch (e) { return !!Lab._safetyMem; } };
+  // bu sayfada takıldıysa bellekteki bilgi geçerlidir: tarayıcı kaydı yazılamasa da deney ilerler
+  Lab.safetyWorn = function () { if (Lab._safetyMem != null) return Lab._safetyMem; try { return localStorage.getItem(SAFETY_KEY) === '1'; } catch (e) { return !!Lab._safetyMem; } };
   /** Dökmeden önce çağrılır: false dönerse döküm başlamaz (arayüz önce güvenlik adımını gösterir). */
   Lab.beforePour = null;
   Lab.wearSafety = function (instant) {
