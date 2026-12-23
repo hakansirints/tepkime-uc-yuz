@@ -818,7 +818,7 @@ html.phone-l .trk-arrow, html.phone-l #ws-task .wt-steps, html.phone-l #ws-task 
 .eq-term:hover { border-color: color-mix(in srgb, var(--purple) 55%, transparent); background: var(--sym-bg); }
 .eq-term.sel { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .eq-term.seen::after { content: "•"; color: var(--ok); margin-left: 2px; font-size: 14px; vertical-align: super; }
-.eq-term .st { font-size: .62em; color: var(--sym-ink); margin-left: 1px; }
+.eq-term .st { font-size: max(.62em, 11px); color: var(--sym-ink); margin-left: 1px; }
 .eq-term .c { margin-right: 3px; color: var(--macro-ink); }
 .eq-term:disabled { cursor: default; opacity: 1; color: inherit; }
 .eq-op { color: var(--muted); padding: 0 2px; }
@@ -2162,7 +2162,7 @@ html.phone-p .s5-nm { font-size: 14px; }
 html.phone-p .s5-q .s5-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 360px) {
   html.phone-p .s5 .equation { font-size: 15px; gap: 3px 2px; }
-  html.phone-p .s5 .equation .st { font-size: .62em; }
+  html.phone-p .s5 .equation .st { font-size: max(.62em, 11px); }
 }
 /* kısa ekran (iPhone SE): dönüt varken renk anahtarı gizlenir, kartlara yer kalır */
 @media (max-height: 700px) {
@@ -3699,3 +3699,25 @@ html.phone-l .fl-r textarea, html.phone-p .fl-r textarea { font-size: var(--fs-i
 #print-report table.pr-ana th, #print-report table.pr-ana td { vertical-align: top; }
 #print-report table.pr-ana { break-inside: avoid; }
 #print-report .pr-h { font-size: 10pt; margin-top: 4pt; }
+/* Görsellik ve erişilebilirlik (öğretmen raporu) */
+.cnt-r .ty i { font-style: normal; }
+.cnt-rows { container-type: inline-size; }
+@container (max-width: 200px) { .cnt-r .muted, .cnt-r .ty i { display: none; } .cnt-r .ty { text-transform: capitalize; } }
+#ws-head.lab-ico #btn-to-lab.icon-lab { width: 40px; padding: 0; justify-content: center; }
+#ws-head.lab-ico #btn-to-lab.icon-lab span { display: none; }
+#btn-to-lab.icon-lab { transition: background .2s, color .2s; } /* genişlik anında değişir: sığma ölçümü doğru olsun */
+html:not(.phone-l):not(.phone-p) .s6w.lg .s6i img { width: 84px; height: 84px; }
+html:not(.phone-l):not(.phone-p) .s6w.lg .s6i.cr img { width: 116px; height: 116px; }
+html:not(.phone-l):not(.phone-p) .s6w.lg .s6i .sy { font-size: 24px; }
+html:not(.phone-l):not(.phone-p) .s6w.lg .s6i .tg { font-size: 15px; }
+html:not(.phone-l):not(.phone-p) .s6w.lg .s6w-ions { gap: 8px 24px; }
+html:not(.phone-l):not(.phone-p) .s6w.md .s6i img { width: 66px; height: 66px; }
+html:not(.phone-l):not(.phone-p) .s6w.md .s6i.cr img { width: 92px; height: 92px; }
+html:not(.phone-l):not(.phone-p) .s6w.md .s6i .sy { font-size: 18px; }
+html:not(.phone-l):not(.phone-p) .s6w.md .s6i .tg { font-size: 13px; }
+@media (max-width: 1100px) {
+  html:not(.phone-l):not(.phone-p) .s6-k { grid-template-columns: 128px minmax(0, 1fr); }
+  html:not(.phone-l):not(.phone-p) .s6-main .grid-tasks.k3a { grid-template-columns: 1.4fr 1fr 1.2fr; }
+  html:not(.phone-l):not(.phone-p) .s6-main .grid-tasks.k3b { grid-template-columns: .95fr 1.2fr 1.2fr; }
+}
+html.phone-l .fin-rate button, html.phone-p .fin-rate button { min-height: 36px; padding: 4px 12px; font-size: 12px; }

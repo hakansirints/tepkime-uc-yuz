@@ -327,7 +327,7 @@
     { key: 'types', short: 'Atom türleri', full: 'Atom türleri korunur.' },
     { key: 'counts', short: 'Her türün atom sayısı', full: 'Her türün toplam atom sayısı korunur.' },
     { key: 'charge', short: 'Toplam yük', full: 'Toplam elektriksel yük korunur.' },
-    { key: 'rep', short: 'İyon / örgü gösterimi', full: 'Sulu iyonlar ayrı gösterilir; bu deneylerdeki iyonik katıları düzenli iyon örgüsüyle temsil ediyoruz.' },
+    { key: 'rep', short: 'İyon ve iyon örgüsü gösterimi', full: 'Sulu iyonlar ayrı gösterilir; bu deneylerdeki iyonik katıları düzenli iyon örgüsüyle temsil ediyoruz.' },
     { key: 'species', short: 'Tanecik türleri ve sayıları', full: 'Oluşan tanecikler ve sayıları tepkimeye uygundur.' }
   ];
 

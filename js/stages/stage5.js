@@ -59,6 +59,8 @@
     });
     const box = new THREE.Box3();
     groups.forEach((g) => box.expandByPoint(g.position.clone().addScalar(g.userData.radius)).expandByPoint(g.position.clone().addScalar(-g.userData.radius)));
+    // etiket tanecikten geniş olabilir: dar kartta kenardaki etiket kesilmesin
+    if (!horiz) groups.forEach((g) => g.traverse((o) => { if (o.isSprite) { const w = o.scale.x / 2 + 0.4; box.expandByPoint(new THREE.Vector3(g.position.x - w, g.position.y, 0)); box.expandByPoint(new THREE.Vector3(g.position.x + w, g.position.y, 0)); } }));
     box.expandByPoint(lb.position.clone().add(new THREE.Vector3(0, lh * 0.5 + 0.12, 0)));
     box.expandByPoint(new THREE.Vector3(box.min.x, box.min.y - 0.5, 0));
     p.fit(true, box);
@@ -103,7 +105,9 @@
       return b;
     };
     const rs = terms.filter((t) => t.side === 'r' && !t.cat), ps = terms.filter((t) => t.side === 'p');
-    rs.forEach((t, i) => { if (i) el.appendChild(h('span.eq-op', { text: '+' })); el.appendChild(term(t)); });
+    // işaret, sonraki terimle tek parça: satır kırılsa da + ve → terimden ayrılmaz
+    const plus = (t) => h('span.eq-glue', null, h('span.eq-op', { text: '+' }), term(t));
+    rs.forEach((t, i) => el.appendChild(i ? plus(t) : term(t)));
     const arrow = h('span.eq-arrow', null, '→');
     const catT = terms.find((t) => t.cat);
     if (catT) {
@@ -112,11 +116,7 @@
       termEls.cat = cb;
       arrow.insertBefore(cb, arrow.firstChild);
     }
-    // ok ilk ürünle tek parça: satır kırılırsa alt satır okla başlar, ok satır sonunda yalnız kalmaz
-    ps.forEach((t, i) => {
-      if (i) { el.appendChild(h('span.eq-op', { text: '+' })); el.appendChild(term(t)); }
-      else el.appendChild(h('span.eq-glue', null, arrow, term(t)));
-    });
+    ps.forEach((t, i) => el.appendChild(i ? plus(t) : h('span.eq-glue', null, arrow, term(t))));
     return termEls;
   }
 

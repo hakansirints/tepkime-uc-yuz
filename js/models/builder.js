@@ -333,7 +333,7 @@
       // toplam elektriksel yük: atomlardan ayrı bir korunum satırı
       const qb = T.totalCharge(this.model.before), qa = T.totalCharge(this.model.after), qOk = qb === qa;
       if (!qOk) mis.push(`yük ${T.fmtCharge(qb)}≠${T.fmtCharge(qa)}`);
-      const qRow = `<div class="cnt-r chg${showSt && !qOk ? ' mis' : ''}"><span class="pm" aria-hidden="true">±</span><span><b>Toplam yük</b></span><span class="n">${T.fmtCharge(qb)}</span><span class="ar">→</span><span class="n">${T.fmtCharge(qa)}</span><span class="st">${showSt ? (qOk ? '✓' : '≠') : ''}</span></div>`;
+      const qRow = `<div class="cnt-r chg${showSt && !qOk ? ' mis' : ''}"><span class="pm" aria-hidden="true">±</span><span><b class="ty"><i>Toplam </i>yük</b></span><span class="n">${T.fmtCharge(qb)}</span><span class="ar">→</span><span class="n">${T.fmtCharge(qa)}</span><span class="st">${showSt ? (qOk ? '✓' : '≠') : ''}</span></div>`;
       const status = idle ? '<div class="cnt-status idle">Henüz tanecik eklemedin</div>' : !showSt ? '' : (mis.length
         ? `<div class="cnt-status bad">⚠️ Eşit değil: ${mis.join(', ')}</div>`
         : '<div class="cnt-status">⚖️ Atomlar ve yük korunuyor</div>' + (this.o.modelNote ? this.o.modelNote() : ''));

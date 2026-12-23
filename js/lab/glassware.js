@@ -247,12 +247,12 @@
       const sh = x.createLinearGradient(0, 0, 0, 26); sh.addColorStop(0, 'rgba(0,0,0,0.22)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
       x.fillStyle = sh; x.fillRect(0, 0, W, 26);
       // sönük gösterge yazıları
-      x.font = '700 24px Arial, sans-serif'; x.textBaseline = 'middle';
+      x.font = '700 21px Arial, sans-serif'; x.textBaseline = 'middle';
       x.fillStyle = OFF.replace('0.075', '0.12'); x.textAlign = 'left';
-      x.fillText('HOLD', 30, 36); x.fillText('MAX', 112, 36); x.fillText('MIN', 178, 36);
+      x.fillText('SABİT', 30, 36); x.fillText('EN ÇOK', 112, 36); x.fillText('EN AZ', 208, 36);
       // pil simgesi (yanık)
       x.strokeStyle = ON; x.lineWidth = 3; x.strokeRect(W - 74, 26, 38, 20); x.fillStyle = ON; x.fillRect(W - 36, 31, 4, 10); x.fillRect(W - 70, 30, 26, 12);
-      // rakamlar: 4 hane, sondan bir önceki hanede ondalık nokta
+      // rakamlar: 4 hane, sondan bir önceki hanede ondalık virgül
       const s = String(val), neg = s[0] === '-';
       const digits = s.replace('-', '').replace('.', '').split('');
       if (neg) digits.unshift('-');
@@ -261,6 +261,8 @@
       x.setTransform(1, 0, -0.09, 1, 0.09 * (y0 + dh / 2), 0); // hafif italik, gerçek LCD gibi
       digits.slice(-4).forEach((ch, i) => drawDigit(x, ch, xs + i * pitch, y0, dw, dh, t, ON, OFF));
       x.fillStyle = ON; x.beginPath(); x.arc(xs + 2 * pitch + dw + 14, y0 + dh - 4, 11, 0, Math.PI * 2); x.fill();
+      const vx = xs + 2 * pitch + dw + 14, vy = y0 + dh - 4; // virgülün kuyruğu
+      x.beginPath(); x.moveTo(vx + 11, vy); x.quadraticCurveTo(vx + 11, vy + 18, vx - 7, vy + 29); x.lineTo(vx - 10, vy + 24); x.quadraticCurveTo(vx + 1, vy + 15, vx, vy + 8); x.closePath(); x.fill();
       x.setTransform(1, 0, 0, 1, 0, 0);
       // °C
       x.fillStyle = ON; x.font = '700 46px Arial, sans-serif'; x.textAlign = 'left';
@@ -288,12 +290,12 @@
     // düğme yuvaları ve etiketleri
     [80, 184, 288].forEach((bx, i) => {
       x.fillStyle = '#1b1f24'; x.beginPath(); x.arc(bx, 384, 42, 0, Math.PI * 2); x.fill();
-      x.fillStyle = 'rgba(235,240,245,0.8)'; x.font = '700 19px Arial, sans-serif';
-      x.fillText(['ON/OFF', '°C/°F', 'HOLD'][i], bx, 452);
+      x.fillStyle = 'rgba(235,240,245,0.8)'; x.font = '700 17px Arial, sans-serif';
+      x.fillText(['AÇ/KAPAT', '°C/°F', 'SABİTLE'][i], bx, 452);
     });
     // prob soketi bilgisi
     x.fillStyle = 'rgba(235,240,245,0.4)'; x.font = '600 14px Arial, sans-serif';
-    x.fillText('PROBE ▲', W / 2, 590);
+    x.fillText('PROB ▲', W / 2, 590);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     return tex;

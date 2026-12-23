@@ -97,6 +97,8 @@
     after: { 'H2O': 2, 'O2': 1, 'K+': 1, 'I-': 1 },
     distractors: ['H2', 'KNO3(k)', 'CO2', 'H+'],
     catalyst: 'KI',
+    // özet ve rapordaki tanecik cümlesi: oluşan O₂ ve yeniden oluşan katalizör de geçer
+    micro: '<b>H</b> atomu H₂O₂ taneciğinden H₂O taneciğine geçti; <b>O</b> atomları H₂O ve O₂ taneciklerinde. K⁺ değişmeden kaldı. <b>I⁻</b> katalizördür: harcanmadı, yeniden oluştu.',
     notes: { 'I-': '<b>Yan olay:</b> Kaptaki sarımsı renk, iyodür iyonlarının çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir; ana modelde gösterilmez. İyodür iyonları ana katalitik çevrimde yeniden oluşur.' },
     modelNotes: ['<b>Yan olay:</b> Kaptaki sarımsı renk, iyodürün çok küçük bir kısmının iyota (I₂) dönüşmesinden gelir; ana modelde gösterilmez. İyodür iyonları ana katalitik çevrimde yeniden oluşur.'],
     afterHint: 'Kabarcıklar bir gaz oluştuğuna işaret eder. Hidrojen peroksit moleküllerindeki atomlar hangi gazı ve hangi sıvıyı oluşturabilir? Potasyum ve iyodür iyonları tepkimede harcanmaz.',

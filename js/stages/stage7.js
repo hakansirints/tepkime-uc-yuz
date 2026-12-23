@@ -49,7 +49,7 @@
   }
   const LOG_HEAD = ['İlk modelimdeki düşünce', 'Yeni tepkimedeki gözlem / kanıt', 'Modelimde neyi değiştirdim?'];
   const LOG_SAMPLE = [
-    ['Suda HCl molekülü seçmiştim.', '4. aşamada iyon / örgü ve tanecik türleri ölçütlerinden geçmedi.', 'H⁺ ve Cl⁻ olarak gösterdim; çözünen kuvvetli elektrolitleri ayrı iyonlarıyla temsil ettim.'],
+    ['Suda HCl molekülü seçmiştim.', '4. aşamada iyon ve iyon örgüsü gösterimi ile tanecik türleri ölçütlerinden geçmedi.', 'H⁺ ve Cl⁻ olarak gösterdim; çözünen kuvvetli elektrolitleri ayrı iyonlarıyla temsil ettim.'],
     ['Her tepkimede yeni molekül oluşur sanıyordum.', 'PbI₂ ve CaCO₃ örneklerinde katı çökelek oluştu.', 'İyonik katıları örgüyle, seyirci iyonları ayrı gösterdim.'],
     ['Atom sayısını toplam olarak karşılaştırıyordum.', '7. aşamada Cl 2 → 1, yük −1 → 0.', 'Her atom türünü ve toplam yükü ayrı kontrol ettim.']
   ];
@@ -260,8 +260,12 @@
         if (!mid.isConnected) { midRo.disconnect(); return; }
         midT.textContent = 'Tanecikler etkileşirken';
         if (midT.scrollWidth > midT.clientWidth + 1) midT.textContent = 'Etkileşim';
+        [[cardB, 'Tepkime öncesi', 'Önce'], [cardA, 'Tepkime sonrası', 'Sonra']].forEach(([c, uzun, kisa]) => {
+          const s = c.querySelector('h4 span'); s.textContent = uzun;
+          if (s.scrollWidth > s.clientWidth + 1) s.textContent = kisa;
+        });
       });
-      midRo.observe(mid);
+      [mid, cardB, cardA].forEach((e) => midRo.observe(e));
       const setMsg = (kind, html) => { msg.className = 's7-msg' + (kind ? ' ' + kind : ''); msg.innerHTML = html || ''; };
       const task = () => {
         if (st.phase === 'inspect' && !st.checked) T.App.task({ step: [1, 3], target: trio, text: 'Bu model sence nerede yanlış?',
@@ -569,6 +573,7 @@
         if (r.simple && ion && to) microTxt = '<b>' + ion.name + '</b> (' + ion.f + ') çökeleğe geçti; bu modelde ' + T.speciesLabel(to) + ' katısıyla gösterilir.';
         if (spec && SP[spec.from]) microTxt += ' ' + SP[spec.from].f + ' değişmeden kaldı.';
       }
+      if (r.micro) microTxt = r.micro;
       const eqEl = h('div.fin-eq');
       T.renderEquation(eqEl, r, null);
       main.appendChild(sec('Senin cevabın · üç yüz', 'Aynı olay, üç farklı dil'));

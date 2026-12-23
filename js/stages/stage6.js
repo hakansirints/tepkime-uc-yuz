@@ -664,13 +664,14 @@
           ov.remove();
         });
       });
-      // yer darsa tanecikleri kademeli küçült (sm → xs)
+      // yer bolsa tanecikleri büyüt (lg, md), darsa kademeli küçült (sm → xs)
       const wrapEl = M.querySelector('.s6w');
       const over = () => [...wrapEl.querySelectorAll('.s6w-g')].some((g) => g.scrollHeight > g.clientHeight + 1 || g.scrollWidth > g.clientWidth + 1);
       const fitSize = () => {
         if (!wrapEl.isConnected) { ro.disconnect(); return; }
-        wrapEl.classList.remove('sm', 'xs');
+        wrapEl.classList.remove('lg', 'md', 'sm', 'xs');
         if (over()) { wrapEl.classList.add('sm'); if (over()) { wrapEl.classList.remove('sm'); wrapEl.classList.add('xs'); } }
+        else { wrapEl.classList.add('lg'); if (over()) { wrapEl.classList.replace('lg', 'md'); if (over()) wrapEl.classList.remove('md'); } }
       };
       const ro = new ResizeObserver(() => fitSize());
       // yatay telefonda .s6w kutusuz (display: contents) olur: boyut değişimi kapsayıcıdan izlenir
@@ -966,9 +967,9 @@
         return el;
       };
       const rs = terms.filter((t) => t.side === 'r'), ps = terms.filter((t) => t.side === 'p');
-      rs.forEach((t, i) => { if (i) fill.appendChild(h('span.eq-op', { text: '+' })); fill.appendChild(mkTerm(t)); });
-      fill.appendChild(h('span.eq-arrow', { text: '→' }));
-      ps.forEach((t, i) => { if (i) fill.appendChild(h('span.eq-op', { text: '+' })); fill.appendChild(mkTerm(t)); });
+      const glue = (sel, c, t) => h('span.eq-glue', null, h(sel, { text: c }), mkTerm(t)); // işaret terimden ayrılmaz
+      rs.forEach((t, i) => fill.appendChild(i ? glue('span.eq-op', '+', t) : mkTerm(t)));
+      ps.forEach((t, i) => fill.appendChild(i ? glue('span.eq-op', '+', t) : glue('span.eq-arrow', '→', t)));
       q.box.appendChild(fill);
       q.box.appendChild(h('div.legend', { html: '(k) katı · (s) sıvı · (g) gaz · (suda) sulu çözelti' }));
       if (r.assume) q.box.appendChild(h('p.s6-cn', { html: '<b>Varsayım:</b> ' + r.assume.split(/(?<=\.)\s+/)[0] }));

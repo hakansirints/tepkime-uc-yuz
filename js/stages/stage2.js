@@ -136,7 +136,7 @@
   }
 
   /** "Model hakkında": başlıkta rozetli düğme (telefonda "?" menüsünden açılır).
-      n: aşama. 2. aşamada bütün notlar; 3–7. aşamalarda yalnız ortak açıklama (Su, Ölçek, Canlandırma):
+      n: aşama. 2. aşamada bütün notlar; 3–7. aşamalarda ortak açıklama (Su, Ölçek, Canlandırma), 3–5'te tepkimenin kendi notu da:
       gaz ve kristal notları 6. aşamanın sorularında cevabı ele verir. */
   function modelNote(r, n) {
     const has = (sid) => !!((r.before && r.before[sid]) || (r.after && r.after[sid]) || (r.pool || []).includes(sid));
@@ -156,6 +156,7 @@
       // 6–7. aşamada başka tepkimeler çalışılır: su oluşup oluşmadığını söylemeyen cümle
       li = [n > 5 ? NOTE.water(false) + ' Modelde su gösteriliyorsa bu, tepkimede oluşan suyu temsil eder.' : NOTE.water(h2oMade), NOTE.scale];
       if (n !== 5) li.push(NOTE.anim); // 5. aşamada canlandırma yok
+      if (n < 6 && r.modelNotes) li.push(r.modelNotes[0]); // tepkimenin kendi notu (yan olay, iki olay, çökelek)
     }
     // kompakt liste: solda etiket, sağda tek açıklama (tanecikle ilgili etiketler mavi, model varsayımları gri)
     const rows = li.map((x) => {
@@ -193,18 +194,19 @@
       for (const x of cands) if (vis(x)) return [x, x.querySelector('.rx-lab')];
       const hr = U.$('#ws-head .ws-head-right'); return [hr, U.$('#ws-reaction')];
     };
-    // başlık dar kalırsa (6. aşama: görev düğmeleri de orada) düğme yalnız ⓘ olur;
-    // yine sığmazsa üst çubukta da yazan "Aşama 6/7 — …" gizlenir, satır kırılmaz
+    // başlık dar kalırsa önce "Laboratuvar" yalnız simge, sonra bu düğme yalnız ⓘ olur;
+    // 6. aşamada (görev düğmeleri de orada) yine sığmazsa "Aşama 6/7 — …" gizlenir, satır kırılmaz
     const fit = () => {
-      if (n !== 6) return;
       const hd = U.$('#ws-head');
-      d.classList.remove('mn-ico'); hd.classList.remove('mn-dar');
+      d.classList.remove('mn-ico'); hd.classList.remove('mn-dar', 'lab-ico');
       const wraps = () => {
-        const k = [...hd.querySelectorAll('#ws-kicker, .ws-head-right > *')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+        // özet ekranında başlık altta ikinci satırdır: orada yalnız sağdaki düğmelere bakılır
+        const k = [...hd.querySelectorAll((hd.classList.contains('show-title') ? '' : '#ws-kicker, ') + '.ws-head-right > *')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
         return k.length > 1 && Math.max(...k.map((q) => q.top)) > Math.min(...k.map((q) => q.bottom)) - 4;
       };
+      if (wraps()) hd.classList.add('lab-ico');
       if (wraps()) d.classList.add('mn-ico');
-      if (wraps()) hd.classList.add('mn-dar');
+      if (n === 6 && wraps()) hd.classList.add('mn-dar');
     };
     const put = () => {
       const [p, before] = host(); if (!p) return;
@@ -227,7 +229,7 @@
     const ws = U.$('#ws-card'); if (ws) mo.observe(ws, { childList: true, subtree: true });
     setTimeout(() => { put(); fit(); }, 0);
     if (T.notes) T.notes.off();
-    T.notes = { open: () => { hideTip(); d.open = true; }, off: () => { T.notes = null; U.$('#ws-head').classList.remove('mn-dar'); mo.disconnect(); pop.remove(); d.remove(); document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); window.removeEventListener('resize', rs); } };
+    T.notes = { open: () => { hideTip(); d.open = true; }, off: () => { T.notes = null; U.$('#ws-head').classList.remove('mn-dar', 'lab-ico'); mo.disconnect(); pop.remove(); d.remove(); document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); window.removeEventListener('resize', rs); } };
     return d;
   }
   T.mountNotes = modelNote;
