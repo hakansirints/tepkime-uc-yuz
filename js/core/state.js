@@ -31,7 +31,8 @@
       modelOk: '', modelBad: '', // 4. aşamada en son doğrulanan / geçemeyen modelin imzası
       tasks6: {},
       justification: '',
-      completedReactions: {}
+      completedReactions: {},
+      models: {}              // tepkime başına model geçmişi: { first, fail:[geçmeyen ölçütler], n, pass:kaçıncı sınamada geçti, last }
     };
   }
 
@@ -50,15 +51,24 @@
       try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { /* yok say */ }
     },
     reset() {
-      const keep = this.data.completedReactions;
+      const keep = this.data.completedReactions, models = this.data.models;
       this.data = fresh();
       this.data.completedReactions = keep || {};
+      this.data.models = models || {};
       this.save();
     },
     complete(n) {
       this.data.done[n] = true;
       this.data.maxStage = Math.max(this.data.maxStage, Math.min(7, n + 1));
       this.save();
+    },
+    /** 4. aşamadaki sınamayı model geçmişine yazar; ilk sınanan model hep saklanır */
+    logModel(res) {
+      const d = this.data, copy = () => JSON.parse(JSON.stringify({ before: d.model.before, after: d.model.after }));
+      const m = d.models[d.reaction] || (d.models[d.reaction] = { first: copy(), fail: res.criteria.filter((c) => !c.pass).map((c) => c.key), n: 0, pass: 0 });
+      m.n++;
+      if (res.pass && !m.pass) m.pass = m.n;
+      m.last = copy();
     },
     modelSig() {
       const side = (o) => Object.keys(o || {}).filter((k) => o[k] > 0).sort().map((k) => k + ':' + o[k]).join(',');

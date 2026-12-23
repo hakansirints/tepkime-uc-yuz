@@ -848,7 +848,7 @@
         `Tanecik modeli ve denklem verildi. Bu iki çözelti karışınca kapta ne görürsün? Yaz ve <b>Tahminimi kontrol et</b>.`);
       q.box.innerHTML = '';
       q.box.classList.add('s6-pred');
-      const ta = h('textarea.s6-ta', { rows: 3, placeholder: 'Bu iki çözelti karışınca kapta ne görürsün? Kendi cümlenle yaz…', 'aria-label': 'Gözlem tahminin' });
+      const ta = h('textarea.s6-ta', { rows: 3, placeholder: 'Kapta ne görürsün? Bunu modelin ya da denklemin neresinden anladın?', 'aria-label': 'Gözlem tahminin' });
       if (rec0 && rec0.id === r.id && rec0.text) ta.value = rec0.text;
       ta.addEventListener('input', () => {
         const rc = S.data.tasks6.macro && S.data.tasks6.macro.id === r.id ? S.data.tasks6.macro : { id: r.id, tries: 0, ok: false };

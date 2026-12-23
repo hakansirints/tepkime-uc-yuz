@@ -92,6 +92,8 @@
     S.reset();
     const d = S.data;
     d.reaction = r.id; d.maxStage = n;
+    d.models = {};
+    if (n > 4) d.models[r.id] = { first: copy({ before: r.before, after: r.after }), fail: [], n: 1, pass: 1 };
     for (let k = 1; k < n; k++) d.done[k] = true;
     if (n > 1) {
       d.tFirst = '22,0'; d.tLast = deg(r.obs.temp || 22); d.obsTries = 1;
@@ -100,7 +102,7 @@
       if (n > 3) d.trackLog = r.track.map(() => true);
       if (n > 4) d.testRuns = 1;
       if (n > 6) ['micro', 'macro', 'sym'].forEach((k) => { d.tasks6[k] = { id: '', tries: 1, ok: true }; });
-      if (n > 6) Object.assign(d.tasks6.macro, { yz: 1, yol: 'kendi' });
+      if (n > 6) Object.assign(d.tasks6.macro, { yz: 1, yol: 'kendi', text: 'Bir katı oluşur, çünkü denklemde (k) yazıyor.' });
     }
     resetStage1();
     if (!labOk) {
@@ -361,8 +363,17 @@
       ['Yönlendirici sorular', () => s7.explain(GENEL)],
     ['Yanıt gönderildi', () => s7.explain(ANSWER, 2)],
       ['Öğrenme özeti', async () => { const st = await s7.explain(ANSWER, 2); st.showSummary(); }],
-      ['Öğrenme özeti: tahmin ipucuyla', async () => { const st = await s7.explain(ANSWER, 2); S.data.tasks6.macro = { id: '', tries: 2, ok: true, yz: 2, yol: 'ipucu' }; st.showSummary(); }],
-      ['Öğrenme özeti: tahmin seçeneklerle', async () => { const st = await s7.explain(ANSWER, 2); S.data.tasks6.macro = { id: '', tries: 4, ok: true, yz: 2, sc: 2, gor: true, yol: 'secenek' }; st.showSummary(); }],
+      ['Öğrenme özeti: modelini düzeltmiş', async () => {
+        const st = await s7.explain(ANSWER, 2), M = S.data.models, r = R0(), a = missingOne(r);
+        let b = r.before; try { b = hclModel(); } catch (e) { /* bu deneyde HCl kartı yok */ }
+        const ilk = { before: b, after: b === r.before ? a : r.after };
+        M[r.id] = { first: copy(ilk), fail: T.Eval.checkModel(ilk, { before: r.before, after: r.after }).criteria.filter((c) => !c.pass).map((c) => c.key), n: 2, pass: 2 };
+        S.data.testRuns = 2;
+        T.REACTION_LIST.filter((x) => x.id !== r.id).slice(0, 2).forEach((x, i) => { M[x.id] = { first: { before: x.before, after: x.after }, fail: i ? ['rep', 'species'] : [], n: 1 + i, pass: 1 + i }; });
+        st.showSummary(); $('.fin-log').open = true;
+      }],
+      ['Öğrenme özeti: tahmin ipucuyla', async () => { const st = await s7.explain(ANSWER, 2); S.data.tasks6.macro = { id: '', tries: 2, ok: true, yz: 2, yol: 'ipucu', text: 'Bir katı oluşur.' }; st.showSummary(); }],
+      ['Öğrenme özeti: tahmin seçeneklerle', async () => { const st = await s7.explain(ANSWER, 2); S.data.tasks6.macro = { id: '', tries: 4, ok: true, yz: 2, sc: 2, gor: true, yol: 'secenek', text: 'Karışımın rengi değişir.' }; st.showSummary(); }],
       ['Model hakkında açık', async () => { await s7.inspect(); need(T.notes, 'Not yok').open(); }]
     ]
   };

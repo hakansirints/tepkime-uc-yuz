@@ -147,7 +147,7 @@
       // kısa açıklama (öğreticinin yönlendiren sorusu) — kutusuz, küçük yazı
       this.fbEl.innerHTML = '';
       if (!res.pass) this.fbEl.appendChild(h('p.t4-note', { html: res.fb.text }));
-      S.data[res.pass ? 'modelOk' : 'modelBad'] = S.modelSig(); S.save();
+      S.data[res.pass ? 'modelOk' : 'modelBad'] = S.modelSig(); S.logModel(res); S.save();
       if (res.pass) {
         this.setStat('ok', '✓ Model doğrulandı', 'Beş ölçüt de sağlandı');
         // denkleştirme tek başına kanıt değildir: model gözlemlerle karşılaştırılır

@@ -29,6 +29,29 @@
     return '<b>(' + s + ')</b>: ' + (s === 'g' ? 'gaz hâli' : 'katı hâl') + '; bu deneyde gözlenen ' + (ty === 'gas' ? 'kabarcıklar' : ty === 'smoke' ? 'beyaz duman' : 'çökelek') + ' ' + p.f + '(' + s + ') oluşumuyla ilişkilidir.';
   }
 
+  /* Model geçmişi: ilk modelim → geçmeyen ölçütler → son modelim (T.State.logModel kaydeder) */
+  const critNames = (keys) => T.Eval.CRITERIA.filter((c) => keys.includes(c.key)).map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ');
+  const modelText = (m) => ['before', 'after'].map((k) => Object.keys(m[k] || {}).filter((id) => m[k][id] > 0).map((id) => (m[k][id] > 1 ? m[k][id] + ' ' : '') + T.speciesLabel(id)).join(' + ') || '—').join(' → ');
+  function modelHistory() {
+    const m = T.State.data.models[T.State.data.reaction];
+    if (!m) return '';
+    if (!m.fail.length) return '<b>✓ İlk modelim</b> bütün ölçütlerden geçti.';
+    return '<b>İlk modelim:</b> ' + modelText(m.first) + '<br><b>✗ Geçmeyen:</b> ' + critNames(m.fail) + '<br><b>' + (T.State.modelState() === 'ok' ? '✓ ' : '') + 'Son modelim:</b> ' + modelText(T.State.data.model);
+  }
+  /* Öğrencinin başka tepkimelerdeki sınamaları: [ilk sınamada geçti mi, metin] */
+  function otherTests() {
+    const d = T.State.data;
+    return T.REACTION_LIST.filter((x) => x.id !== d.reaction && d.models[x.id]).map((x) => {
+      const m = d.models[x.id], no = String(x.no).padStart(2, '0');
+      return [m.pass === 1, no + (m.pass === 1 ? ' ✓ ilk sınamada geçti' : ' ✗ ' + critNames(m.fail) + (m.pass ? '; ' + m.pass + '. sınamada geçti' : '; henüz geçmedi'))];
+    });
+  }
+  const LOG_HEAD = ['İlk modelimdeki düşünce', 'Yeni tepkimedeki gözlem / kanıt', 'Modelimde neyi değiştirdim?'];
+  const LOG_SAMPLE = [
+    ['Suda HCl molekülü seçmiştim.', '4. aşamada iyon / örgü ve tanecik türleri ölçütlerinden geçmedi.', 'H⁺ ve Cl⁻ olarak gösterdim; çözünen kuvvetli elektrolitleri ayrı iyonlarıyla temsil ettim.'],
+    ['Her tepkimede yeni molekül oluşur sanıyordum.', 'PbI₂ ve CaCO₃ örneklerinde katı çökelek oluştu.', 'İyonik katıları örgüyle, seyirci iyonları ayrı gösterdim.'],
+    ['Atom sayısını toplam olarak karşılaştırıyordum.', '7. aşamada Cl 2 → 1, yük −1 → 0.', 'Her atom türünü ve toplam yükü ayrı kontrol ettim.']
+  ];
   const V = () => T.Viewer;
   /* Öğretmen şablonundaki açık uçlu soru (sözcüğü sözcüğüne) */
   const IDEAS_ORDER = (ev) => ev.hits.concat(ev.missing).sort((a, b) => ['tür', 'sayı', 'korun', 'iyon'].indexOf(a.key) - ['tür', 'sayı', 'korun', 'iyon'].indexOf(b.key));
@@ -597,6 +620,27 @@
         return h('li', null, h('span', { html: txt }), h('span.fin-rate', { role: 'group', 'aria-label': 'Kendi değerlendirmen' }, btns));
       })));
 
+      /* --- öğrenci kayıt tablosu: isteğe bağlı, kapalı başlar; yazılanlar rapora tablo olarak girer --- */
+      const log = h('details.fin-log', null, h('summary', { html: '📓 Düşüncem nasıl değişti? <small>kendi cümlelerinle yaz</small>' }));
+      const rows = h('div.fl-rows'), LOG = rec.log && rec.log.length ? rec.log : [['', '', '']];
+      const grow = (t) => { t.style.height = ''; if (t.offsetParent && t.scrollHeight > t.clientHeight) t.style.height = t.scrollHeight + 2 + 'px'; };
+      const addRow = (vals) => rows.appendChild(h('div.fl-r', null, LOG_HEAD.map((t, i) => {
+        const x = h('textarea', { rows: 2, maxlength: 240 });
+        x.value = vals[i] || '';
+        U.chemInput(x);
+        x.addEventListener('input', () => { vals[i] = x.value; rec.log = LOG; S.save(); grow(x); });
+        return h('label', null, h('span', { text: t }), x);
+      })));
+      LOG.forEach(addRow);
+      const add = h('button.fl-add', { type: 'button', text: '+ Satır ekle', hidden: LOG.length > 2 });
+      add.addEventListener('click', () => { const v = ['', '', '']; LOG.push(v); addRow(v).querySelector('textarea').focus(); add.hidden = LOG.length > 2; });
+      const hist = modelHistory(), oth = otherTests(), nOk = oth.filter((x) => x[0]).length;
+      log.append(rows, h('div.fl-a', null, add, h('span', { html: T.more('Örnek', '<ul class="fl-s">' + LOG_SAMPLE.map((s) => '<li>' + s.join(' <b>→</b> ') + '</li>').join('') + '</ul>') })));
+      if (hist) log.appendChild(h('p.fl-h', { html: hist }));
+      if (oth.length) log.appendChild(h('p.fl-d', { html: '<b>Diğer tepkimelerim:</b> ' + (oth.length < 4 ? oth.map((x) => x[1]).join(' · ') : 'ilk sınamada geçen ' + nOk + ' / ' + oth.length + ' ' + T.more('Liste', oth.map((x) => x[1]).join('<br>'))) }));
+      log.addEventListener('toggle', () => { if (log.open) { rows.querySelectorAll('textarea').forEach(grow); log.scrollIntoView({ block: 'nearest' }); } });
+      main.appendChild(log);
+
       /* --- yan sütun: kendine sor, koleksiyon, öneri --- */
       const tn = tr ? tr.name.match(/^(\S+)(?: \((.+)\))?$/) : null; // "hidrojen (HCl molekülündeki)": hangi molekülden geldiği belirtilir
       const ask = ion && to ? yer(to, 'ndaki') + ' <b>' + ion.name[0].toLocaleLowerCase('tr-TR') + ion.name.slice(1) + '</b> karışımdan önce neredeydi?'
@@ -706,6 +750,8 @@
       const term = (t) => (t.c > 1 ? t.c + ' ' : '') + t.f + '(' + t.s + ')';
       const eq = r.eq ? r.eq.r.map(term).join(' + ') + (r.eq.cat ? ' —' + r.eq.cat.f + '→ ' : ' → ') + r.eq.p.map(term).join(' + ') : '';
       const t6 = d.tasks6 || {}, tries = (k) => (t6[k] ? t6[k].tries : 0);
+      const broken = this.broken || T.BROKEN[T.BROKEN_FOR[r.id]], oth = otherTests();
+      const log = (rec.log || []).filter((x) => x.some((c) => (c || '').trim()));
       const hints = Math.max(d.hintsUsed.before || 0, d.hintsUsed.after || 0);
       const m = d.model || {};
       const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
@@ -718,15 +764,27 @@
         <h2>1 · Gözlem</h2><p>“${esc(d.observation || '')}”</p>${T.Stage1.tempNote() ? `<p>${T.Stage1.tempNote()}</p>` : ''}<p class="pr-m">${d.obsTeacher ? '<b>Öğretmen değerlendirmesi bekliyor.</b> Sistem bu gözlemi değerlendiremedi.' : (d.obsTries || 1) + '. denemede kabul edildi.'}</p>
         <h2>2 · Modelini oluştur</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
         <h2>3 · Atom takibi</h2><p>${microTxt}</p>
-        <h2>4 · Modeli sına</h2><p>${S.modelState() === 'ok' ? 'Beş ölçüt sağlandı: ' + T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ') + '.' : MODEL_CHANGED}</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>
+        <h2>4 · Modeli sına</h2><p>${S.modelState() === 'ok' ? 'Beş ölçüt sağlandı: ' + T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ') + '.' : MODEL_CHANGED}</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>${modelHistory() ? `<p class="pr-h">${modelHistory()}</p>` : ''}
         <h2>5 · Üç gösterim</h2><p class="pr-eq">${eq}</p>
-        <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>${T.predictNote(t6.macro) ? `<p class="pr-m">Gözlem tahmini: ${T.predictNote(t6.macro)}.</p>` : ''}
+        <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>${T.predictNote(t6.macro) ? `<p class="pr-m">Gözlem tahmini: ${T.predictNote(t6.macro)}.</p>` : ''}${this.predictRubric(t6.macro)}
         <h2>7 · Hatalı modeli geliştir: gerekçem</h2><p>${esc(d.justification || '')}</p>
         <p class="pr-m">Otomatik sözcük eşleşmesi yalnızca ipucudur; yanıtın doğruluğunu öğretmen değerlendirir.</p>
-        <table class="pr-rub"><tr><th>Ölçüt · 0 yok/yanlış · 1 kısmen doğru · 2 doğru ve kanıtla destekli</th><th>Öğretmen</th></tr>${T.Eval.RUBRIC.map((c) => `<tr><td>${c}</td><td class="c">☐ 0 &nbsp; ☐ 1 &nbsp; ☐ 2</td></tr>`).join('')}<tr><td><b>Toplam (8 üzerinden)</b></td><td></td></tr></table>
+        <table class="pr-rub pr-ana"><tr><th>Ölçüt</th><th>0 — Yetersiz</th><th>1 — Kısmen yeterli</th><th>2 — Yeterli</th></tr>${T.Eval.RUBRIC.map((c, i) => `<tr><td><b>${c[0]}</b></td>${[c[1], c[2], broken.rub[i]].map((x) => `<td>☐ ${x}</td>`).join('')}</tr>`).join('')}<tr><td><b>Toplam</b></td><td colspan="3">…… / 10</td></tr></table>
+        <p class="pr-m">Yalnız uzunluğa ya da biçime göre puan vermeyin; aynı anlamı taşıyan farklı ifadeleri kabul edin, her ölçütün kanıtını ayrı arayın.</p>
+        ${log.length ? `<h2>Düşüncem nasıl değişti?</h2><table class="pr-rub pr-ana"><tr>${LOG_HEAD.map((x) => `<th>${x}</th>`).join('')}</tr>${log.map((x) => `<tr>${x.map((c) => `<td>${esc(c || '')}</td>`).join('')}</tr>`).join('')}</table>` : ''}
+        ${oth.length ? `<p class="pr-h"><b>Diğer tepkimelerim:</b> ${oth.map((x) => x[1]).join(' · ')}</p>` : ''}
         <h2>Öz değerlendirme</h2><ul>${self}</ul>
         ${rec.reflect ? `<h2>Kendine sor</h2><p>${esc(rec.reflect)}</p>` : ''}
         <p class="pr-foot">Bu rapor öğrencinin kendi cihazında oluşturuldu. Puan değil, öğrenme sürecinin kaydıdır.</p>`;
+    },
+    /* Görev 2 tahmini için küçük ölçek (0/1). Seçenek yardımıyla bulunan yanıt puanlanmaz; renk verisi verilmediği için renk de puanlanmaz. */
+    predictRubric(m) {
+      if (!m || !(m.text || '').trim()) return '';
+      const x = T.REACTIONS[m.id], solid = !x || x.obs.type === 'precipitate';
+      const row = (t) => `<tr><td>${t}</td><td class="c">☐ 0 &nbsp; ☐ 1</td></tr>`;
+      return `<p>Öğrencinin cümlesi: “${T.escapeHtml(m.text)}”</p>` + (m.yol === 'secenek'
+        ? '<p class="pr-m"><b>Seçenek yardımıyla bulundu; bağımsız açık uçlu yanıt sayılmaz, puanlanmaz.</b></p>'
+        : `<table class="pr-rub pr-ana"><tr><th>Tahmin ölçeği</th><th>Öğretmen</th></tr>${row(solid ? 'Çökelek oluşumunu belirtme' : 'Gözlenecek değişimi belirtme')}${row('Tahmini model/denklemle ilişkilendirme')}${solid ? '<tr><td colspan="2">Renk verisi verilmediği için renk puanlanmaz.</td></tr>' : ''}</table>`);
     },
     cleanup() {
       this.closeMacro();

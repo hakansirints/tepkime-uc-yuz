@@ -521,7 +521,14 @@
     return { open, gen };
   }
   /* Öğretmenin dereceli puanlama ölçütleri (0 yok/yanlış · 1 kısmen · 2 doğru ve kanıtla destekli). Puanı öğretmen verir. */
-  const RUBRIC = ['Hatayı tanımlama', 'Bilimsel düzeltme', 'Atom / yük korunumu', 'Gözlem ve model ilişkisi'];
+  // öğretmenin puanlama anahtarı: [ölçüt, 0, 1]; "2 — Yeterli" sütunu hatalı modele özgüdür (T.BROKEN.*.rub)
+  const RUBRIC = [
+    ['Model kusurunu belirleme', 'Yanlış/eksik tanecik belirtilmemiş.', 'Bir kusur belirtilmiş, açıklaması eksik.'],
+    ['Atom türleri ve her türün sayısı', 'Korunum yanlış açıklanmış.', 'Genel korunum ilkesi yazılmış.'],
+    ['Toplam elektriksel yük', 'Yük yok veya yanlış.', 'Yükün korunduğu genel belirtilmiş.'],
+    ['İyon ve örgü', 'Sulu tuzlar katı veya molekül gibi verilmiş.', 'İyonlaşma/çökelme belirtilmiş, türler eksik.'],
+    ['Kanıtla geliştirme', 'Gözlem ya da düzeltme gerekçesi yok.', 'Gözlem veya değişiklik var, ilişki eksik.']
+  ];
 
   T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, justifyGuide, RUBRIC, mention, tempSentence, recognize, scaleOf, CRITERIA, tempTrend };
 })(window.TUY);

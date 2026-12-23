@@ -324,6 +324,7 @@
   T.BROKEN = {
     caco3_hcl: {
       reaction: 'caco3_hcl',
+      rub: ['HCl molekülü veya CaCl₂(k) gibi somut kusurlar doğru belirlenmiş.', 'H 1 → 2 veya Cl 1 → 2 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', 'Toplam yükün ilk modelde de 0 → 0 olduğu, hatanın başka ölçütlerde bulunduğu açıklanmış.', 'Sulu H⁺, Cl⁻ ve Ca²⁺ iyonları, CaCO₃ örgüsü ve seyirci Cl⁻ bağlama uygun açıklanmış.', 'Kabarcık gözlemi ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'CaCO3(k)': 1, 'HCl': 1 },
       after: { 'CaCl2(k)': 1, 'H2O': 1, 'CO2': 1 },
       story: 'Bir öğrenci <b>kalsiyum karbonat (mermer) + hidroklorik asit</b> tepkimesi için bu modeli oluşturmuş. Deneyde mermerden kabarcıklar çıkmış ve katı küçülmüştü.',
@@ -333,6 +334,7 @@
     },
     cacl2_na2co3: {
       reaction: 'cacl2_na2co3',
+      rub: ['CaCl₂(k), eksik iyonlar veya NaCl(k) gibi somut kusurlar doğru belirlenmiş.', 'Cl 2 → 1 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', '−1 → 0 hatası ve düzeltilmiş modelin 0 → 0 sonucu açıklanmış.', 'Sulu iyonlar, CaCO₃ örgüsü ve seyirci iyonlar bağlama uygun açıklanmış.', 'Beyaz çökelek ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'CaCl2(k)': 1, 'Na+': 1, 'CO3 2-': 1 },
       after: { 'CaCO3(k)': 1, 'NaCl(k)': 1 },
       story: 'Bir öğrenci <b>kalsiyum klorür + sodyum karbonat</b> tepkimesi için bu modeli oluşturmuş. Deneyde iki çözelti karışınca beyaz bir çökelek oluşmuştu.',
@@ -342,6 +344,7 @@
     },
     h2o2_ki: {
       reaction: 'h2o2_ki',
+      rub: ['Eksik H₂O₂ veya kaybolan K⁺ ve I⁻ gibi somut kusurlar doğru belirlenmiş.', 'O 2 → 4 veya I 1 → 0 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', 'Toplam yükün ilk modelde de 0 → 0 olduğu, hatanın başka ölçütlerde bulunduğu açıklanmış.', 'H₂O₂ molekülü, katalizör I⁻ ve seyirci K⁺ bağlama uygun açıklanmış.', 'Köpük gözlemi ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'H2O2': 1, 'K+': 1, 'I-': 1 },
       after: { 'H2O': 2, 'O2': 1 },
       story: 'Bir öğrenci <b>hidrojen peroksit + potasyum iyodür</b> tepkimesi için bu modeli oluşturmuş. Deneyde kaptan yoğun köpük taşmış ve kap ısınmıştı.',
@@ -351,6 +354,7 @@
     },
     pbno32_ki: {
       reaction: 'pbno32_ki',
+      rub: ['Eksik I⁻ gibi somut kusur doğru belirlenmiş.', 'I 1 → 2 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', '0 → −1 hatası ve düzeltilmiş modelin 0 → 0 sonucu açıklanmış.', 'Sulu iyonlar, PbI₂ örgüsü ve seyirci iyonlar bağlama uygun açıklanmış.', 'Sarı çökelek ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'Pb2+': 1, 'NO3-': 2, 'K+': 1, 'I-': 1 },
       after: { 'PbI2(k)': 1, 'K+': 1, 'NO3-': 2 },
       story: 'Bir öğrenci <b>kurşun(II) nitrat + potasyum iyodür</b> tepkimesi için bu modeli oluşturmuş. Deneyde iki renksiz çözelti karışınca parlak sarı bir çökelek oluşmuştu.',
@@ -360,6 +364,7 @@
     },
     nh3_hcl: {
       reaction: 'nh3_hcl',
+      rub: ['Yeni madde oluşmaması gibi somut kusur doğru belirlenmiş.', 'Atom sayılarının ilk modelde de eşit olduğu, bunun tek başına yetmediği açıklanmış.', 'Toplam yükün ilk modelde de 0 → 0 olduğu, hatanın başka ölçütlerde bulunduğu açıklanmış.', 'NH₃ ve HCl molekülleri ile NH₄Cl örgüsü bağlama uygun açıklanmış.', 'Beyaz duman ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'NH3': 1, 'HCl': 1 },
       after: { 'NH3': 1, 'HCl': 1 },
       story: 'Bir öğrenci <b>amonyak + hidroklorik asit</b> tepkimesi için bu modeli oluşturmuş. Deneyde kabın ağzında beyaz bir duman oluşmuş, karışım ısınmıştı.',
@@ -369,6 +374,7 @@
     },
     hcl_naoh: {
       reaction: 'hcl_naoh',
+      rub: ['Ürünlerde eksik H₂O gibi somut kusur doğru belirlenmiş.', 'H 2 → 0 veya O 1 → 0 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', 'Toplam yükün ilk modelde de 0 → 0 olduğu, hatanın başka ölçütlerde bulunduğu açıklanmış.', 'Sulu H⁺ ve OH⁻ iyonları, H₂O molekülü ve seyirci iyonlar bağlama uygun açıklanmış.', 'Sıcaklık artışı ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'H+': 1, 'Cl-': 1, 'Na+': 1, 'OH-': 1 },
       after: { 'Na+': 1, 'Cl-': 1 },
       story: 'Bir öğrenci <b>hidroklorik asit + sodyum hidroksit</b> tepkimesi için bu modeli oluşturmuş. Deneyde gözle görülür bir değişiklik olmamış ama termometre sıcaklığın arttığını göstermişti.',
