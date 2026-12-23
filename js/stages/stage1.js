@@ -335,6 +335,8 @@
       T.Lab.setPaused(false);
       const d = S.data;
       if (d.reaction && T.Lab.reaction !== T.REACTIONS[d.reaction]) T.Lab.setReaction(T.REACTIONS[d.reaction]);
+      // deney yarıda kapatılmış: son sıcaklık, tepkime yeniden yapılınca kaydedilir
+      if (!d.done[1] && d.tLast && T.Lab.state !== 'done') { d.tLast = ''; S.save(); }
       U.$('#obs-text').value = d.observation || '';
       this.passed = !!d.done[1];
       this.criteria(this.passed ? (d.obsTeacher ? 't' : 'o') : '', this.passed ? (d.obsTeacher ? 't' : 'o') : '');
@@ -618,7 +620,7 @@
       U.$('#notebook').classList.toggle('obs-locked', ta.disabled && !d.done[1]);
       const noting = !ta.disabled && !this.canCheck();
       U.$('#notebook').classList.toggle('obs-note', noting);
-      U.$('#obs-lock').textContent = noting ? '📝 Şimdiden not alabilirsin. Kontrol, son sıcaklık kaydedilince açılır.' : '🔒 Not alanı, çözelti aktarılınca açılır.';
+      U.$('#obs-lock').textContent = noting && ['idle', 'ready'].includes(st) ? '📝 Notun duruyor. Kontrol için deneyi yeniden yap.' : noting ? '📝 Şimdiden not alabilirsin. Kontrol, son sıcaklık kaydedilince açılır.' : '🔒 Not alanı, çözelti aktarılınca açılır.';
       this.syncTemps();
       ta.placeholder = ta.disabled ? 'Çözeltiyi aktarınca gördüklerini buraya yazabilirsin…' : 'Örnek başlangıç: “Maddeler karıştırıldığında…”';
       this.flow();

@@ -957,13 +957,16 @@
       const fill = h('div.eq-fill');
       const terms = T.eqTerms(r).filter((t) => !t.cat);
       const ctl = {};
+      // yarıda bırakılan seçimler geri gelir (tamamlanan görev yeniden açılınca boş başlar)
+      const d0 = S.data.eq6, eski = d0 && d0.id === r.id && !this.isDone() ? d0.v : {};
+      const sakla = () => { const v = {}; terms.forEach((t) => { v[t.key] = [ctl[t.key].c.value, ctl[t.key].st.value]; }); S.data.eq6 = { id: r.id, v }; S.save(); };
       const mkTerm = (t) => {
-        const c = h('select.coef', null, ...[1, 2, 3, 4].map((n) => h('option', { value: String(n), text: String(n) })));
-        const st = h('select.state', null, h('option', { value: '', text: '(?)' }), ...['k', 's', 'g', 'suda'].map((x) => h('option', { value: x, text: '(' + x + ')' })));
+        const c = h('select.coef', { 'aria-label': t.f + ' katsayısı' }, ...[1, 2, 3, 4].map((n) => h('option', { value: String(n), text: String(n) })));
+        const st = h('select.state', { 'aria-label': t.f + ' fiziksel hâli' }, h('option', { value: '', text: '(?)' }), ...['k', 's', 'g', 'suda'].map((x) => h('option', { value: x, text: '(' + x + ')' })));
         const el = h('span.term', null, c, h('span', { text: t.f }), st);
         ctl[t.key] = { c, st, el, t };
-        c.addEventListener('change', () => el.classList.remove('bad', 'good'));
-        st.addEventListener('change', () => el.classList.remove('bad', 'good'));
+        if (eski[t.key]) { c.value = eski[t.key][0]; st.value = eski[t.key][1]; }
+        [c, st].forEach((x) => x.addEventListener('change', () => { el.classList.remove('bad', 'good'); sakla(); }));
         return el;
       };
       const rs = terms.filter((t) => t.side === 'r'), ps = terms.filter((t) => t.side === 'p');

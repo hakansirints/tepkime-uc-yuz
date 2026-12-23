@@ -30,8 +30,10 @@
       this.r = r;
       this.model = S.data.model;
       this.tasks = r.track;
-      this.ti = 0;
-      this.results = [];
+      // yarıda bırakılan aşama kaldığı görevden sürer (model değiştiyse baştan)
+      const d = S.data, lg = !d.done[3] && d.trackSig === S.modelSig() && Array.isArray(d.trackLog) && d.trackLog.length < r.track.length ? d.trackLog : [];
+      this.ti = lg.length;
+      this.results = lg.slice();
       const mk = (title, sub, n, reg) => h('div.mpanel.aq', null,
         h('div.ptitle', null, h('span.n.r-' + reg, { text: n }), h('span.ptxt', { text: title }), h('span.psub', { text: sub })), h('div.pempty'));
       this.pBefore = mk('Önce', '· karıştırmadan önce', '1', 'before');
@@ -66,10 +68,10 @@
 
       this.vb = V().addPanel(this.pBefore, { fitPad: 1.2, onPick: (hit) => this.pickBefore(hit) });
       this.va = V().addPanel(this.pAfter, { fitPad: 1.2, onPick: (hit) => this.pickAfter(hit) });
-      this.vb.onUpdate((dt) => this._tick(dt));
+      this.vb.onUpdate((dt) => { this._tick(dt); this._keyPlace('b'); });
       this._tt = 0; this._warnA = this._warnB = null;
       this._rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.va.onUpdate((dt) => { this._tt += dt; this._wave(); });
+      this.va.onUpdate((dt) => { this._tt += dt; this._wave(); this._keyPlace('a'); });
       this.playBtn.addEventListener('click', () => this.play());
       this.slider.addEventListener('input', () => {
         if (!this.rearr) return;
@@ -97,10 +99,47 @@
       this.bGroups = add(this.vb, this.bIds);
       this.aGroups = add(this.va, this.aIds);
       this.va.fit(true);
+      this._kb = false;
+      this.keyB = this._keys(this.pBefore, this.bGroups, (g) => this.pickBefore({ group: g }));
+      this.keyA = this._keys(this.pAfter, this.aGroups, (g) => this.pickAfter({ group: g }));
       // canlandırma Önce kartında: kadraj baştan hem önce hem sonra konumlarını kapsar (oynarken kamera zıplamaz)
       this.rearr = new T.Rearranger(this.vb, this.model.before, this.model.after, { duration: 6.5 });
       this.rearr.group.visible = false;
       this.vb.fit(true, this.rearr.fitBoth());
+    },
+    /** Klavye ve ekran okuyucu: her taneciğin yerinde, yalnız Tab ile gelince görünen bir düğme (fare ve dokunmatiği etkilemez) */
+    _keys(panel, groups, pick) {
+      const box = h('div.trk-kb', { role: 'group', 'aria-label': 'Tanecikler', hidden: true });
+      groups.forEach((g) => {
+        const sid = g.userData.sid, b = h('button', { type: 'button', 'aria-label': T.SPECIES[sid].name + ', ' + T.speciesLabel(sid) + ': seç' });
+        b.addEventListener('click', () => { const s = this.step; this._kb = true; pick(g); if (this.step !== s) this._keyNext(); });
+        box.appendChild(b);
+      });
+      panel.appendChild(box);
+      return box;
+    },
+    /** Seçimden sonra odak kaybolmasın: sıradaki düğmeye geçer */
+    _keyNext() {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const seen = (x) => x && x.offsetParent;
+        const el = this.step === 1 ? this.keyB.firstChild : this.step === 2 ? this.playBtn : [...document.querySelectorAll('#ws-task .btn, .trk-side .trk-acts .btn')].find(seen);
+        if (seen(el)) el.focus({ preventScroll: true });
+      }));
+    },
+    _keyPlace(side) {
+      const box = side === 'b' ? this.keyB : this.keyA; if (!box) return;
+      const on = this.step === (side === 'b' ? 1 : 3);
+      if (box.hidden === on) box.hidden = !on;
+      if (!on || !box.contains(document.activeElement)) return;
+      const p = side === 'b' ? this.vb : this.va, W = p.el.clientWidth, H = p.el.clientHeight;
+      (side === 'b' ? this.bGroups : this.aGroups).forEach((g, i) => {
+        const e = box.children[i], R = g.userData.radius + 0.32;
+        if (e !== document.activeElement) return;
+        g.getWorldPosition(_kp); _kp.y -= 0.22; _kq.set(0, R, 0).applyQuaternion(p.camera.quaternion).add(_kp);
+        _kp.project(p.camera); _kq.project(p.camera);
+        const r = Math.max(16, Math.abs(_kq.y - _kp.y) * H / 2), x = (_kp.x + 1) * W / 2, y = (1 - _kp.y) * H / 2;
+        e.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`;
+      });
     },
     /** Önce kartında durağan tanecikler ↔ canlandırma */
     showAnim(on) {
@@ -482,9 +521,9 @@
     },
     finishTask(ok) {
       this.results.push(ok);
-      S.data.trackLog = this.results; S.save();
+      S.data.trackLog = this.results; S.data.trackSig = S.modelSig(); S.save();
       this._doneCap = '';
-      if (this.ti + 1 < this.tasks.length) { this.ti++; this.startTask(); return; }
+      if (this.ti + 1 < this.tasks.length) { this.ti++; this.startTask(); if (this._kb) this._keyNext(); return; }
       T.App.complete(3);
       const spect = this.tasks.some((x) => x.spectator); // amonyak dumanında başlangıçta iyon yoktur
       this._clearSide();
@@ -520,6 +559,7 @@
     },
     leave() { if (this._noteOff) { this._noteOff(); this._noteOff = null; } clearTimeout(this._backTmr); if (this.rearr) { this.rearr.dispose(); this.rearr = null; } }
   };
+  const _kp = new THREE.Vector3(), _kq = new THREE.Vector3();
   const _q3 = new THREE.Quaternion(), _cam3 = new THREE.Quaternion();
   function cap(s) { return s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1); }
   T.Stage3 = Stage3;

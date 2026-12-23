@@ -147,7 +147,7 @@
       this.body = body;
       const r = S.reaction;
       this.r = r;
-      this.seen = new Set();
+      this.seen = new Set(S.data.done[5] ? [] : S.data.seen5 || []); // yarıda bırakılınca dokunulan terimler durur
       this.sel = null;
       this.quizShown = false;
       this.locked = false; // soru açıkken ilk yanıta kadar vurgu yok
@@ -201,6 +201,7 @@
       this.microGroups = microPair(this.microPanel, r.before, r.after, { horiz: tabletP });
 
       this.termEls = renderEquation(this.eqEl, r, (t) => this.select(t));
+      this.seen.forEach((k) => { if (this.termEls[k]) this.termEls[k].classList.add('seen'); });
       // denklemin hangi olayı anlattığı (ör. amonyak: kabın ağzı) ve kaptaki ayrı olay
       if (r.eq.tag) this.eqEl.before(h('div.eq-tag', { text: r.eq.tag }));
       if (r.eq.inner) this.eqEl.after(h('div.eq-in', { html: '<span>' + r.eq.inner.label + ':</span> ' + r.eq.inner.html }));
@@ -245,7 +246,7 @@
       this.sel = t;
       if (!silent) T.Audio.click();
       Object.keys(this.termEls).forEach((k) => this.termEls[k].classList.toggle('sel', t.key === k));
-      if (t.key) { this.seen.add(t.key); this.termEls[t.key].classList.add('seen'); }
+      if (t.key) { this.seen.add(t.key); this.termEls[t.key].classList.add('seen'); if (!S.data.done[5]) { S.data.seen5 = [...this.seen]; S.save(); } }
       const want = t.side === 'r' ? 'before' : 'after';
       if (this.macro.state !== want) this.setMacroState(want);
       this.macro.highlight(t.m || null);
