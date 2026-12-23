@@ -310,13 +310,14 @@
     /** Denklem doğru yazılınca: seyirci iyonlar ve net iyon denklemi */
     netNote(r) {
       const { sp } = this.spect(r), net = T.netIon(r);
-      return (sp.length ? ` ${sp.join(' ve ')} değişmeden kalır: seyirci ${sp.length > 1 ? 'iyonlardır' : 'iyondur'}.` : '') + (net ? `<span class="s6-col"><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span></span>` : '');
+      const sey = sp.length ? `${sp.join(' ve ')} değişmeden kalır: <b>seyirci ${sp.length > 1 ? 'iyonlardır' : 'iyondur'}</b>.` : '';
+      return net ? `<span class="s6-col"><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span> ${sey ? T.more('Neden?', sey) : ''}</span>` : sey && ' ' + sey;
     },
     note(t, r) {
       const crys = Object.keys(r.after).find((sid) => T.SPECIES[sid].kind === 'crystal'), pn = precipName(r);
       // seyirci iyonlar ve net iyon denklemi yalnız model doğru kurulunca yazılır; önceden görünse seçilecek iyonları söyler
       const { sp, salt } = this.spect(r), net = T.netIon(r);
-      return t.miss === 'mic' ? (crys ? `${T.speciesLabel(crys)} kristali, kapta gördüğün ${pn ? pn + ' ' : ''}katıdır; denklemde (k) ile yazılır. ${this.unitNote(crys)} ${sp.length ? `${salt ? salt + ' suda çözünür: ' : ''}${sp.join(' ve ')} değişmeden çözeltide kalır: <b>seyirci iyonlardır</b>.` : ''}${net ? `<br><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span>` : ''}` : 'Modeldeki tanecikler, kapta gördüklerini ve denklemi tanecik düzeyinde anlatır.')
+      return t.miss === 'mic' ? (crys ? `${this.unitNote(crys)}${net ? `<br><b>Net iyon denklemi:</b> <span class="s6-net">${net}</span>` : ''} ${T.more('Neden?', `${T.speciesLabel(crys)} kristali, kapta gördüğün ${pn ? pn + ' ' : ''}katıdır; denklemde (k) ile yazılır.${sp.length ? ` ${salt ? salt + ' suda çözünür: ' : ''}${sp.join(' ve ')} değişmeden çözeltide kalır: <b>seyirci iyonlardır</b>.` : ''}`)}` : 'Modeldeki tanecikler, kapta gördüklerini ve denklemi tanecik düzeyinde anlatır.')
         : t.miss === 'mac' ? (crys ? `Modeldeki kristal ve denklemdeki (k) sembolü, kapta bir katı olarak görünür: ${this.colorNote(r)}` : macroSentence(r))
           : 'Katsayılar modeldeki tanecik sayılarıyla, hâl sembolleri kapta gördüklerinle eşleşir. ' + this.ionNote(r) + this.netNote(r);
     },
@@ -611,7 +612,7 @@
         this.renderTabs(); success();
       };
       const success = () => {
-        setMsg('ok', `<b>✓ Tanecik modeli doğru.</b>${yuk} ${this.note(TASKS[this.idx], r)} · <b>▶</b> ile canlandırabilirsin.`);
+        setMsg('ok', `<b>✓ Tanecik modeli doğru.</b>${yuk} ${this.note(TASKS[this.idx], r)}`);
         this.afterSuccess(foot);
         const nb = foot.lastElementChild; if (nb) nb.classList.remove('block');
       };
@@ -1052,3 +1053,18 @@
   };
   T.Stage6 = Stage6;
 })(window.TUY);
+
+/* Uzun açıklamalar: ekranda kısa cümle kalır, ayrıntı "ⓘ" ile açılır */
+(() => {
+  const T = window.TUY;
+  T.more = (label, html, pop) => `<details class="more${pop ? ' pop' : ''}"><summary><span class="mo-a">ⓘ ${label}</span><span class="mo-b">ⓘ Gizle</span></summary><div>${html}</div></details>`;
+  // açılan ayrıntı kayan kutunun altında kalmasın ('toggle' yukarı yayılmaz, yakalama evresinde dinlenir)
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (d.open && d.matches && d.matches('details.more:not(.pop)')) d.lastElementChild.scrollIntoView({ block: 'nearest' });
+  }, true);
+  // kartların üstüne açılan ayrıntı, dışına tıklanınca ya da Esc ile kapanır
+  const close = (keep) => document.querySelectorAll('details.more.pop[open]').forEach((d) => { if (!keep || !d.contains(keep)) d.open = false; });
+  document.addEventListener('click', (e) => close(e.target));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+})();

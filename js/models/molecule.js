@@ -231,7 +231,7 @@
     const cols = opts.cols || Math.ceil(Math.sqrt(n * (opts.aspect || 1.4)));
     const rows = Math.ceil(n / cols);
     const cellW = Math.max(...items.map((g) => g.userData.radius)) * 2 + gap;
-    const cellH = cellW * 0.95 + 0.4;
+    const cellH = cellW * 0.95 + 0.4 + (opts.rowGap || 0);
     const out = [];
     items.forEach((g, i) => {
       const r = Math.floor(i / cols), c = i % cols;

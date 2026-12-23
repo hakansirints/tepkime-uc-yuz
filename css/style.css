@@ -1932,6 +1932,10 @@ button.s7i:hover { background: var(--fill-hover, var(--fill)); }
 .s7i.nw .tg { background: var(--ok); color: #06260f; }
 .s7.sm .s7i img { width: 38px; height: 38px; } .s7.sm .s7i.cr img { width: 54px; height: 54px; } .s7.sm .s7-ions { gap: 4px 9px; }
 .s7.xs .s7i img { width: 28px; height: 28px; } .s7.xs .s7i.cr img { width: 40px; height: 40px; } .s7.xs .s7-ions { gap: 2px 5px; } .s7.xs .s7i .tg { font-size: 9px; padding: 0 4px; }
+/* katı simgesi = formül birimi oranı */
+.s7-unit { flex: none; padding: 0 6px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.s7-unit b { color: var(--text); } .s7-unit .u1 { white-space: nowrap; }
+html.phone-l .s7-unit, html.phone-p .s7-unit { padding: 0 4px; font-size: 11px; line-height: 1.3; }
 /* ekleme şeridi */
 .s7-pool { flex: none; display: flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 16px; background: var(--fill); overflow-x: auto; min-width: 0; }
 .s7-seg { display: flex; padding: 3px; border-radius: var(--pill); background: var(--fill-2); flex: none; }
@@ -1951,6 +1955,8 @@ button.s7i:hover { background: var(--fill-hover, var(--fill)); }
 .s7-crit i { width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; flex: none; background: var(--fill-2); color: var(--muted); }
 .s7-crit li.pass i { background: var(--ok); color: #fff; } .s7-crit li.fail i { background: var(--bad); color: #fff; }
 .s7-crit li.fail { background: var(--bad-bg); }
+.s7-crit li > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
+.s7-crit li em { font-style: normal; font-weight: 750; color: color-mix(in srgb, var(--bad) 80%, var(--text)); }
 .s7-msg { font-size: 13.5px; line-height: 1.45; padding: 9px 11px; border-radius: 12px; background: var(--fill); flex-shrink: 1 !important; min-height: 0; overflow-y: auto; }
 .s7-msg:empty { display: none; }
 .s7-msg.ok { background: var(--ok-bg); } .s7-msg.ok b { color: var(--ok); }
@@ -3422,6 +3428,9 @@ html.phone-p .s7-card.mid.open > .s7-cap { font-size: 12px; }
 /* Önce ve Sonra kartlarında daha büyük tanecikler */
 html.phone-p .s7:not(.ex) .s7i img { width: 64px; height: 64px; } html.phone-p .s7:not(.ex) .s7i.cr img { width: 84px; height: 84px; }
 html.phone-p .s7:not(.ex) .s7i .tg { font-size: 11.5px; }
+/* kart daralınca (düzeltme adımı) tanecikler küçülür, başlığın üstüne taşmaz */
+html.phone-p .s7.sm:not(.ex) .s7i img { width: 46px; height: 46px; } html.phone-p .s7.sm:not(.ex) .s7i.cr img { width: 62px; height: 62px; } html.phone-p .s7.sm:not(.ex) .s7i .tg { font-size: 10.5px; }
+html.phone-p .s7.xs:not(.ex) .s7i { padding: 1px; } html.phone-p .s7.xs:not(.ex) .s7i img { width: 34px; height: 34px; } html.phone-p .s7.xs:not(.ex) .s7i.cr img { width: 46px; height: 46px; } html.phone-p .s7.xs:not(.ex) .s7i .tg { font-size: 10px; }
 /* ölçüt özeti */
 html.phone-p .s7-panel.fx > h4 { display: none; }
 html.phone-p .s7-panel.fx:not(.crit-open) > .s7-crit { display: none; }
@@ -3629,3 +3638,17 @@ html.phone-l .s6-mqo .opt { font-size: 12.5px; padding: 7px 9px; }
 html.phone-l:not(.phone-p) .s6-main:has(> .s6w) .s6-mq { grid-column: 4; grid-row: 2; margin-left: 8px; }
 html.phone-l:not(.phone-p) .s6-main:has(.s6-mq) > .s6-foot { grid-row: 1; align-content: start; overflow-y: auto; }
 html.phone-l:not(.phone-p) .s6-main:has(.s6-mq) .s6-lg { display: none; }
+
+/* Kısa cümle + "ⓘ" ile açılan ayrıntı */
+details.more, details.more > summary { display: inline; }
+details.more > summary { list-style: none; cursor: pointer; font-weight: 700; color: var(--accent-text); white-space: nowrap; padding: 6px 4px; border-radius: 8px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary:hover { text-decoration: underline; }
+details.more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+details.more .mo-b, details.more[open] .mo-a { display: none; }
+details.more[open] .mo-b { display: inline; }
+details.more > div { margin-top: 5px; padding-top: 5px; border-top: 1px dashed color-mix(in srgb, currentColor 35%, transparent); }
+/* 7. aşama: ayrıntı kartların üstüne açılır, tanecik kartları küçülmez */
+.s7-unit { position: relative; }
+.s7-unit .more.pop > div { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 20; box-sizing: border-box; max-width: 100%; margin: 0; padding: 9px 12px;
+  border: 1px solid var(--line, rgba(90, 110, 130, .35)); border-radius: 12px; background: linear-gradient(var(--glass-solid, #fff), var(--glass-solid, #fff)) #fff; box-shadow: 0 8px 24px rgba(20, 40, 70, .22); line-height: 1.6; }

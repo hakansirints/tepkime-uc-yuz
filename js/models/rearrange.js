@@ -13,7 +13,7 @@
   class Rearranger {
     /**
      * panel: Viewer paneli; before/after: {türId: adet}
-     * opts: {spread, onDone, lostLabel}
+     * opts: {spread, onDone, lostLabel, aspect, rowGap, cols(n)} — aspect: kartın en/boy oranı (dar kartta tanecikler alt alta dizilir)
      */
     constructor(panel, before, after, opts) {
       this.panel = panel;
@@ -31,8 +31,8 @@
       // referans modeller (konum hesabı için)
       const bInst = this.beforeIds.map((sid) => Mol.build(sid, { label: false }));
       const aInst = this.afterIds.map((sid) => Mol.build(sid, { label: false }));
-      const lay = { gap: 0.9, jitter: false, aspect: 1.6 };
-      const bPos = Mol.layout(bInst, lay), aPos = Mol.layout(aInst, lay);
+      const lay = (n) => ({ gap: 0.9, jitter: false, aspect: this.opts.aspect || 1.6, rowGap: this.opts.rowGap || 0, cols: this.opts.cols ? this.opts.cols(n) : 0 });
+      const bPos = Mol.layout(bInst, lay(bInst.length)), aPos = Mol.layout(aInst, lay(aInst.length));
       this.bInst = bInst.map((m, i) => ({ sid: this.beforeIds[i], pos: bPos[i], atoms: T.SPECIES[this.beforeIds[i]].atoms.map((a) => ({ el: a.el, p: new THREE.Vector3(...a.p) })), radius: m.userData.radius, low: m.userData.low }));
       this.aInst = aInst.map((m, i) => ({ sid: this.afterIds[i], pos: aPos[i], atoms: T.SPECIES[this.afterIds[i]].atoms.map((a) => ({ el: a.el, p: new THREE.Vector3(...a.p) })), radius: m.userData.radius, low: m.userData.low }));
       this.map = T.Eval.mapAtoms(this.bInst, this.aInst);

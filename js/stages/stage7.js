@@ -37,6 +37,16 @@
   const clone = (m) => ({ before: Object.assign({}, m.before), after: Object.assign({}, m.after) });
   const rep = (o) => Object.keys(o).filter((s) => o[s] > 0).flatMap((sid) => Array(o[sid]).fill(sid));
   const show = (el, on) => { el.style.display = on ? '' : 'none'; };
+  /* Modeldeki katı simgeleri için formül birimi açıklaması (hangisinin yanlış olduğunu söylemez) */
+  function unitNote(m) {
+    const ids = [...new Set(SIDES.flatMap((sd) => Object.keys(m[sd]).filter((s) => m[sd][s] > 0 && T.SPECIES[s].kind === 'crystal')))];
+    if (!ids.length) return '';
+    return 'Katı simgesi <b>bir formül birimi oranını</b> gösterir. ' + T.more('Örnek', ids.map((id) => {
+      const n = {};
+      T.SPECIES[id].comps.forEach(([s]) => { n[s] = (n[s] || 0) + 1; });
+      return '<span class="u1"><b>' + T.speciesLabel(id) + '</b> = ' + Object.keys(n).map((s) => n[s] + ' ' + T.speciesLabel(s)).join(' + ') + '</span>';
+    }).join(' · ') + '.<span class="u2"> Soluk iyonlar örgünün devamıdır, sayılmaz.</span>', true);
+  }
 
   // deneyde gözlenen: makroskobik pencerenin altındaki açıklama
   function macroSentence(r) {
@@ -165,7 +175,8 @@
       const cap = h('div.s7-cap');
       // dikey telefonda ortadaki kart ince şerittir; "▶ İzle" ile sol alanı kaplayan büyük pencereye açılır
       const midBtn = h('button.s7-mid-tg', { type: 'button' });
-      const mid = h('div.s7-card.mid', null, h('h4', null, h('span', { text: 'Tanecikler etkileşirken' }), midBtn), pel, cap);
+      const midT = h('span', { text: 'Tanecikler etkileşirken' });
+      const mid = h('div.s7-card.mid', null, h('h4', null, midT, midBtn), pel, cap);
       const trio = h('div.s7-trio', null, cardB, mid, cardA);
       const segB = h('button', { type: 'button', text: '＋ Öncesine' }), segA = h('button', { type: 'button', text: '＋ Sonrasına' });
       const pool = h('div.s7-pool', null, h('div.s7-seg', { role: 'group', 'aria-label': 'Eklenecek bölüm' }, segB, segA));
@@ -174,7 +185,8 @@
         b.addEventListener('click', () => add(sid));
         pool.appendChild(b);
       });
-      const left = h('div.s7-left', null, trio, pool);
+      const unit = h('div.s7-unit');
+      const left = h('div.s7-left', null, trio, unit, pool);
       const critEl = h('ul.s7-crit');
       const msg = h('div.s7-msg');
       const runBtn = h('button.btn.primary.block', { type: 'button' });
@@ -191,12 +203,14 @@
       const p = V().addPanel(pel, { fitPad: 1.12 });
       this.panels = [p];
       p.onUpdate((dt) => { if (this.rearr) this.rearr.update(dt); });
+      this.refit = null;
       const isP = () => document.documentElement.classList.contains('phone-p');
       const setMid = (open) => {
         clearTimeout(this._midTmr);
         mid.classList.toggle('open', open);
         midBtn.textContent = open ? '✕ Kapat' : '▶ İzle';
         midBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (this.refit) this.refit(); // pencere açılıp kapanınca kartların yüksekliği değişir
         if (open && this.rearr) requestAnimationFrame(() => { if (this.rearr) p.fit(true, this.rearr.fitBoth()); });
       };
       midBtn.addEventListener('click', (e) => {
@@ -217,6 +231,13 @@
         cap.textContent = '';
       };
 
+      // dar kartta başlık kesilmesin: sığmıyorsa kısa hâli yazılır
+      const midRo = new ResizeObserver(() => {
+        if (!mid.isConnected) { midRo.disconnect(); return; }
+        midT.textContent = 'Tanecikler etkileşirken';
+        if (midT.scrollWidth > midT.clientWidth + 1) midT.textContent = 'Etkileşim';
+      });
+      midRo.observe(mid);
       const setMsg = (kind, html) => { msg.className = 's7-msg' + (kind ? ' ' + kind : ''); msg.innerHTML = html || ''; };
       const task = () => {
         if (st.phase === 'inspect' && !st.checked) T.App.task({ step: [1, 3], target: trio, text: 'Bu model sence nerede yanlış?',
@@ -245,9 +266,16 @@
           });
         });
         critEl.innerHTML = '';
+        // geçmeyen korunum ölçütlerinin yanında modeldeki sayılar: önce → sonra
+        const diff = {};
+        if (this.res && this.res.charge) {
+          const n = this.res.counts, q = this.res.charge;
+          diff.counts = n.mismatch.map((e) => e + ': ' + (n.before[e] || 0) + ' → ' + (n.after[e] || 0)).join('; ');
+          diff.charge = T.fmtCharge(q.before) + ' → ' + T.fmtCharge(q.after);
+        }
         T.Eval.CRITERIA.forEach(({ key: k, short: t, full }) => {
           const c = this.res && this.res.criteria.find((x) => x.key === k);
-          critEl.appendChild(h('li' + (c ? (c.pass ? '.pass' : '.fail') : ''), { title: full }, h('i', { text: c ? (c.pass ? '✓' : '✕') : '?' }), h('span', { text: t })));
+          critEl.appendChild(h('li' + (c ? (c.pass ? '.pass' : '.fail') : ''), { title: full }, h('i', { text: c ? (c.pass ? '✓' : '✕') : '?' }), h('span', null, h('span', { text: t }), c && !c.pass && diff[k] ? h('em', { text: diff[k] }) : null)));
         });
         const cr = this.res ? this.res.criteria : null, nC = T.Eval.CRITERIA.length;
         const bad = cr ? cr.filter((c) => !c.pass).length : 0;
@@ -262,7 +290,8 @@
         nextBtn.className = 'btn block pulse ' + (ok ? 'success' : 'primary');
         nextBtn.textContent = ok ? 'Açıklamaya geç →' : 'Modeli geliştirmeye geç →';
         show(back, ph === 'fix' && !ok && !this.busy);
-        show(pool, ph === 'fix');
+        show(pool, ph === 'fix' && !ok); // model doğrulanınca ekleme şeridinin işi biter
+        unit.innerHTML = unitNote(model); show(unit, !!unit.innerHTML);
         segB.classList.toggle('on', this.sel === 'before'); segA.classList.toggle('on', this.sel === 'after');
         pool.querySelectorAll('.s7-pc').forEach((b) => { b.disabled = this.busy || ok; });
         fit();
@@ -311,20 +340,24 @@
         const res = this.res = T.Eval.checkModel(model, { before: r.before, after: r.after });
         // telefonda pencere kısa süre sonra kapanır: kırmızı çerçeveler kartlarda görünsün
         if (isP()) this._midTmr = setTimeout(() => { if (!this.busy) setMid(false); }, 1500);
-        cap.textContent = res.pass ? '✓ Atomlar yeniden düzenlendi; hiçbiri yok olmadı, yoktan çıkmadı.' : 'Kırmızı halka: modelde eksik ya da fazla gösterilen atom.';
+        cap.textContent = res.pass ? '✓ Atomlar yeniden düzenlendi; hiçbiri yok olmadı, yoktan çıkmadı.'
+          : res.counts.mismatch.length ? 'Kırmızı halka: modelde eksik ya da fazla gösterilen atom.'
+            : 'Atomlar eşit, ama model tepkimeye uymuyor. Kırmızı ölçütlere bak.';
         if (st.phase === 'inspect') {
           st.checked = true; T.Audio.error();
           const [k, t] = susFeedback();
           setMsg(k, t);
         } else if (res.pass) {
           T.Audio.success(); st.fixed = true;
-          setMsg('ok', '<b>✓ Model başarıyla doğrulandı.</b> Beş ölçüt de sağlandı.');
+          setMsg('ok', '<b>✓ Model doğrulandı.</b> Bu görevin beş ölçütü sağlandı.');
           T.App.task({ step: [2, 3], target: nextBtn, text: 'Model geliştirildi!', hint: '<b>Açıklamaya geç</b> düğmesiyle son adıma geç.' });
         } else {
           T.Audio.error();
           setMsg('bad', '<b>' + res.fb.title + '.</b> ' + res.fb.text);
         }
         S.save(); paint();
+        // şerit gizlenince ortadaki kart uzar: canlandırma yeni boya oturur
+        if (res.pass) requestAnimationFrame(() => { if (this.rearr && !this.busy) p.fit(true, this.rearr.fitBoth()); });
         if (!res.pass) task();
       };
       this.run = () => {
@@ -337,7 +370,12 @@
         pel.querySelector('.pempty').textContent = '';
         cap.textContent = 'Tanecikler etkileşiyor, atomlar yeniden düzenleniyor…';
         if (isP()) setMid(true);
-        const R = this.rearr = new T.Rearranger(p, model.before, model.after, { duration: 4.5 });
+        // tanecikler kartın biçimine göre dizilir: dar ve uzun kartta alt alta (etiketler çakışmaz)
+        const box = pel.getBoundingClientRect(), asp = box.width && box.height ? U.clamp(box.width / box.height, 0.35, 1.6) : 1.6;
+        // model doğruysa şerit gizlenecek: tek sütun kararı kartın uzayacağı boya göre verilir
+        const tall = box.height + (T.Eval.checkModel(model, { before: r.before, after: r.after }).pass ? pool.offsetHeight : 0);
+        const R = this.rearr = new T.Rearranger(p, model.before, model.after, { duration: 4.5, aspect: asp, rowGap: asp < 1 ? 0.8 : 0,
+          cols: (n) => (box.width && box.width < 160 && tall / n >= 60 ? 1 : 0) }); // çok dar kart: yükseklik yetiyorsa tek sütun
         p.fit(true, R.fitBoth());
         R.play(finish);
         // sekme arka plandaysa da sonuç gelsin
@@ -360,7 +398,7 @@
       segA.addEventListener('click', () => { this.sel = 'after'; paint(); });
       cardB.addEventListener('click', () => { if (st.phase === 'fix') { this.sel = 'before'; paint(); } });
       cardA.addEventListener('click', () => { if (st.phase === 'fix') { this.sel = 'after'; paint(); } });
-      const fit = this.fitWatch(wrap);
+      const fit = this.refit = this.fitWatch(wrap);
       if (this.res) { const [k, t] = susFeedback(); setMsg(k, t); }
       paint(); task();
     },
@@ -377,7 +415,7 @@
       const row = (title, cls, o, mark) => h('div.s7-card.cmp.' + cls, null, h('h4', null, h('span', { text: title })),
         h('div.s7-cmpr', null, side(o.before, 'before', mark), h('span.s7-arr', { text: '→', 'aria-hidden': 'true' }), side(o.after, 'after', mark)));
       const left = h('div.s7-left', null, row('Arkadaşının modeli', 'f', B, 'err'), row('Senin geliştirdiğin model', 'y', m, 'new'),
-        h('div.s7-okrow', null, h('div.s7-ok', { text: '✓ Model başarıyla doğrulandı · beş ölçüt sağlandı' }), this.macroBtn()));
+        h('div.s7-okrow', null, h('div.s7-ok', { text: '✓ Bu görevin beş ölçütü sağlandı' }), this.macroBtn()));
       const ta = h('textarea.justify-box', { placeholder: 'Yanıtını buraya yaz…', 'aria-label': 'Açık uçlu soru yanıtın' });
       ta.value = S.data.justification || '';
       const ideas = h('div.idea-list');
@@ -496,11 +534,11 @@
           h('small', { text: d.obsTeacher ? 'Öğretmen değerlendirmesi bekliyor' : d.observation ? 'Senin gözlem cümlen' : 'Gözlem' })),
         h('div.fin-lv.micro', null, h('b', { text: '⚛ Neden oldu?' }), h('p', { html: microTxt }), h('small', { text: 'Tanecik düzeyi' })),
         h('div.fin-lv.sym', null, h('b', { text: '✎ Nasıl yazdım?' }), eqEl, h('small', { html: STATE_LINK[r.obs.type] || 'Denklem' }))));
-      /* --- tek büyük fikir: açılıştaki fikir bu tepkimede doğrulandı --- */
+      /* --- tek büyük fikir: açılıştaki fikir bu tepkimenin modelinde görülür (genel kanıt gibi sunulmaz) --- */
       const sumAt = (m) => Object.values(T.countAtoms(m || {})).reduce((a, b) => a + b, 0);
       const nb4 = sumAt(r.before), naf = sumAt(r.after);
       main.appendChild(h('div.fin-big', null, h('i', { text: '⚖️', 'aria-hidden': 'true' }),
-        h('span', { html: '<b>Tek büyük fikir</b> <em>✓ doğrulandı:</em> ' + '<b>Atom türleri</b> aynı · <b>her türün atom sayısı</b> aynı (toplam ' + nb4 + ' → ' + naf + ') · <b>toplam yük</b> ' + T.fmtCharge(T.totalCharge(r.before)) + ' → ' + T.fmtCharge(T.totalCharge(r.after)) + '. Atomlar farklı biçimlerde bir araya geldi.' + (T.gasNote(r) ? '<small>' + T.gasNote(r) + '</small>' : '') })));
+        h('span', { html: '<b>Tek büyük fikir</b> <em>✓ bu tepkimenin modelinde:</em> ' + '<b>Atom türleri</b> aynı · <b>her türün atom sayısı</b> aynı (toplam ' + nb4 + ' → ' + naf + ') · <b>toplam yük</b> ' + T.fmtCharge(T.totalCharge(r.before)) + ' → ' + T.fmtCharge(T.totalCharge(r.after)) + '. Atomlar farklı biçimlerde bir araya geldi.' + (T.gasNote(r) ? '<small>' + T.gasNote(r) + '</small>' : '') })));
 
       /* --- yolculuk: puan değil, nasıl öğrendiğin --- */
       const tagT = (n, txt, grow) => ({ n, txt, grow });
