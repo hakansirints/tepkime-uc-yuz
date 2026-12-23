@@ -187,7 +187,7 @@
     const bar = document.createElement('button');
     bar.type = 'button'; bar.className = 'pe-bar';
     bar.innerHTML = '<b>✓ Bu kapta neler oldu?</b><span class="pe-ics" aria-hidden="true">' + list.map((x) => x.ic).join(' ') +
-      '</span><span class="pe-n">' + list.length + ' kanıt</span><span class="pe-car" aria-hidden="true">▾</span>';
+      '</span><span class="pe-n">' + list.length + ' gösterge</span><span class="pe-car" aria-hidden="true">▾</span>';
     bar.addEventListener('click', () => setOpen(!card.classList.contains('open'), true));
     const body = document.createElement('div'); body.className = 'pe-body';
     const inner = document.createElement('div'); inner.className = 'pe-list';

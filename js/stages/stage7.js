@@ -21,13 +21,13 @@
     if (o.tint || tinted) out.push('COLOR');
     return out;
   }
-  /* Gözlenen kanıtı denklemdeki hâl sembolüne bağlayan kısa not */
-  const STATE_LINK = {
-    gas: '<b>(g)</b>: gördüğün kabarcıklar',
-    precipitate: '<b>(k)</b>: kapta oluşan çökelek',
-    smoke: '<b>(k)</b>: duman, havada asılı katı tanecikler',
-    heat: 'Isınma denklemde yazmaz; enerji değişimidir'
-  };
+  /* Gözlenen göstergeyi denklemdeki hâl simgesine bağlayan kısa not */
+  function stateLink(r) {
+    const ty = r.obs.type, s = ty === 'gas' ? 'g' : 'k', p = r.eq.p.find((t) => t.s === s);
+    if (ty === 'heat') return 'Isınma denklemde yazmaz; enerji değişimidir';
+    if (!p) return 'Denklem';
+    return '<b>(' + s + ')</b>: ' + (s === 'g' ? 'gaz hâli' : 'katı hâl') + '; bu deneyde gözlenen ' + (ty === 'gas' ? 'kabarcıklar' : ty === 'smoke' ? 'beyaz duman' : 'çökelek') + ' ' + p.f + '(' + s + ') oluşumuyla ilişkilidir.';
+  }
 
   const V = () => T.Viewer;
   /* Öğretmen şablonundaki açık uçlu soru (sözcüğü sözcüğüne) */
@@ -527,7 +527,7 @@
           h('div.fin-kicker', { text: '🎉 Tebrikler · Başta sordun:' }),
           h('h3', { html: 'Maddeler karıştığında <b>kimyasal tepkime gerçekleştiğini</b> nasıl anlarız?' }),
           h('p.fin-lead', { text: 'Artık bu tepkime için üç yüzle cevaplayabilirsin: gördüğünle, modellediğinle ve yazdığınla.' })),
-        badgeCat ? h('div.fin-badge', null, h('i', { text: badgeCat.ic }), h('b', { text: badgeCat.t + ' kanıtı' }), h('small', { text: fresh.length ? 'Koleksiyonuna eklendi' : 'Koleksiyonunda vardı' })) : null));
+        badgeCat ? h('div.fin-badge', null, h('i', { text: badgeCat.ic }), h('b', { text: badgeCat.t + ' göstergesi' }), h('small', { text: fresh.length ? 'Koleksiyonuna eklendi' : 'Koleksiyonunda vardı' })) : null));
 
       const grid = h('div.fin-grid');
       const main = h('div.fin-col'), side = h('div.fin-col');
@@ -536,10 +536,12 @@
 
       /* --- üç yüz yan yana: öğrencinin kendi gözlemi, modeli ve denklem --- */
       const tr = (r.track || []).find((t) => !t.spectator), spec = (r.track || []).find((t) => t.spectator);
-      let microTxt = 'Atomlar yeniden düzenlendi; türleri ve sayıları korundu.';
+      const ion = tr && SP[tr.from] && SP[tr.from].kind === 'ion' && SP[tr.from].atoms.length === 1 ? SP[tr.from] : null; // tek atomlu iyona "atom" denmez
+      const yer = (sid, ek) => T.speciesLabel(sid) + (SP[sid].kind === 'crystal' ? ' katısı' : ' taneciği') + ek;
+      let to = null, microTxt = 'Atomlar yeniden düzenlendi; türleri ve sayıları korundu.';
       if (tr && SP[tr.from]) {
-        const to = Object.keys(r.after || {}).find((k) => k !== tr.from && SP[k] && SP[k].atoms.some((a) => a.el === tr.el));
-        microTxt = '<b>' + tr.el + '</b> atomu ' + SP[tr.from].f + ' taneciğinden' + (to ? ' ' + SP[to].f + ' taneciğine geçti.' : ' ürünlere geçti.');
+        to = Object.keys(r.after || {}).find((k) => k !== tr.from && SP[k] && SP[k].atoms.some((a) => a.el === tr.el));
+        microTxt = (ion ? '<b>' + ion.name + '</b> (' + ion.f + ')' : '<b>' + tr.el + '</b> atomu ' + yer(tr.from, 'ndan').replace('taneciğindan', 'taneciğinden')) + (to ? ' ' + yer(to, 'na').replace('taneciğina', 'taneciğine') + ' geçti.' : ' ürünlere geçti.');
         if (spec && SP[spec.from]) microTxt += ' ' + SP[spec.from].f + ' değişmeden kaldı.';
       }
       const eqEl = h('div.fin-eq');
@@ -550,12 +552,14 @@
           h('p.fin-quote', { text: d.observation ? '“' + d.observation + '”' : r.okText }),
           h('small', { text: d.obsTeacher ? 'Öğretmen değerlendirmesi bekliyor' : d.observation ? 'Senin gözlem cümlen' : 'Gözlem' })),
         h('div.fin-lv.micro', null, h('b', { text: '⚛ Neden oldu?' }), h('p', { html: microTxt }), h('small', { text: 'Tanecik düzeyi' })),
-        h('div.fin-lv.sym', null, h('b', { text: '✎ Nasıl yazdım?' }), eqEl, h('small', { html: STATE_LINK[r.obs.type] || 'Denklem' }))));
+        h('div.fin-lv.sym', null, h('b', { text: '✎ Nasıl yazdım?' }), eqEl, h('small', { html: stateLink(r) }))));
       /* --- tek büyük fikir: açılıştaki fikir bu tepkimenin modelinde görülür (genel kanıt gibi sunulmaz) --- */
       const sumAt = (m) => Object.values(T.countAtoms(m || {})).reduce((a, b) => a + b, 0);
+      const cB = T.countAtoms(r.before), cA = T.countAtoms(r.after);
+      const perEl = T.EL_ORDER.filter((e) => cB[e] || cA[e]).map((e) => '<span class="nw">' + e + ' ' + (cB[e] || 0) + ' → ' + (cA[e] || 0) + '</span>').join(' · ');
       const nb4 = sumAt(r.before), naf = sumAt(r.after);
       main.appendChild(h('div.fin-big', null, h('i', { text: '⚖️', 'aria-hidden': 'true' }),
-        h('span', { html: '<b>Tek büyük fikir</b> <em>✓ bu tepkimenin modelinde:</em> ' + '<b>Atom türleri</b> aynı · <b>her türün atom sayısı</b> aynı (toplam ' + nb4 + ' → ' + naf + ') · <b>toplam yük</b> ' + T.fmtCharge(T.totalCharge(r.before)) + ' → ' + T.fmtCharge(T.totalCharge(r.after)) + '. Atomlar farklı biçimlerde bir araya geldi.' + (T.gasNote(r) ? '<small>' + T.gasNote(r) + '</small>' : '') })));
+        h('span', { html: '<b>Tek büyük fikir</b> <em>✓ bu tepkimenin modelinde:</em> ' + '<b>Atom türleri</b> aynı · <b>her türün atom sayısı</b> aynı: <b>' + perEl + '</b> (toplam ' + nb4 + ' → ' + naf + ') · <b>toplam yük</b> ' + T.fmtCharge(T.totalCharge(r.before)) + ' → ' + T.fmtCharge(T.totalCharge(r.after)) + '. Atomlar farklı biçimlerde bir araya geldi.' + (T.gasNote(r) ? '<small>' + T.gasNote(r) + '</small>' : '') })));
 
       /* --- yolculuk: puan değil, nasıl öğrendiğin --- */
       const tagT = (n, txt, grow) => ({ n, txt, grow });
@@ -566,7 +570,7 @@
         tagT(4, (d.testRuns || 1) + ' kez', (d.testRuns || 1) > 1),
         tagT(5, 'eşleşti', false),
         tagT(6, (tries('micro') + tries('macro') + tries('sym')) > 3 ? 'denedin' : 'hızlı', (tries('micro') + tries('macro') + tries('sym')) > 3),
-        tagT(7, 'öğretmen değerlendirecek', false)
+        tagT(7, 'öğretmende', false)
       ];
       main.appendChild(sec('Etkinlik aşamaları', 'Puan değil, nasıl öğrendiğin'));
       main.appendChild(h('ol.fin-path', null, steps.map((s) => h('li', null,
@@ -574,7 +578,7 @@
 
       /* --- öz değerlendirme (üstbiliş) --- */
       const CAN = [
-        'Bir tepkimeyi gaz çıkışı, çökelek oluşumu, sıcaklık değişimi ya da renk değişimi gibi <b>kanıtlarla</b> tanırım.',
+        'Göstergeleri gözlemleyip bir tepkime gerçekleşip gerçekleşmediğini diğer verilerle birlikte yorumlarım.',
         'Atom türlerinin, her türün atom sayısının ve toplam yükün <b>korunduğunu</b> modelle gösteririm.',
         'Aynı tepkimeyi <b>üç gösterim</b> arasında çevirebilirim.'
       ];
@@ -594,20 +598,23 @@
       })));
 
       /* --- yan sütun: kendine sor, koleksiyon, öneri --- */
-      const atomName = tr ? tr.name : 'atom';
-      const ta = h('textarea', { rows: 2, maxlength: 240, placeholder: (tr ? tr.el : 'Atom') + ' atomu önce…', 'aria-label': 'Kendine sor cevabın' });
+      const tn = tr ? tr.name.match(/^(\S+)(?: \((.+)\))?$/) : null; // "hidrojen (HCl molekülündeki)": hangi molekülden geldiği belirtilir
+      const ask = ion && to ? yer(to, 'ndaki') + ' <b>' + ion.name[0].toLocaleLowerCase('tr-TR') + ion.name.slice(1) + '</b> karışımdan önce neredeydi?'
+        : tn && tn[2] ? tn[2] + ' <b>' + tn[1] + '</b> atomu tepkimeden sonra nerede?'
+          : 'Ürünlerdeki <b>' + (tr ? tr.name : 'atom') + '</b> atomu karışımdan önce neredeydi?';
+      const ta = h('textarea', { rows: 2, maxlength: 240, placeholder: ion ? ion.f + ' iyonu önce…' : (tr ? tr.el : 'Atom') + (tn && tn[2] ? ' atomu sonra…' : ' atomu önce…'), 'aria-label': 'Kendine sor cevabın' });
       ta.value = rec.reflect || '';
       ta.addEventListener('input', () => { rec.reflect = ta.value; S.save(); });
       side.appendChild(h('div.fin-reflect', null,
         h('b', { text: '🤔 Kendine sor' }),
-        h('p', { html: 'Ürünlerdeki <b>' + atomName + '</b> atomu karışımdan önce neredeydi? Bir arkadaşına <b>tek cümleyle</b> anlatır gibi yaz.' }),
+        h('p', { html: ask + ' Bir arkadaşına <b>tek cümleyle</b> anlatır gibi yaz.' }),
         ta, U.chemInput(ta)));
 
       const doneIds = Object.keys(d.completedReactions).filter((id) => T.REACTIONS[id]);
       const got = new Set();
       doneIds.forEach((id) => evidenceOf(T.REACTIONS[id]).forEach((c) => got.add(c)));
       const total = T.REACTION_LIST.length;
-      side.appendChild(sec('Kanıt koleksiyonun', doneIds.length + ' / ' + total + ' tepkime'));
+      side.appendChild(sec('Gösterge koleksiyonun', doneIds.length + ' / ' + total + ' tepkime'));
       side.appendChild(h('div.fin-meter', null, h('i', { style: { width: Math.round(doneIds.length / total * 100) + '%' } })));
       side.appendChild(h('div.fin-ev', null, Object.keys(EV).map((k) => h('span' + (got.has(k) ? '.got' : ''), { text: EV[k].ic + ' ' + EV[k].t }))));
 
@@ -627,7 +634,7 @@
         const nc = evidenceOf(next).find((c) => !got.has(c));
         side.appendChild(h('div.fin-next', null, h('i', { text: '🧪' }), h('div', null,
           h('b', { text: 'Sıradaki öneri: ' + next.name }),
-          h('span', { html: nc ? 'Henüz <b>' + EV[nc].t.toLowerCase() + '</b> kanıtı görmedin. Bu tepkimede ne olacağını tahmin edebilir misin?' : 'Yeni bir tepkimede aynı üç yüzü bulabilir misin?' }))));
+          h('span', { html: nc ? 'Henüz <b>' + EV[nc].t.toLocaleLowerCase('tr-TR') + '</b> göstergesi görmedin. Bu tepkimede ne olacağını tahmin edebilir misin?' : 'Yeni bir tepkimede aynı üç yüzü bulabilir misin?' }))));
       } else {
         side.appendChild(h('div.fin-next', null, h('i', { text: '🏆' }), h('div', null, h('b', { text: 'Tüm tepkimeleri tamamladın!' }), h('span', { text: 'İstediğin tepkimeyi yeniden inceleyebilirsin.' }))));
       }
@@ -661,7 +668,7 @@
         h('div.sum-card', { html: `<b>6 · Gösterimler arasında geçiş yap</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme${T.predictNote(t6.macro) ? '<br>Gözlem tahmini: ' + T.predictNote(t6.macro) : ''}` }),
         h('div.sum-card', { html: '<b>7 · Hatalı modeli geliştir</b>' + esc((d.justification || '').slice(0, 220)) + ((d.justification || '').length > 220 ? '…' : '') })));
       det.appendChild(h('ul.rules', null,
-        h('li.pass', { text: 'Kimyasal tepkimeyi gözlenebilir kanıtlarla (gaz çıkışı, çökelek oluşumu, sıcaklık değişimi, renk değişimi, duman) tanırım.' }),
+        h('li.pass', { text: 'Göstergeleri gözlemleyip bir tepkime gerçekleşip gerçekleşmediğini diğer verilerle birlikte yorumlarım.' }),
         h('li.pass', { text: 'Kimyasal tepkimede atom türlerinin, her türün toplam atom sayısının ve toplam elektriksel yükün korunduğunu açıklarım.' }),
         h('li.pass', { text: 'Sulu çözeltideki kuvvetli elektrolitleri ayrı iyonlar, katı çökelekleri kristal yapı olarak modellerim.' }),
         h('li.pass', { text: 'Bir tepkimeyi makroskobik, tanecik ve sembolik düzeyde gösterir; gösterimler arasında geçiş yaparım.' }),
