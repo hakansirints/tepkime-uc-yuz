@@ -268,6 +268,8 @@
   ];
   function syncRail() {
     if (!rail) return;
+    // dikeyde Defter kendiliğinden açılınca ya da telefon yataydan dikeye dönünce de tek panel kalsın
+    if (html.classList.contains('phone-p') && html.classList.contains('m-p-nb')) setCls(html, 'm-p-graph', false);
     PANES.forEach(([n]) => { const b = $('[data-p=' + n + ']', rail); setCls(b, 'on', html.classList.contains('m-p-' + n)); b.setAttribute('aria-pressed', html.classList.contains('m-p-' + n) ? 'true' : 'false'); });
     const g = $('#temp-graph');
     const gb = $('[data-p=graph]', rail);
@@ -289,11 +291,8 @@
         const isOn = html.classList.contains('m-p-' + n);
         if (n === 'nb') setCls(html, 'm-p-nb', !isOn);
         else { setCls(html, 'm-p-' + n, !isOn); if (!isOn) setCls(html, n === 'mat' ? 'm-p-graph' : 'm-p-mat', false); }
-        // dikeyde paneller aynı alttan sayfada açılır: Maddeler tek başına; Defter + Grafik birlikte (grafik üste çıkar)
-        if (!isOn && html.classList.contains('phone-p')) {
-          if (n === 'mat') { setCls(html, 'm-p-nb', false); setCls(html, 'm-p-graph', false); }
-          else setCls(html, 'm-p-mat', false);
-        }
+        // dikeyde aynı anda tek panel açık durur: biri açılınca ötekiler kapanır, beher görünür kalır
+        if (!isOn && html.classList.contains('phone-p')) PANES.forEach(([o]) => { if (o !== n) setCls(html, 'm-p-' + o, false); });
         if (!isOn) b.classList.remove('pip');
         syncRail();
         // gizliyken çizilen grafik/panel ölçüleri yeniden hesaplansın
@@ -482,7 +481,7 @@
     setCls(html, 'phone-p', mqp.matches);
     syncPortrait();
     if (want === on) {
-      if (pChanged && on) { clearTabs(); schedule(); window.dispatchEvent(new Event('resize')); }
+      if (pChanged && on) { clearTabs(); schedule(); syncRail(); window.dispatchEvent(new Event('resize')); }
       return;
     }
     on = want;
