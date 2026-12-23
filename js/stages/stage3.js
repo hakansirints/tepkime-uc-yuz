@@ -446,9 +446,10 @@
           txt = t.spectator ? `${I.f}, tepkime öncesinde ve sonrasında aynı iyon olarak çözeltide bulunur. Tepkimeye doğrudan katılmadığı için <b>seyirci iyondur</b>.` : ASK4;
           dc = `<b>${I.f}</b>: önce de sonra da aynı iyon.`;
         } else if (I && !t.spectator && this.r.after[g.userData.sid]) { // çökelek: iyon katının yapısına girdi
-          title = `${cap(I.nm)} şimdi ${lb} katısında.`;
+          const md = this.r.simple ? 'modeldeki ' : '';
+          title = `${cap(I.nm)} şimdi ${md}${lb} katısında.`;
           txt = 'İyon yok olmadı; öteki iyonlarla birlikte <b>katının yapısına katıldı</b>.';
-          dc = `<b>${I.f}</b> önce çözeltideydi, şimdi <b>${lb}</b> katısında.`;
+          dc = `<b>${I.f}</b> önce çözeltideydi, şimdi ${md}<b>${lb}</b> katısında.`;
         } else if (I) { // taslakta iyon başka bir taneciğe geçmiş: gerçek tepkimeymiş gibi anlatılmaz
           title = `Taslak modelinde ${I.nm} ${lb} ${sp.kind === 'crystal' ? 'katısına' : 'taneciğine'} geçti.`;
           txt = ASK4;

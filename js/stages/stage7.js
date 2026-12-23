@@ -26,6 +26,7 @@
     const ty = r.obs.type, s = ty === 'gas' ? 'g' : 'k', p = r.eq.p.find((t) => t.s === s);
     if (ty === 'heat') return 'Isınma denklemde yazmaz; enerji değişimidir';
     if (!p) return 'Denklem';
+    if (r.simple) return '<b>(k)</b>: katı hâl; gözlenen çökelek bu modelde ' + p.f + '(k) ile gösterilir. ' + r.simple;
     return '<b>(' + s + ')</b>: ' + (s === 'g' ? 'gaz hâli' : 'katı hâl') + '; bu deneyde gözlenen ' + (ty === 'gas' ? 'kabarcıklar' : ty === 'smoke' ? 'beyaz duman' : 'çökelek') + ' ' + p.f + '(' + s + ') oluşumuyla ilişkilidir.';
   }
 
@@ -565,6 +566,7 @@
       if (tr && SP[tr.from]) {
         to = Object.keys(r.after || {}).find((k) => k !== tr.from && SP[k] && SP[k].atoms.some((a) => a.el === tr.el));
         microTxt = (ion ? '<b>' + ion.name + '</b> (' + ion.f + ')' : '<b>' + tr.el + '</b> atomu ' + yer(tr.from, 'ndan').replace('taneciğindan', 'taneciğinden')) + (to ? ' ' + yer(to, 'na').replace('taneciğina', 'taneciğine') + ' geçti.' : ' ürünlere geçti.');
+        if (r.simple && ion && to) microTxt = '<b>' + ion.name + '</b> (' + ion.f + ') çökeleğe geçti; bu modelde ' + T.speciesLabel(to) + ' katısıyla gösterilir.';
         if (spec && SP[spec.from]) microTxt += ' ' + SP[spec.from].f + ' değişmeden kaldı.';
       }
       const eqEl = h('div.fin-eq');
@@ -643,7 +645,7 @@
 
       /* --- yan sütun: kendine sor, koleksiyon, öneri --- */
       const tn = tr ? tr.name.match(/^(\S+)(?: \((.+)\))?$/) : null; // "hidrojen (HCl molekülündeki)": hangi molekülden geldiği belirtilir
-      const ask = ion && to ? yer(to, 'ndaki') + ' <b>' + ion.name[0].toLocaleLowerCase('tr-TR') + ion.name.slice(1) + '</b> karışımdan önce neredeydi?'
+      const ask = ion && to ? (r.simple ? 'Modeldeki ' : '') + yer(to, 'ndaki') + ' <b>' + ion.name[0].toLocaleLowerCase('tr-TR') + ion.name.slice(1) + '</b> karışımdan önce neredeydi?'
         : tn && tn[2] ? tn[2] + ' <b>' + tn[1] + '</b> atomu tepkimeden sonra nerede?'
           : 'Ürünlerdeki <b>' + (tr ? tr.name : 'atom') + '</b> atomu karışımdan önce neredeydi?';
       const ta = h('textarea', { rows: 2, maxlength: 240, placeholder: ion ? ion.f + ' iyonu önce…' : (tr ? tr.el : 'Atom') + (tn && tn[2] ? ' atomu sonra…' : ' atomu önce…'), 'aria-label': 'Kendine sor cevabın' });
@@ -765,7 +767,7 @@
         <h2>2 · Modelini oluştur</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
         <h2>3 · Atom takibi</h2><p>${microTxt}</p>
         <h2>4 · Modeli sına</h2><p>${S.modelState() === 'ok' ? 'Beş ölçüt sağlandı: ' + T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ') + '.' : MODEL_CHANGED}</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>${modelHistory() ? `<p class="pr-h">${modelHistory()}</p>` : ''}
-        <h2>5 · Üç gösterim</h2><p class="pr-eq">${eq}</p>
+        <h2>5 · Üç gösterim</h2><p class="pr-eq">${eq}</p>${r.simple ? `<p class="pr-m">${r.eq.tag}. ${r.simple}</p>` : ''}
         <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>${T.predictNote(t6.macro) ? `<p class="pr-m">Gözlem tahmini: ${T.predictNote(t6.macro)}.</p>` : ''}${this.predictRubric(t6.macro)}
         <h2>7 · Hatalı modeli geliştir: gerekçem</h2><p>${esc(d.justification || '')}</p>
         <p class="pr-m">Otomatik sözcük eşleşmesi yalnızca ipucudur; yanıtın doğruluğunu öğretmen değerlendirir.</p>

@@ -297,16 +297,18 @@
     why: { q: 'Bu gözlem ne anlatıyor?', a: 'Bu deneyde oluşabilen bazik bakır(II) karbonat çökeleği, basitleştirilmiş modelde CuCO₃ ile temsil edilmiştir; gerçek çökeleğin bileşimi koşullara bağlıdır.' },
     notes: { 'CuCO3(k)': 'Bu deneyde oluşabilen bazik bakır(II) karbonat çökeleği, basitleştirilmiş modelde CuCO₃ ile temsil edilmiştir; gerçek çökeleğin bileşimi koşullara bağlıdır.' },
     modelNotes: ['<b>Çökelek:</b> Bu deneyde oluşabilen bazik bakır(II) karbonat çökeleği, basitleştirilmiş modelde CuCO₃ ile temsil edilmiştir; gerçek çökeleğin bileşimi koşullara bağlıdır.'],
+    simple: 'Gerçek çökelek bazik bakır(II) karbonat olabilir.', // ürün koşula bağlı: yazılar katıyı kesin CuCO₃ diye anmaz, "bu modelde" der
     before: { 'Cu2+': 1, 'NO3-': 2, 'Na+': 2, 'CO3 2-': 1 },
     after: { 'CuCO3(k)': 1, 'Na+': 2, 'NO3-': 2 },
     distractors: ['NaNO3(k)', 'CO2', 'Cu2+', 'H2O'],
     afterHint: 'Turkuaz renkli bir katı oluştu. Bakır(II) iyonu hangi iyonla birleşip katı oluşturmuş olabilir?',
     eq: {
+      tag: 'Basitleştirilmiş model',
       r: [{ c: 1, f: 'Cu(NO₃)₂', s: 'suda', sp: ['Cu2+', 'NO3-'], m: 'fixed' }, { c: 1, f: 'Na₂CO₃', s: 'suda', sp: ['Na+', 'CO3 2-'], m: 'added' }],
       p: [{ c: 1, f: 'CuCO₃', s: 'k', sp: ['CuCO3(k)'], m: 'solid' }, { c: 2, f: 'NaNO₃', s: 'suda', sp: ['Na+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'Cu', from: 'Cu2+', name: 'bakır' }, { el: 'Na', from: 'Na+', name: 'sodyum', spectator: true }],
-    quiz: { q: 'Turkuaz katıyı (çökeleği) hangi tanecik oluşturur?', ans: 'CuCO3(k)' }
+    quiz: { q: 'Turkuaz katı bu modelde hangi tanecikle gösterilir?', ans: 'CuCO3(k)' }
   });
 
   /* Tür → tepkimedeki madde adı eşleşmesi (2. düzey ipucu için) */

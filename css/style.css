@@ -3212,7 +3212,11 @@ html.phone-p .trk-side > .trk-note, html.phone-l .trk-side > .trk-note { display
 .eq-tag{font-size:12px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:4px}
 .eq-in{font-size:13px;text-align:center;margin:6px 0 2px;color:var(--text)}
 .eq-in span{color:var(--muted);font-weight:700}
-html.phone-l:not(.phone-p) .eq-tag,html.phone-l:not(.phone-p) .eq-in:not(.net){display:none}
+html.phone-l:not(.phone-p) .eq-tag{margin:0;font-size:11.5px;line-height:1.3}
+html.phone-l:not(.phone-p) .eq-in{margin:1px 0;font-size:12px;line-height:1.35}
+.eq-in.net small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.s5-nk{margin-top:4px;font-size:12.5px;line-height:1.4}
+.s5-nk .more > div{max-width:440px;margin-left:auto;margin-right:auto;text-align:left}
 .eq-in[hidden]{display:none}
 .mn-pop{overflow-y:auto}
 

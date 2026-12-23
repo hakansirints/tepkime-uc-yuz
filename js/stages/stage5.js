@@ -86,6 +86,11 @@
     return side(b) + ' → ' + side(a);
   }
   T.netIon = netIon;
+  /** Net iyon denkleminde yazılmayan (seyirci) iyonların çözeltide durduğunu söyleyen kısa not */
+  function netNot(r) {
+    const l = Object.keys(r.before).filter((id) => r.after[id] && T.SPECIES[id].kind === 'ion').map((id) => T.SPECIES[id].f).sort((a, b) => b.endsWith('⁺') - a.endsWith('⁺')); // önce katyon
+    return l.length ? '<small>' + l.join(' ve ') + ' burada yazılmaz, ama çözeltide bulunur.</small>' : '';
+  }
   function renderEquation(el, r, onPick) {
     el.innerHTML = '';
     const termEls = {};
@@ -131,8 +136,8 @@
       [`Duman, havada asılı katı taneciklerdir; denklemdeki tek ürün katı ${L}.`],
       ['Duman, görünür hâle gelen NH₃ gazıdır.', 'Beyaz duman gaz değil, havada asılı çok küçük katı taneciklerdir. Denklemde katı olan maddeye bak.'],
       was] };
-    return { q: `Katının ${L} olduğunu nasıl belirledin?`, o: [
-      [`Kapta bir katı oluştu; denklemde katı olan tek ürün ${L}.`],
+    return { q: `${r.simple ? 'Modeldeki katının' : 'Katının'} ${L} olduğunu nasıl belirledin?`, o: [
+      [`Kapta bir katı oluştu; ${r.simple ? 'bu modelde' : 'denklemde'} katı olan tek ürün ${L}.`],
       ['Katının rengi, hangi madde olduğunu tek başına kanıtlar.', 'Renk ipucu verir ama tek başına yetmez; benzer renkte başka katılar da vardır. Denklemdeki hâl yazılarına bak.'],
       was] };
   }
@@ -202,7 +207,7 @@
       const net = netIon(r);
       this.netEl = null;
       if (net) {
-        this.netEl = h('div.eq-in.net', { html: '<span>Net iyon denklemi:</span> ' + net });
+        this.netEl = h('div.eq-in.net', { html: '<span>Net iyon denklemi:</span> ' + net + netNot(r) });
         // sorunun cevabını söylemesin: yanıttan sonra görünür
         this.netEl.hidden = !S.data.done[5];
         this.eqEl.after(this.netEl);
@@ -260,7 +265,8 @@
         : `<div class="s5-nm">${T.speciesLabel(t.sp[0])} <span>${T.SPECIES[t.sp[0]].name}</span></div><div class="s5-ln">Bu tanecik denklemde ayrı bir terim olarak yazılmaz.</div>`;
       const name = `${t.c > 1 ? t.c + ' ' : ''}${t.f}`;
       // bilimsel dipnot (tepkimeye özel ya da tanecik türüne bağlı): yalnızca ayrıntılı görünümde
-      const nt = this.noteFor(t), note = nt ? `<div class="s5-note"><span aria-hidden="true">ℹ️</span> <b>Bilgi notu:</b> ${nt}</div>` : '';
+      // denklemin üstünde etiket olan deneylerde (06, 12) yer dar: doğru yanıttan sonra not "ⓘ" ile açılır
+      const r0 = this.r, nt = this.noteFor(t), note = !nt ? '' : r0.eq.tag && this.quizEl.classList.contains('done') ? `<div class="s5-nk">${T.more('Bilgi notu', nt)}</div>` : `<div class="s5-note"><span aria-hidden="true">ℹ️</span> <b>Bilgi notu:</b> ${nt}</div>`;
       if (t.cat) return one ? pill([`<b>${name}</b>`, 'katalizör']) + note
         :`<div class="s5-nm">${name}</div><div class="s5-ln"><b>Katalizör:</b> tepkimeyi hızlandırır ama harcanmaz; bu yüzden okun üstüne yazılır.</div>${note}`;
       const kap = t.m ? (MT[t.m] || t.m) : null;
