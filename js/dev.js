@@ -217,12 +217,13 @@
       const st = await s7.inspect();
       Object.assign(S.data.s7, { phase: 'fix', checked: true, fixed: true, model: copy({ before: st.r.before, after: st.r.after }) });
       st.showJustify();
-      if (text) { type($('.justify-box'), text); byText('#ws-body button', /Yanıtımı gönder/).click(); }
+      if (text) { type($('.justify-box'), text); byText('#ws-body button', /Yanıtımı gönder/).click(); const b = n && $$('#ws-body button').find((x) => /Böyle gönder/.test(x.textContent)); if (b) b.click(); }
       return st;
     }
   };
   const ANSWER = 'Arkadaşımın modelinde tanecikler doğru gösterilmemişti. Kuvvetli elektrolitleri ayrı iyonlar olarak gösterdim. ' +
     'Atom türleri ve atom sayıları korunur; atomlar yeniden düzenlenir.';
+  const GENEL = 'Bir kimyasal tepkimede toplam kütle korunur. Atom türü ve sayısı korunur. İyonik bileşikler suda iyonlarına ayrılır.';
   const CONTRA = 'Bence tepkime sırasında bazı atomlar yok olur ve yerine yeni atomlar oluşur. Bu yüzden arkadaşımın modelindeki atom sayılarının farklı olması çok normaldir.';
 
   /* ---------- durum listeleri: [ad, işlem] · yalnız metin = ara başlık ---------- */
@@ -357,10 +358,11 @@
       ['Açıklama boş', () => s7.explain()],
       ['Çok kısa yanıt', () => s7.explain('Atomlar korunur.')],
       ['Çelişkili yanıt uyarısı', () => s7.explain(CONTRA)],
-      ['Yanıt gönderildi', () => s7.explain(ANSWER)],
-      ['Öğrenme özeti', async () => { const st = await s7.explain(ANSWER); st.showSummary(); }],
-      ['Öğrenme özeti: tahmin ipucuyla', async () => { const st = await s7.explain(ANSWER); S.data.tasks6.macro = { id: '', tries: 2, ok: true, yz: 2, yol: 'ipucu' }; st.showSummary(); }],
-      ['Öğrenme özeti: tahmin seçeneklerle', async () => { const st = await s7.explain(ANSWER); S.data.tasks6.macro = { id: '', tries: 4, ok: true, yz: 2, sc: 2, gor: true, yol: 'secenek' }; st.showSummary(); }],
+      ['Yönlendirici sorular', () => s7.explain(GENEL)],
+    ['Yanıt gönderildi', () => s7.explain(ANSWER, 2)],
+      ['Öğrenme özeti', async () => { const st = await s7.explain(ANSWER, 2); st.showSummary(); }],
+      ['Öğrenme özeti: tahmin ipucuyla', async () => { const st = await s7.explain(ANSWER, 2); S.data.tasks6.macro = { id: '', tries: 2, ok: true, yz: 2, yol: 'ipucu' }; st.showSummary(); }],
+      ['Öğrenme özeti: tahmin seçeneklerle', async () => { const st = await s7.explain(ANSWER, 2); S.data.tasks6.macro = { id: '', tries: 4, ok: true, yz: 2, sc: 2, gor: true, yol: 'secenek' }; st.showSummary(); }],
       ['Model hakkında açık', async () => { await s7.inspect(); need(T.notes, 'Not yok').open(); }]
     ]
   };

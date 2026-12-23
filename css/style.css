@@ -3652,3 +3652,21 @@ details.more > div { margin-top: 5px; padding-top: 5px; border-top: 1px dashed c
 .s7-unit { position: relative; }
 .s7-unit .more.pop > div { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 20; box-sizing: border-box; max-width: 100%; margin: 0; padding: 9px 12px;
   border: 1px solid var(--line, rgba(90, 110, 130, .35)); border-radius: 12px; background: linear-gradient(var(--glass-solid, #fff), var(--glass-solid, #fff)) #fff; box-shadow: 0 8px 24px rgba(20, 40, 70, .22); line-height: 1.6; }
+
+/* 7. aşama açıklama adımı: yönlendirici sorular */
+.s7-msg.ask { background: var(--accent-soft); color: var(--text); }
+.s7-msg.ask ul { margin: 4px 0 0; padding-left: 18px; }
+.s7-msg.ask > div + div { margin-top: 7px; padding-top: 6px; border-top: 1px dashed color-mix(in srgb, currentColor 30%, transparent); }
+.s7.ex.ask .chem-tip { display: none; }
+.s7-panel.q > .s7-msg.ask { flex-shrink: 0 !important; }
+.s7.ex.ask .s7-panel.q .justify-box { flex-basis: 60px !important; min-height: 60px; }
+html.phone-l:not(.phone-p) .s7.ex.ask .s7-card.y, html.phone-l:not(.phone-p) .s7.ex.ask .s7-okrow { display: none; }
+html.phone-l:not(.phone-p) .s7.ex.ask .s7-card.f { flex: 0 1 104px; }
+html.phone-l:not(.phone-p) .s7-left > .s7-msg.ask { flex: 1 1 0; font-size: 11.5px; line-height: 1.32; padding: 7px 9px; }
+
+/* gönderilen yanıt: simge düğmeleri gizlenir, öğrencinin yanıtı ve örnek birlikte görünür */
+.s7-panel.q.done .chem-bar { display: none; }
+html.phone-l:not(.phone-p) .s7-panel.q .idea-list { gap: 4px; }
+html.phone-l:not(.phone-p) .s7-panel.q .idea-list small { display: inline; font-size: 10px; }
+html.phone-l:not(.phone-p) .s7-panel.q.done .justify-box { font-size: 12px !important; line-height: 1.35; padding: 6px 9px; min-height: 48px !important; height: 48px; flex: 0 0 48px !important; }
+html.phone-l:not(.phone-p) .s7-panel.q.done .idea { font-size: 10px; padding: 1px 6px; }

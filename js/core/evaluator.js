@@ -505,8 +505,23 @@
     const words = U.wordCount(text);
     return { words, hits, missing: IDEAS.filter((i) => !hits.includes(i)), contra: [...new Set(contra)] };
   }
+  /* Yönlendirme: yanıtta modele özgü hangi noktalara hiç değinilmemiş? Yalnız soru sormak içindir; doğruluğa karar vermez.
+     broken: arkadaşının modeli · dönen gen: "iyonik bileşikler suda iyonlarına ayrılır" genellemesi yazılmış */
+  const EL_TR = { Cl: 'klor', H: 'hidrojen', O: 'oksijen', K: 'potasyum', I: 'iyot', Na: 'sodyum' };
+  function justifyGuide(text, broken) {
+    const raw = U.plainChem(text || ''), n = U.normTR(text), open = [];
+    const cb = T.countAtoms(broken.before), ca = T.countAtoms(broken.after);
+    const mis = T.EL_ORDER.filter((e) => (cb[e] || 0) !== (ca[e] || 0));
+    const COUNT = /\d|\b(bir|iki|üç|dört)\b|eksik|fazla|farklı|eşit|azal|art/i;
+    const named = (s) => mis.some((e) => new RegExp('(^|[^A-Za-z])' + e + '(?![a-z0-9])', e.length > 1 ? 'i' : '').test(s) || (EL_TR[e] && U.normTR(s).includes(EL_TR[e])));
+    if (mis.length && !raw.split(/[.!?\n]/).some((s) => named(s) && COUNT.test(s))) open.push('Arkadaşının modelinde hangi atom ' + (mis.length > 1 ? 'sayıları' : 'sayısı') + ' farklıydı?');
+    if (T.totalCharge(broken.before) !== T.totalCharge(broken.after) && !n.split(/[.!?]/).some((s) => /yük(?!se)/.test(s) && /\d|sıfır|\bbir\b/.test(s))) open.push('Toplam yük önce ve sonra kaçtı?');
+    (broken.ask || []).forEach(([q, re]) => { if (!re.test(n)) open.push(q); });
+    const gen = n.split(/[.!?]/).some((s) => /(iyoni?k (bileşik|madde|katı)|tuzlar)/.test(s) && /suda/.test(s) && /iyon\S* ayrı(l(ır|ıyor|maktadır)|ş)/.test(s) && !/çözün|bazı|\bbu\b/.test(s));
+    return { open, gen };
+  }
   /* Öğretmenin dereceli puanlama ölçütleri (0 yok/yanlış · 1 kısmen · 2 doğru ve kanıtla destekli). Puanı öğretmen verir. */
   const RUBRIC = ['Hatayı tanımlama', 'Bilimsel düzeltme', 'Atom / yük korunumu', 'Gözlem ve model ilişkisi'];
 
-  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, RUBRIC, mention, tempSentence, recognize, scaleOf, CRITERIA, tempTrend };
+  T.Eval = { evaluateObservation, checkModel, mapAtoms, evaluateJustification, justifyGuide, RUBRIC, mention, tempSentence, recognize, scaleOf, CRITERIA, tempTrend };
 })(window.TUY);

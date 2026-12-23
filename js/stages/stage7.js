@@ -428,32 +428,48 @@
         if (ev.contra.length) ideas.appendChild(h('div.idea-warn', { html: '⚠ <b>Yeniden oku:</b> ' + ev.contra.map((c) => '“' + T.escapeHtml(c) + '”').join(', ') + ' korunum ilkesiyle çelişiyor gibi görünüyor. Arkadaşının modelindeki hatayı anlatıyorsan sorun yok.' }));
         return ev;
       };
-      ta.addEventListener('input', () => { S.data.justification = ta.value; S.save(); upd(); });
-      const fb = h('div.s7-msg');
+      ta.addEventListener('input', () => { S.data.justification = ta.value; S.save(); upd(); send.textContent = 'Yanıtımı gönder'; });
+      const fb = h('div.s7-msg', { role: 'status' });
       const setMsg = (kind, html) => { fb.className = 's7-msg' + (kind ? ' ' + kind : ''); fb.innerHTML = html || ''; };
       const send = h('button.btn.primary', { type: 'button', text: 'Yanıtımı gönder' });
       const backB = h('button.btn.ghost', { type: 'button', text: '← Modele dön' });
       backB.addEventListener('click', () => { st.fixed = false; st.phase = 'fix'; S.save(); this.showFix(); });
       const actions = h('div.s7-row', null, h('span.s7-skill', { text: 'Ölçülen beceri: model eleştirme + gerekçelendirme' }), backB, send);
       const panel = h('div.s7-panel.q', null, h('div.s7-q', { text: QUESTION }), ta, U.chemInput(ta), ideas, fb, actions);
-      body.appendChild(h('div.s7.ex', null, left, panel));
+      const ex = h('div.s7.ex', null, left, panel);
+      body.appendChild(ex);
+      // yatay telefonda yönlendirici sorular, öğrencinin kendi modelinin yerinde görünür
+      const place = () => {
+        if (!ex.isConnected) { window.removeEventListener('resize', place); return; }
+        const c = document.documentElement.classList, side = ex.classList.contains('ask') && c.contains('phone-l') && !c.contains('phone-p');
+        if (side && fb.parentElement !== left) left.appendChild(fb);
+        if (!side && fb.parentElement !== panel) panel.insertBefore(fb, actions);
+      };
+      window.addEventListener('resize', place);
       this.leftEl = left;
       this.fitWatch(body.querySelector('.s7'))();
       T.App.task({ step: [3, 3], target: ta, text: 'Düzeltmeni açıkla',
         hint: 'Öğretmenin sorusunu kendi düzeltmenle ilişkilendirerek yanıtla. Bitince <b>Yanıtımı gönder</b>.' });
       upd();
-      // örnek yanıt: arkadaşının modelindeki sayım farkıyla kişiselleşir
-      const cb = T.countAtoms(B.before), ca = T.countAtoms(B.after);
-      const mis = T.EL_ORDER.filter((e) => (cb[e] || 0) !== (ca[e] || 0)).map((e) => e + ': ' + (cb[e] || 0) + ' → ' + (ca[e] || 0));
-      const SAMPLE = 'Kimyasal tepkimede atomlar yok olmaz, yoktan var olmaz; bağlar değişebilir ve atomlar yeniden düzenlenir. Bu yüzden tepkimeden önce hangi tür atomlar varsa sonra da aynı türler, aynı sayıda bulunmalıdır. ' +
-        (mis.length ? 'Arkadaşımın modelinde atom ' + (T.EL_ORDER.some((e) => !cb[e] !== !ca[e]) ? 'türleri ve sayıları' : 'sayıları') + ' tutmuyordu (' + mis.join(', ') + '). '
-          : 'Arkadaşımın modelinde atom türleri ve sayıları korunuyordu ama tanecikler hiç değişmemişti; yani tepkime olmamıştı. Korunum gereklidir ama tek başına yetmez. ') +
-        (T.totalCharge(B.before) !== T.totalCharge(B.after) ? 'Toplam yük de korunmamıştı (' + T.fmtCharge(T.totalCharge(B.before)) + ' → ' + T.fmtCharge(T.totalCharge(B.after)) + '). ' : '') +
-        (B.fix || 'Kuvvetli elektrolitleri ayrı iyonlar, katıları kristal olarak ve doğru sayıda gösterince hem atom türleri hem atom sayıları korundu.');
+      // örnek yanıt: ilk modeldeki hata, düzeltme ve gözlem (BROKEN.sample) + korunum
+      const SAMPLE = B.sample + ' Bağlar değişebilir veya yeni bağlar oluşabilir; atomlar yeniden düzenlenir. Düzeltilmiş modelde her atom türünün sayısı ve toplam yük korundu.';
       let warnedFor = null; // çelişki uyarısı bir kez gösterilir; aynı metinle ikinci basışta gönderilir
+      let asked = false;    // yönlendirici sorular bir kez sorulur; ikinci basışta yanıt olduğu gibi gönderilir
+      const guide = (ev) => {
+        const g = T.Eval.justifyGuide(ta.value, B);
+        if (!g.open.length && !g.gen) return false;
+        const korun = !ev.contra.length && ev.hits.some((i) => i.key === 'korun');
+        setMsg('ask', (g.open.length ? '<div>' + (korun ? '<b>Korunum ilkelerini belirtmişsin.</b> Şimdi modelindeki değişiklikleri açıkla:' : '<b>Modelindeki değişiklikleri açıkla:</b>') + '<ul>' + g.open.map((q) => '<li>' + q + '</li>').join('') + '</ul></div>' : '') +
+          (g.gen ? '<div><b>Şu cümleyi düzelt:</b> Her iyonik bileşik suda çözünmez. “Suda çözünen iyonik bileşikler çözeltide ayrı iyonlarıyla temsil edilir.”</div>' : ''));
+        ex.classList.add('ask'); place();
+        send.textContent = 'Böyle gönder';
+        requestAnimationFrame(() => { [ex, panel].forEach((s) => { if (s.scrollHeight > s.clientHeight + 1) s.scrollTop = s.scrollHeight; }); });
+        return true;
+      };
       send.addEventListener('click', () => {
         const ev = upd();
-        if (ev.words < 15) { T.Audio.error(); setMsg('warn', '<b>Biraz daha açıkla.</b> En az iki üç cümle yaz.'); return; }
+        if (ev.words < 4) { T.Audio.error(); setMsg('warn', '<b>Önce yanıtını yaz.</b>'); return; }
+        if (!asked) { asked = true; if (guide(ev)) { if (ev.contra.length) warnedFor = ta.value; return; } }
         if (ev.contra.length && warnedFor !== ta.value) {
           warnedFor = ta.value;
           setMsg('warn', '<b>Göndermeden önce yeniden oku.</b> Yanıtında korunum ilkesiyle çelişen ifadeler var: ' + ev.contra.map((c) => '“' + T.escapeHtml(c) + '”').join(', ') + '. Böyle mi düşünüyorsun? Yine de göndermek istersen düğmeye bir kez daha bas.');
@@ -461,8 +477,9 @@
         }
         T.Audio.success();
         st.justified = true; S.save();
+        ex.classList.remove('ask'); place(); window.removeEventListener('resize', place);
         ta.readOnly = true; backB.remove(); send.remove(); panel.classList.add('done');
-        setMsg('ok', '<b>✓ Yanıtın kaydedildi.</b> Doğruluğunu öğretmenin değerlendirecek. Yanıtını aşağıdaki örnekle karşılaştır.');
+        setMsg('ok', '<b>✓ Yanıtın kaydedildi.</b> Doğruluğunu öğretmenin değerlendirecek. Yanıtını örnekle karşılaştır.');
         panel.insertBefore(h('details.s7-sample', { open: 'open' }, h('summary', { text: 'Örnek yanıtla karşılaştır' }), h('p', { text: SAMPLE })), fb);
         const nb = h('button.btn.success.pulse', { type: 'button', text: 'Öğrenme özetini gör →' });
         nb.addEventListener('click', () => this.showSummary());
@@ -472,7 +489,7 @@
         requestAnimationFrame(() => {
           const sc = panel.scrollHeight > panel.clientHeight + 1 ? panel : panel.closest('.s7');
           if (!sc || sc.scrollHeight <= sc.clientHeight + 1) return;
-          if (sc === panel) sc.scrollTop = sc.scrollHeight;
+          if (sc === panel) { sc.scrollTop = sc.scrollHeight; setTimeout(() => { sc.scrollTop = sc.scrollHeight; }, 250); } // yerleşim oturunca düğme de görünsün
           else sc.scrollTo({ top: sc.scrollTop + panel.querySelector('.s7-sample').getBoundingClientRect().top - sc.getBoundingClientRect().top - 8, behavior: 'smooth' });
         });
         T.App.task({ step: [3, 3], target: nb, text: 'Aşama tamamlandı!', hint: '<b>Öğrenme özetini gör</b> düğmesiyle tepkimeyi tamamla.' });

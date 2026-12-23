@@ -320,7 +320,7 @@
     return R[preferred[0]];
   };
 
-  /* Aşama 7: bozuk modeller */
+  /* Aşama 7: bozuk modeller. sample: örnek yanıtın modele özgü bölümü · ask: yanıtta değinilmemişse sorulan modele özgü sorular [soru, değinildiğini gösteren sözler] */
   T.BROKEN = {
     caco3_hcl: {
       reaction: 'caco3_hcl',
@@ -328,7 +328,8 @@
       after: { 'CaCl2(k)': 1, 'H2O': 1, 'CO2': 1 },
       story: 'Bir öğrenci <b>kalsiyum karbonat (mermer) + hidroklorik asit</b> tepkimesi için bu modeli oluşturmuş. Deneyde mermerden kabarcıklar çıkmış ve katı küçülmüştü.',
       // yanılgı: güçlü asit molekül hâlinde kalır, çözünen tuz katıdır
-      fix: 'Asidi H⁺ ve Cl⁻ iyonları, çözünen tuzu da Ca²⁺ ve Cl⁻ iyonları olarak gösterince hem atom türleri hem atom sayıları korundu.'
+      sample: 'İlk modelde H ve Cl sayıları 1’den 2’ye çıkıyordu. Asidi 2H⁺ ve 2Cl⁻, çözünen tuzu Ca²⁺ ve 2Cl⁻ ile gösterdim. Kabarcık gözlemi CO₂(g) oluşumuyla uyumludur. Cl⁻ çözeltide kaldı.',
+      ask: [['HCl ve CaCl₂’yi niçin ayrı iyonlarla gösterdin?', /iyon|çözün|elektrolit/], ['Gördüğün kabarcıklar modeldeki hangi ürünle ilişkili?', /kabarc|co2|karbon ?dioksit|gaz/]]
     },
     cacl2_na2co3: {
       reaction: 'cacl2_na2co3',
@@ -336,7 +337,8 @@
       after: { 'CaCO3(k)': 1, 'NaCl(k)': 1 },
       story: 'Bir öğrenci <b>kalsiyum klorür + sodyum karbonat</b> tepkimesi için bu modeli oluşturmuş. Deneyde iki çözelti karışınca beyaz bir çökelek oluşmuştu.',
       // yanılgı: seyirci iyonlar da çöker, çözünmüş tuz kristaldir
-      fix: 'Çözünen tuzları ayrı iyonlar olarak, yalnızca çöken CaCO₃’ü katı olarak gösterince ve Na⁺ ile Cl⁻ sayılarını eşitleyince atom türleri, atom sayıları ve toplam yük korundu.'
+      sample: 'İlk modelde Cl sayısı 2’den 1’e düşüyor, toplam yük −1’den 0’a değişiyordu. İki sulu tuzu tepkime oranına uygun olarak Ca²⁺, 2Cl⁻, 2Na⁺ ve CO₃²⁻ ile gösterdim. Beyaz çökelek gözlemi CaCO₃(k) oluşumuyla uyumludur. Na⁺ ve Cl⁻ çözeltide kaldı.',
+      ask: [['CaCl₂ ve NaCl’yi niçin ayrı iyonlarla gösterdin?', /(cacl2|nacl|tuz|klorür)[^.!?]*(iyon|çözün|elektrolit|sulu|ca2\+)|(iyon|çözün|elektrolit|sulu|ca2\+)[^.!?]*(cacl2|nacl|tuz|klorür)/], ['Beyaz çökelek hangi taneciği/örgüyü destekliyor?', /çökel|caco3|kalsiyum karbonat/]]
     },
     h2o2_ki: {
       reaction: 'h2o2_ki',
@@ -344,7 +346,8 @@
       after: { 'H2O': 2, 'O2': 1 },
       story: 'Bir öğrenci <b>hidrojen peroksit + potasyum iyodür</b> tepkimesi için bu modeli oluşturmuş. Deneyde kaptan yoğun köpük taşmış ve kap ısınmıştı.',
       // yanılgı: katalizör harcanıp kaybolur, katsayı önemsizdir
-      fix: 'K⁺ ve I⁻ iyonlarını tepkimeden sonra da gösterince (katalizör harcanmaz) ve 2 H₂O₂ alınca hem atom türleri hem atom sayıları korundu.'
+      sample: 'İlk modelde H ve O sayıları 2’den 4’e çıkıyor, K ve I sayıları 1’den 0’a düşüyordu. 2H₂O₂ aldım. I⁻ katalizördür, harcanmaz; K⁺ ve I⁻ iyonlarını tepkimeden sonra da gösterdim. Köpük gözlemi O₂(g) oluşumuyla uyumludur.',
+      ask: [['K⁺ ve I⁻ tepkimeden sonra niçin modelde olmalı?', /katalizör|harcanma|seyirci|ki |potasyum|iyodür|iyot/], ['Gördüğün köpük modeldeki hangi ürünle ilişkili?', /köpü|kabarc|o2(?! ?2)|oksijen gaz|gaz/]]
     },
     pbno32_ki: {
       reaction: 'pbno32_ki',
@@ -352,7 +355,8 @@
       after: { 'PbI2(k)': 1, 'K+': 1, 'NO3-': 2 },
       story: 'Bir öğrenci <b>kurşun(II) nitrat + potasyum iyodür</b> tepkimesi için bu modeli oluşturmuş. Deneyde iki renksiz çözelti karışınca parlak sarı bir çökelek oluşmuştu.',
       // yanılgı: iyon oranı önemsiz, her iyondan bir tane yeter
-      fix: 'Bir PbI₂ için iki I⁻ gerektiğini, KI’nin K⁺ ve I⁻’yi eşit sayıda getirdiğini düşünüp 2 K⁺ ve 2 I⁻ alınca atom sayıları ve toplam yük korundu.'
+      sample: 'İlk modelde I sayısı 1’den 2’ye çıkıyor, toplam yük 0’dan −1’e değişiyordu. Bir PbI₂ birimi için 2I⁻ gerekir; 2I⁻ ile birlikte 2K⁺ gösterdim. Sarı çökelek gözlemi PbI₂(k) oluşumuyla uyumludur. K⁺ ve NO₃⁻ çözeltide kaldı.',
+      ask: [['K⁺ ve I⁻ sayısını niçin değiştirdin?', /(iki|2) ?[iı]|1:2|oran|formül birim|iyodür sayı|iyot sayı/], ['Sarı çökelek hangi örgüyü destekliyor?', /çökel|pbi2|kurşun(\(ii\))? iyodür/]]
     },
     nh3_hcl: {
       reaction: 'nh3_hcl',
@@ -360,7 +364,8 @@
       after: { 'NH3': 1, 'HCl': 1 },
       story: 'Bir öğrenci <b>amonyak + hidroklorik asit</b> tepkimesi için bu modeli oluşturmuş. Deneyde kabın ağzında beyaz bir duman oluşmuş, karışım ısınmıştı.',
       // yanılgı: duman yalnızca gazların karışımıdır, yeni madde oluşmaz (korunum var ama tepkime yok)
-      fix: 'NH₃ ve HCl moleküllerinin birleşip katı NH₄Cl oluşturduğunu gösterince atomlar korunarak yeniden düzenlendi; böylece gözlenen beyaz dumanı oluşturan yeni madde de modelde yer aldı.'
+      sample: 'İlk modelde atom sayıları ve toplam yük korunuyordu, ama yeni madde oluşmamıştı. NH₃ ile HCl’nin birleşip NH₄Cl(k) oluşturduğunu gösterdim. Beyaz duman gözlemi NH₄Cl(k) oluşumuyla uyumludur. Korunum gereklidir, ama tek başına yetmez.',
+      ask: [['Atom sayıları eşitken model niçin yine yanlıştı?', /değişme|aynı kal|tepkime (olma|gerçekleşme)|yeni (madde|tanecik)|nh4cl|amonyum/], ['Beyaz duman hangi yeni maddeyi destekliyor?', /duman|nh4cl|amonyum/]]
     },
     hcl_naoh: {
       reaction: 'hcl_naoh',
@@ -368,7 +373,8 @@
       after: { 'Na+': 1, 'Cl-': 1 },
       story: 'Bir öğrenci <b>hidroklorik asit + sodyum hidroksit</b> tepkimesi için bu modeli oluşturmuş. Deneyde gözle görülür bir değişiklik olmamış ama termometre sıcaklığın arttığını göstermişti.',
       // yanılgı: nötrleşmede asit ve baz birbirini yok eder
-      fix: 'H⁺ ile OH⁻’nin yok olmadığını, birleşip su oluşturduğunu gösterince hem atom türleri hem atom sayıları korundu.'
+      sample: 'İlk modelde H sayısı 2’den 0’a, O sayısı 1’den 0’a düşüyordu. H⁺ ile OH⁻ yok olmaz, birleşip H₂O oluşturur; bu yüzden modele H₂O ekledim. Sıcaklık artışı gözlemi bu tepkimeyle uyumludur. Na⁺ ve Cl⁻ çözeltide kaldı.',
+      ask: [['Modele hangi taneciği niçin ekledin?', /h2o|(^|[^a-zçğıöşü])su(yu|yun|dur)?([^a-zçğıöşü]|$)|su molekül/]]
     }
   };
   /* Öğrencinin ana deneyine göre gelecek bozuk model: hiçbir öğrenci kendi türünü görmez, her model 2 deneye düşer */
