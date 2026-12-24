@@ -58,7 +58,7 @@
       p.onUpdate(() => {
         const H = p.el.clientHeight, W = p.el.clientWidth;
         if (!H) return;
-        const dar = horiz && W < 300;
+        const dar = horiz && W < (p.el.closest('.k3a') ? 480 : 300); // Görev 2'de uzun yazı kart başlığını örtmesin
         if (kart) kart.classList.toggle('mk-dar', dar);
         const u = 2 * p.camera.position.distanceTo(p.center) * Math.tan(p.camera.fov * Math.PI / 360) / H; // 1 pikselin sahnedeki boyu
         const b = Math.max(lh, 18.5 * u);
