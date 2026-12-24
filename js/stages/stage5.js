@@ -22,7 +22,8 @@
     // Dikey düzen: üstte tepkime öncesi, altta tepkime sonrası, arada aşağı ok.
     // horiz (yatay telefonda geniş-kısa kart): solda öncesi, sağda sonrası, arada sağa ok
     const B = mk(before, 'r'), A = mk(after, 'p');
-    const gap = 2.0;
+    const tel = document.documentElement.classList.contains('phone-l');
+    const gap = tel && !horiz ? 3.2 : 2.0; // telefonda grup başlıkları büyür, araya pay
     let offB, offA;
     if (horiz) {
       offB = new THREE.Vector3(-B.mx - gap / 2, -(B.top + B.bot) / 2, 0);
@@ -49,6 +50,21 @@
     if (horiz) { lb.position.set(offB.x + (B.mn + B.mx) / 2, topY, 0); la.position.set(offA.x + (A.mn + A.mx) / 2, topY, 0); }
     else { lb.position.set(0, offB.y + B.top + 0.5, 0); la.position.set(0, offA.y + A.top + 0.5, 0); }
     p.root.add(lb); p.root.add(la);
+    // Telefonda bu iki yazı ekranda 12 pikselin altına inmesin. Kart çok darsa (yatay Görev 3) sahnedeki yazı yerine
+    // kart başlığının yanında kısa "Önce / Sonra" görünür (style.css .mk-os).
+    if (tel) {
+      const kart = p.el.parentElement, y0 = [lb.position.y, la.position.y];
+      if (horiz && kart && !kart.querySelector('.mk-os')) kart.appendChild(T.U.h('div.mk-os', null, T.U.h('span', { text: 'Önce' }), T.U.h('span', { text: 'Sonra' })));
+      p.onUpdate(() => {
+        const H = p.el.clientHeight, W = p.el.clientWidth;
+        if (!H) return;
+        const dar = horiz && W < 300;
+        if (kart) kart.classList.toggle('mk-dar', dar);
+        const u = 2 * p.camera.position.distanceTo(p.center) * Math.tan(p.camera.fov * Math.PI / 360) / H; // 1 pikselin sahnedeki boyu
+        const b = Math.max(lh, 18.5 * u);
+        [lb, la].forEach((s, i) => { s.visible = !dar; const k = s.scale.x / s.scale.y; s.scale.set(b * k, b, 1); s.position.y = y0[i] + (b - lh) / 2; });
+      });
+    }
     // vurgu (Mol.setHighlight/setDim): seçilen tanecik yumuşakça %7 büyür, nabız yok
     p.onUpdate((dt, t) => {
       groups.forEach((g, i) => {
@@ -61,7 +77,7 @@
     groups.forEach((g) => box.expandByPoint(g.position.clone().addScalar(g.userData.radius)).expandByPoint(g.position.clone().addScalar(-g.userData.radius)));
     // etiket tanecikten geniş olabilir: dar kartta kenardaki etiket kesilmesin
     if (!horiz) groups.forEach((g) => g.traverse((o) => { if (o.isSprite) { const w = o.scale.x / 2 + 0.4; box.expandByPoint(new THREE.Vector3(g.position.x - w, g.position.y, 0)); box.expandByPoint(new THREE.Vector3(g.position.x + w, g.position.y, 0)); } }));
-    box.expandByPoint(lb.position.clone().add(new THREE.Vector3(0, lh * 0.5 + 0.12, 0)));
+    box.expandByPoint(lb.position.clone().add(new THREE.Vector3(0, lh * 0.5 + (tel ? 0.5 : 0.12), 0)));
     box.expandByPoint(new THREE.Vector3(box.min.x, box.min.y - 0.5, 0));
     p.fit(true, box);
     return groups;
@@ -167,9 +183,12 @@
       this.wrongs = 0;
 
       // Sade başlıklar: kartın sol üstünde renkli noktalı küçük etiket (rep-h; telefonda sekme adı da buradan)
+      const tabletP = document.documentElement.classList.contains('phone-p') && window.innerWidth >= 700;
+      this._mYan = false; this._mMatch = null; this.microPanel = null;
       const lbl = (cls, t) => h('div.rep-h.' + cls, null, h('b', { text: t }));
       const colMacro = h('div.rep-col', null, lbl('macro', 'Makroskobik'), this.macroBtns, this.macroEl);
       const colMicro = h('div.rep-col', null, lbl('micro', 'Tanecik'), this.microEl);
+      T.Viewer.buyut(colMicro, { degis: (on, tam) => { if (tam || (!on && this._mYan)) this.microKur(on || tabletP); this._mYan = tam; } });
       const colSym = h('div.rep-col', null, lbl('sym', 'Sembolik'),
         h('div.sym-panel', null, this.eqEl, this.progressEl, this.infoEl, this.quizEl));
       body.appendChild(h('div.grid-three.s5', null, colMacro, colMicro, colSym));
@@ -186,6 +205,8 @@
       });
       this.macro = new T.MacroView(this.macroPanel, r, 'before');
 
+      this.microKur = (yan) => {
+      if (this.microPanel) V().removePanel(this.microPanel);
       this.microPanel = V().addPanel(this.microEl, {
         fitPad: 1.08,
         onPick: (hit) => {
@@ -197,8 +218,11 @@
       });
       // dikey tablette (iPad) tanecik kartı geniş: öncesi solda, sonrası sağda; başlıklar büyük ve okunur (H4, 2026-12-17)
       // (kart bu anda henüz yerleşmediği için ölçülemez; karar ekran genişliğinden)
-      const tabletP = document.documentElement.classList.contains('phone-p') && window.innerWidth >= 700;
-      this.microGroups = microPair(this.microPanel, r.before, r.after, { horiz: tabletP });
+      // yatay telefonda kart tam ekran büyüyünce de yan yana dizilir; seçili terimin vurgusu korunur
+      this.microGroups = microPair(this.microPanel, r.before, r.after, { horiz: yan });
+      if (this._mMatch) this.focusMicro(this._mMatch);
+      };
+      this.microKur(tabletP);
 
       this.termEls = renderEquation(this.eqEl, r, (t) => this.select(t));
       this.seen.forEach((k) => { if (this.termEls[k]) this.termEls[k].classList.add('seen'); });
@@ -331,7 +355,7 @@
       const wrap = h('div.opt-list.s5-opts', { role: 'group', 'aria-label': 'Seçenekler' });
       const fb = h('div.s5-fb', { hidden: true, 'aria-live': 'polite' });
       el.append(kick, qtxt, wrap, fb);
-      const next = () => { const nb = h('button.btn.success.pulse.s5-next', { text: 'Gösterimler arasında geçiş yap →' }); nb.addEventListener('click', () => T.App.go(6)); return nb; };
+      const next = () => { const nb = h('button.btn.success.pulse.s5-next', { text: 'Gösterimler arasında geçiş yap\u00a0→' }); nb.addEventListener('click', () => T.App.go(6)); return nb; };
       // dar ekranda gerekçe / dönüt kaydırılan kartın altında kalmasın
       const down = (x) => requestAnimationFrame(() => { [fb.closest('.sym-panel'), fb.closest('.rep-col')].forEach((sp) => { if (sp && sp.scrollHeight > sp.clientHeight + 1) sp.scrollTop = sp.scrollHeight; }); this._reveal(x); });
       const markDone = (b, ask) => {
@@ -435,6 +459,7 @@
 
     /* Odak + ince halka: eşleşenler halkalı, diğerleri soluk; hiçbiri eşleşmezse hepsi normal */
     focusMicro(match) {
+      this._mMatch = match;
       const on = this.microGroups.map((g) => !!match(g));
       const any = on.some(Boolean);
       this.microGroups.forEach((g, i) => {

@@ -32,11 +32,13 @@
         return;
       }
       S.load();
+      if (T.Iki.on) T.Iki.kur();
       try {
         await T.Lab.init(U.$('#lab-canvas'), progress);
       } catch (err) {
         console.error(err);
-        U.$('#loader .loader-card p').innerHTML = 'Laboratuvar başlatılamadı: tarayıcın WebGL desteklemiyor olabilir.';
+        if (!T.Iki.on) { T.Iki.oto(); return; } // 3B açılamadı: 2B görünümle yeniden dene
+        U.$('#loader .loader-card p').innerHTML = 'Laboratuvar başlatılamadı. Sayfayı yenile ya da başka bir tarayıcı dene.';
         return;
       }
       this.stages = { 1: T.Stage1, 2: T.Stage2, 3: T.Stage3, 4: T.Stage4, 5: T.Stage5, 6: T.Stage6, 7: T.Stage7 };
@@ -49,6 +51,8 @@
       this.go(Math.min(d.stage || 1, d.maxStage || 1), true);
       // Açılış doğrudan masa görünümünde (tepkime seçiliyse yakın görünümde)
       if (this.current === 1 && S.data.reaction && T.Lab.viewName === 'bench') T.Lab.setView('close');
+      T.Iki.izle();
+      if (T.Iki.donus()) this._welcomed = true; // görünüm değişti: kaldığı yerden devam
       // giriş sayfası: karşılama kartı her açılışta (ilerleme varsa "Devam et" düğmesiyle)
       if (!this._welcomed) { this._welcomed = true; setTimeout(() => this.help(true), 350); }
     },
@@ -112,6 +116,21 @@
         });
         paintRoom();
       }
+      // 2B görünümden 3B'ye dönüş (sayfa yeniden açılır, ilerleme korunur). 3B'deyken Ayarlar'da görünmez
+      const vBtn = U.$('#btn-gorunum'), iki = T.Iki.on;
+      vBtn.querySelector('.sm-ic').textContent = '3B';
+      vBtn.querySelector('.sm-lbl').textContent = '3B aç'; vBtn.hidden = !iki;
+      vBtn.title = '3B görünüme geç';
+      const cevir = () => {
+        const suruyor = this.current === 1 && ['pouring', 'reacting', 'done'].includes(T.Lab.state) && !S.data.done[1];
+        if (!suruyor) { T.Iki.sec(false); return; }
+        const close = U.modal(U.h('div', null, U.h('h2', { text: 'Görünüm değişsin mi?' }), U.h('p', { text: 'Süren deney baştan başlar. Yazdığın not durur.' }),
+          U.h('div.modal-actions', null, U.h('button.btn.ghost', { text: 'Vazgeç', onclick: () => close() }), U.h('button.btn.primary', { text: 'Değiştir', onclick: () => T.Iki.sec(false) }))));
+      };
+      vBtn.addEventListener('click', cevir);
+      const chip = U.$('#iki-chip');
+      chip.hidden = !iki;
+      chip.addEventListener('click', cevir);
       // ⚙ ayarlar menüsü: tema / ses yerinde değişir, menü açık kalır; diğerleri menüyü kapatır
       const setBtn = U.$('#btn-settings'), menu = U.$('#settings-menu');
       const openMenu = (open) => {

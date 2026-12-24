@@ -66,6 +66,7 @@
       this.footer = h('div.ws-footer', null, dl, h('span.grow', { html: 'Atomların izini sürerek <b>atomların yok olmadığını, yeniden düzenlendiğini</b> göreceksin.' }));
       body.appendChild(this.footer);
 
+      V().buyut(this.pBefore, { dikey: false }); V().buyut(this.pAfter, { dikey: false });
       this.vb = V().addPanel(this.pBefore, { fitPad: 1.2, onPick: (hit) => this.pickBefore(hit) });
       this.va = V().addPanel(this.pAfter, { fitPad: 1.2, onPick: (hit) => this.pickAfter(hit) });
       this.vb.onUpdate((dt) => { this._tick(dt); this._keyPlace('b'); });
@@ -88,6 +89,8 @@
       this.startTask();
     },
     buildStatic() {
+      // dikey telefonda kart uzun: tanecikler daha az sütuna dizilir
+      LAY.aspect = document.documentElement.classList.contains('phone-p') && window.innerHeight > 700 ? 1.2 : 1.6;
       this.bIds = expand(this.model.before);
       this.aIds = expand(this.model.after);
       const add = (panel, ids) => {
@@ -103,7 +106,7 @@
       this.keyB = this._keys(this.pBefore, this.bGroups, (g) => this.pickBefore({ group: g }));
       this.keyA = this._keys(this.pAfter, this.aGroups, (g) => this.pickAfter({ group: g }));
       // canlandırma Önce kartında: kadraj baştan hem önce hem sonra konumlarını kapsar (oynarken kamera zıplamaz)
-      this.rearr = new T.Rearranger(this.vb, this.model.before, this.model.after, { duration: 6.5 });
+      this.rearr = new T.Rearranger(this.vb, this.model.before, this.model.after, { duration: 6.5, aspect: LAY.aspect });
       this.rearr.group.visible = false;
       this.vb.fit(true, this.rearr.fitBoth());
     },
@@ -448,7 +451,12 @@
     /** Canlandırma sona ulaştı: kart son durumda kalır (başa dönüşü öğrenci "↺ Başa dön" ile seçer) */
     onPlayed() {
       this._played = true;
-      if (this.step === 2) { this.step = 3; this.renderSide(); this._afterFirstPlay(); }
+      if (this.step === 2) {
+        this.step = 3; this.renderSide(); this._afterFirstPlay();
+        // kısa dikey telefonda kartlar kayar: seçim yapılacak kart görünür olsun
+        const tr = this.pAfter.closest('.track-a');
+        if (tr && getComputedStyle(tr).overflowY === 'auto' && tr.scrollHeight > tr.clientHeight + 4) requestAnimationFrame(() => tr.scrollTo({ top: tr.scrollHeight, behavior: this._rm ? 'auto' : 'smooth' }));
+      }
       this._restArrow();
       this.paintCaps();
       this._phase();
@@ -504,7 +512,7 @@
         this.arrow.set('ok', I ? '✓ aynı iyon' : '✓ aynı atom');
         this.pAfter.classList.add('trk-done');
         this.renderSide();
-        this.fb('ok', title, txt, [{ text: this.ti + 1 < this.tasks.length ? 'Sonraki görev →' : 'Aşamayı tamamla →', cls: '.success', onclick: () => this.finishTask(true) }]);
+        this.fb('ok', title, txt, [{ text: this.ti + 1 < this.tasks.length ? 'Sonraki görev\u00a0→' : 'Aşamayı tamamla\u00a0→', cls: '.success', onclick: () => this.finishTask(true) }]);
       } else {
         T.Audio.error();
         if (this.ion) {
@@ -529,12 +537,12 @@
       this._clearSide();
       this.side.appendChild(h('h3', { html: '✅ Atom takibi tamamlandı' }));
       this.side.appendChild(h('div.feedback.ok', { html: '<b>Ne öğrendin?</b>Kimyasal tepkimelerde <b>atom türleri</b> ve <b>her türün toplam atom sayısı</b> korunur. Atomlar farklı biçimlerde bir araya gelerek yeni kimyasal türler oluşturabilir. <b>Toplam elektriksel yük</b> de korunur.' + (spect ? ' Bazı iyonlar ise hiç değişmeden çözeltide kalır.' : '') + (T.gasNote(S.reaction) ? '<br>' + T.gasNote(S.reaction) : '') }));
-      const nb = h('button.btn.success.block.pulse.trk-acts.in-strip', { text: 'Modeli sına →' });
+      const nb = h('button.btn.success.block.pulse.trk-acts.in-strip', { text: 'Modeli sına\u00a0→' });
       nb.addEventListener('click', () => T.App.go(4));
       this.side.appendChild(nb);
       this.arrow.set('ok', '✓ tamamlandı');
       this.capB.innerHTML = ''; this.capA.innerHTML = '';
-      const go4 = h('button.btn.sm.success', { text: 'Modeli sına →' });
+      const go4 = h('button.btn.sm.success', { text: 'Modeli sına\u00a0→' });
       go4.addEventListener('click', () => T.App.go(4));
       T.App.task({ step: [this.tasks.length, this.tasks.length], kind: 'ok', kicker: 'Aşama tamamlandı', target: T.Mobile && T.Mobile.on ? this.side : null, tag: false,
         text: 'Atom takibi tamamlandı: atomlar yok olmadı, yeniden düzenlendi.',

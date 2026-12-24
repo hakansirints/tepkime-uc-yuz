@@ -71,6 +71,7 @@
     if (i >= 0) Viewer.panels.splice(i, 1);
     if (p._unbind) p._unbind();
     if (p._ro) { p._ro.disconnect(); p._ro = null; }
+    Viewer._yaziSil(p);
     if (p._mask) { p._mask.mesh.geometry.dispose(); p._mask = null; }
   };
   Viewer.clear = function () {
@@ -121,6 +122,8 @@
     const wNeed = size.x * pad;
     // panel başlığı (üstte) ve not/düğme şeridi (altta) modeli örtmesin: serbest dikey alana sığdır
     let hTop = 0, hBot = 0;
+    // dikey telefon, 3. aşama: etiketlerin ekrandaki boyu sabit, kadraj onlara piksel olarak yer ayırır
+    const dar = document.documentElement.classList.contains('phone-p') && p.opts.labelRoom !== 0 && !!p.el.closest('.track-a');
     if (rect.height > 0) {
       const tEl = p.el.querySelector(':scope > .ptitle');
       if (tEl && tEl.offsetParent) hTop = Math.max(0, tEl.getBoundingClientRect().bottom - rect.top - 8);
@@ -130,14 +133,15 @@
         if (b.offsetParent && (b.textContent.trim() || b.classList.contains('cap-band'))) hBot = Math.max(hBot, rect.bottom - b.getBoundingClientRect().top - padB);
       });
       if (p.el.classList.contains('big')) hBot = Math.max(hBot, 26); // büyütülmüş kartta alt etiket kenara değmesin
-      const maxCut = rect.height * 0.4;
+      const maxCut = rect.height * (dar ? 0.6 : 0.4);
       hTop = Math.min(hTop, maxCut); hBot = Math.min(hBot, maxCut);
     }
     const freeK = rect.height > 0 ? rect.height / Math.max(1, rect.height - hTop - hBot) : 1;
-    const dH = hNeed / 2 / Math.tan(vfov / 2) * freeK;
+    if (dar) hBot += 38;
+    const dH = dar ? size.y * 1.06 / 2 / Math.tan(vfov / 2) * rect.height / Math.max(50, rect.height - hTop - hBot - 8) : hNeed / 2 / Math.tan(vfov / 2) * freeK;
     const dW = wNeed / 2 / Math.tan(vfov / 2) / aspect;
     p.gDist = Math.max(p.minDist, dH, dW) + size.z * 0.5;
-    p.gCenter.y -= p.opts.labelRoom != null ? 0 : 0.15;
+    p.gCenter.y -= dar || p.opts.labelRoom != null ? 0 : 0.15;
     if (hTop || hBot) p.gCenter.y += (hTop - hBot) / 2 / rect.height * 2 * p.gDist * Math.tan(vfov / 2);
     if (instant) { p.dist = p.gDist; p.center.copy(p.gCenter); }
   };
@@ -388,6 +392,118 @@
     maskScene.remove(p._mask.mesh);
   };
 
+  /* ---------------- Yazılar ve düğmeler açık kalsın ----------------
+     Tuval kartların üstünde durur; yakınlaşınca tanecikler başlığa ve düğmelere binerdi.
+     Düğme şeridi: tanecikler şeridin üst kenarında kesilir. Başlık ve notlar: zeminsiz kalır, tanecikler arkalarından geçer
+     (yakınlaşma sürerken yazının kopyası tuvalin üstünde gösterilir; dokunma her zaman asıl karta gider). */
+  let ust = null;
+  const kopya = (a, d, pse) => {
+    const s = getComputedStyle(a, pse || null);
+    for (const o of s) d.style.setProperty(o, s.getPropertyValue(o));
+    d.style.animation = d.style.transition = 'none'; d.style.pointerEvents = 'none';
+    // yazının çevresindeki ince hat #ust-yazi'dan gelir; renkli rozet ve düğmelerde yok
+    d.style.textShadow = !pse && a.matches('button, .n, .s6-tapl') ? 'none' : 'inherit';
+    if (pse) return;
+    ['class', 'id', 'title', 'aria-label', 'tabindex'].forEach((k) => d.removeAttribute(k));
+    const kids = [...d.children];
+    [...a.children].forEach((x, i) => kopya(x, kids[i]));
+    ['::before', '::after'].forEach((q) => {
+      const c = getComputedStyle(a, q).content;
+      if (!c || c === 'none' || c === 'normal') return;
+      const e = document.createElement('span');
+      if (c[0] === '"') { try { e.textContent = JSON.parse(c); } catch (er) { /* */ } }
+      kopya(a, e, q); if (q === '::before') d.prepend(e); else d.append(e);
+    });
+  };
+  Viewer._yaziSil = function (p) { if (p._yz) { p._yz.forEach((o) => o.d.remove()); p._yz = null; } };
+  Viewer._yazilar = function (p, on, time, cTop, cBot) {
+    if (!on) { Viewer._yaziSil(p); return; }
+    if (!ust) { ust = document.createElement('div'); ust.id = 'ust-yazi'; ust.setAttribute('aria-hidden', 'true'); document.body.appendChild(ust); }
+    if (!p._yz) p._yz = [];
+    if (!p._yzAt || time - p._yzAt > 0.15 || !p._yz.length) {
+      p._yzAt = time;
+      const col = p.el.closest('.rep-col, .s7-card');
+      const src = [...p.el.querySelectorAll(':scope > .ptitle, :scope > .pnote:not(.cap-band), :scope > .kart-buyut'), ...(col ? col.querySelectorAll(':scope > .rep-h, :scope > h4, :scope > .kart-buyut') : [])]
+        .filter((e) => e.offsetParent && e.textContent.trim() + (e.tagName === 'BUTTON' ? 'x' : ''));
+      p._yz = p._yz.filter((o) => { if (src.includes(o.s)) return true; o.d.remove(); return false; });
+      const de = document.documentElement;
+      src.forEach((s) => {
+        let o = p._yz.find((x) => x.s === s);
+        const key = s.outerHTML + s.offsetWidth + 'x' + s.offsetHeight + de.className + (de.dataset.theme || '') + (s.contains(document.activeElement) ? 'f' : '');
+        if (o && o.key === key && (o.son || time - o.t < 0.6)) return;
+        // yazı değişince hemen, geçiş canlandırması bitince bir kez daha kopyalanır
+        const son = !!o && o.key === key, d = s.cloneNode(true);
+        kopya(s, d);
+        if (o) o.d.replaceWith(d); else { o = { s }; p._yz.push(o); ust.appendChild(d); }
+        o.d = d; o.key = key; o.son = son; if (!son) o.t = time;
+        Object.assign(d.style, { position: 'fixed', right: 'auto', bottom: 'auto', margin: '0', transform: 'none' });
+      });
+    }
+    p._yz.forEach((o) => {
+      const q = o.s.getBoundingClientRect(), a = Math.max(0, cTop - q.top), b = Math.max(0, q.bottom - cBot);
+      o.d.style.left = q.left + 'px'; o.d.style.top = q.top + 'px';
+      o.d.style.clipPath = a || b ? `inset(${a}px -4px ${b}px -4px)` : 'none';
+    });
+  };
+
+  /* Telefon: kartı büyüt. Yatayda (ve o.tam ile dikeyde) kart ekranın tamamını kaplar, çubuklar altta kalır;
+     dikey 5 ve 6. aşamada üst çubuk görünür kalır. Görev büyütmeden de bitirilebilir.
+     o: { dikey, yatay: düğme hangi yönde görünsün (varsayılan ikisi), tam: dikeyde de tam ekran, degis(on, tam) } */
+  const BUY = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  const buyIco = (on) => BUY + (on ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>') + '</svg>';
+  const dikMi = () => document.documentElement.classList.contains('phone-p');
+  let olcu = null, atalar = [], yon = false;
+  const tamYer = (col) => {
+    // çentik ve dinamik ada payı CSS'teki güvenli alan değişkenlerinden gelir
+    if (!olcu) { olcu = document.createElement('div'); olcu.id = 'tam-olcu'; document.body.appendChild(olcu); }
+    const o = olcu.getBoundingClientRect();
+    Object.assign(col.style, { left: o.left + 'px', top: o.top + 'px', width: o.width + 'px', height: o.height + 'px' });
+    const r = col.getBoundingClientRect(); // cam efektli kapsayıcı "fixed"i kaydırabilir
+    if (Math.abs(r.left - o.left) > 1) col.style.left = (2 * o.left - r.left) + 'px';
+    if (Math.abs(r.top - o.top) > 1) col.style.top = (2 * o.top - r.top) + 'px';
+  };
+  const buyYer = (col) => {
+    if (document.body.classList.contains('tam-ekran')) { tamYer(col); return; }
+    const alt = (s) => { const e = document.querySelector(s); return e && e.offsetParent !== null || e && getComputedStyle(e).position === 'fixed' ? e.getBoundingClientRect().bottom : 0; };
+    const W = document.querySelector('#workspace > *'), w = W ? W.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+    const L = w.left + 6, tp = Math.max(alt('#topbar'), alt('#ws-task'), w.top) + 6;
+    Object.assign(col.style, { left: L + 'px', top: tp + 'px', width: (w.right - 6 - L) + 'px', height: Math.max(160, Math.min(w.bottom, window.innerHeight) - 6 - tp) + 'px' });
+    const r = col.getBoundingClientRect(); // cam efektli kapsayıcı "fixed"i kaydırabilir
+    if (Math.abs(r.left - L) > 1) col.style.left = (2 * L - r.left) + 'px';
+    if (Math.abs(r.top - tp) > 1) col.style.top = (2 * tp - r.top) + 'px';
+  };
+  const buySet = (col, on) => {
+    if (on && Viewer.tek && Viewer.tek !== col) buySet(Viewer.tek, false);
+    const b = col.querySelector(':scope > .kart-buyut'), o = col._buy, tam = on && (!dikMi() || !!o.tam);
+    if (on) {
+      yon = dikMi();
+      // kapsayıcılar kartı kırpmasın; kaydırma yeri kapanınca geri gelsin
+      if (tam) for (let a = col.parentElement; a && a !== document.body; a = a.parentElement) { atalar.push([a, a.scrollTop, a.scrollLeft]); a.classList.add('tam-ata'); }
+    }
+    col.classList.toggle('kart-acik', on); document.body.classList.toggle('kart-buyuk', on); document.body.classList.toggle('tam-ekran', tam);
+    Viewer.tek = on ? col : null;
+    b.innerHTML = buyIco(on); b.title = on ? 'Küçült' : 'Kartı büyüt'; b.setAttribute('aria-label', b.title);
+    if (on) buyYer(col);
+    else {
+      ['left', 'top', 'width', 'height'].forEach((k) => { col.style[k] = ''; });
+      atalar.forEach(([a]) => a.classList.remove('tam-ata'));
+      atalar.forEach(([a, y, x]) => { a.scrollTop = y; a.scrollLeft = x; });
+      atalar = [];
+    }
+    if (o.degis && col.isConnected) o.degis(on, tam);
+  };
+  Viewer.buyut = function (col, o) {
+    o = col._buy = Object.assign({ dikey: true, yatay: true }, o);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'kart-buyut' + (o.dikey ? ' dk' : '') + (o.yatay ? ' yt' : ''); b.innerHTML = buyIco(false); b.title = 'Kartı büyüt'; b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', (e) => { e.stopPropagation(); buySet(col, Viewer.tek !== col); });
+    col.appendChild(b);
+  };
+  /** Büyütülmüş kart varsa eski yerine döndür */
+  Viewer.kucult = function () { if (Viewer.tek) buySet(Viewer.tek, false); };
+  window.addEventListener('resize', () => { const c = Viewer.tek; if (!c) return; if (!c.isConnected || dikMi() !== yon || !document.documentElement.classList.contains('phone-l')) buySet(c, false); else buyYer(c); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && Viewer.tek) { e.stopPropagation(); buySet(Viewer.tek, false); } }, true);
+
   Viewer._loop = function () {
     const clock = new THREE.Clock();
     const r = Viewer.renderer;
@@ -396,13 +512,16 @@
       requestAnimationFrame(loop);
       const dt = Math.min(0.05, clock.getDelta());
       time += dt;
+      if (Viewer.tek && !Viewer.tek.getClientRects().length) Viewer.kucult(); // aşama ya da sekme değişti
       if (!Viewer.panels.length) {
         // son panel kaldırıldıysa tuvaldeki eski kareyi sil (aksi hâlde atomlar ekranda asılı kalır)
+        T.Iki.olc('tanecik', true);
         if (Viewer._drawn) { r.setScissorTest(false); r.clear(); Viewer._drawn = false; }
         return;
       }
-      if (r.domElement.style.display === 'none') return;
+      if (r.domElement.style.display === 'none') { Viewer.panels.forEach(Viewer._yaziSil); return; }
       Viewer._drawn = true;
+      T.Iki.olc('tanecik');
       const cv = r.domElement;
       if (cv.clientWidth && (cv.clientWidth !== Viewer._cw || cv.clientHeight !== Viewer._ch)) Viewer.resize();
       const H = Viewer._ch;
@@ -411,8 +530,7 @@
       r.setScissorTest(true);
       for (const p of Viewer.panels) {
         const rect = p.el.getBoundingClientRect();
-        if (rect.width < 4 || rect.height < 4 || rect.bottom < 0 || rect.top > H) continue;
-        if (p.el.classList.contains('collapsed')) continue;
+        if (rect.width < 4 || rect.height < 4 || rect.bottom < 0 || rect.top > H || p.el.classList.contains('collapsed') || (Viewer.tek && !Viewer.tek.contains(p.el))) { Viewer._yaziSil(p); continue; }
         // klip: kartın görünür alanı
         const k = 1 - Math.exp(-dt * 6);
         if (p.opts.autoRotate && !p._dragging) p.gYaw += 0;
@@ -459,11 +577,22 @@
           }
         }
         let cTop = rect.top, cBot = rect.bottom;
-        for (const a of p._clips) {
+        for (const a of Viewer.tek ? [] : p._clips) {
           if (a.scrollHeight <= a.clientHeight + 1) continue;
           const c = a.getBoundingClientRect();
           cTop = Math.max(cTop, c.top); cBot = Math.min(cBot, c.bottom);
         }
+        const yakin = p.dist < p.gDist * 0.97 && (p.zoomMul || 1) < 1.01;
+        if (p._yk !== yakin) { p._yk = yakin; p.el.classList.toggle('yakin', yakin); }
+        // dikey telefonda sırası gelmemiş kart ince şerittir: içine tanecik çizilmez
+        const kilit = p.el.classList.contains('trk-lock') && document.documentElement.classList.contains('phone-p');
+        if (cBot - cTop < 2 || kilit) { Viewer._yaziSil(p); continue; }
+        Viewer._yazilar(p, yakin, time, cTop, cBot);
+        if (!p._srAt || time - p._srAt > 0.2) {
+          p._srAt = time; p._sr = 0;
+          p.el.querySelectorAll(':scope > .pbtns, :scope > .cap-band').forEach((b) => { if (b.offsetParent) p._sr = Math.max(p._sr, rect.bottom - b.getBoundingClientRect().top); });
+        }
+        cBot = Math.min(cBot, rect.bottom - p._sr);
         if (cBot - cTop < 2) continue;
         r.setScissor(rect.left, H - cBot, rect.width, cBot - cTop);
         r.render(p.scene, p.camera);

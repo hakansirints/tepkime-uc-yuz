@@ -225,6 +225,7 @@
 
       // ortadaki 3B pencere: canlandırma burada oynar (yok olan / yoktan çıkan atomda kırmızı halka)
       const p = V().addPanel(pel, { fitPad: 1.12 });
+      V().buyut(mid, { dikey: false });
       this.panels = [p];
       p.onUpdate((dt) => { if (this.rearr) this.rearr.update(dt); });
       this.refit = null;
@@ -316,7 +317,7 @@
         show(runBtn, !((ph === 'inspect' && checked) || ok));
         show(nextBtn, (ph === 'inspect' && checked) || ok);
         nextBtn.className = 'btn block pulse ' + (ok ? 'success' : 'primary');
-        nextBtn.textContent = ok ? 'Açıklamaya geç →' : 'Modeli geliştirmeye geç →';
+        nextBtn.textContent = ok ? 'Açıklamaya geç\u00a0→' : 'Modeli geliştirmeye geç\u00a0→';
         show(back, ph === 'fix' && !ok && !this.busy);
         show(pool, ph === 'fix' && !ok); // model doğrulanınca ekleme şeridinin işi biter
         unit.innerHTML = unitNote(model); show(unit, !!unit.innerHTML);
@@ -509,7 +510,7 @@
         ta.readOnly = true; backB.remove(); send.remove(); panel.classList.add('done');
         setMsg('ok', '<b>✓ Yanıtın kaydedildi.</b> Doğruluğunu öğretmenin değerlendirecek. Yanıtını örnekle karşılaştır.');
         panel.insertBefore(h('details.s7-sample', { open: 'open' }, h('summary', { text: 'Örnek yanıtla karşılaştır' }), h('p', { text: SAMPLE })), fb);
-        const nb = h('button.btn.success.pulse', { type: 'button', text: 'Öğrenme özetini gör →' });
+        const nb = h('button.btn.success.pulse', { type: 'button', text: 'Öğrenme özetini gör\u00a0→' });
         nb.addEventListener('click', () => this.showSummary());
         actions.appendChild(nb);
         // scrollIntoView dış kapları da kaydırıp düzeni kaydırıyordu: yalnızca panelin kendisi kayar
@@ -693,7 +694,7 @@
         // öğrenci raporu: yazdırılır ya da PDF olarak kaydedilir; hiçbir veri internete gönderilmez
         side.appendChild(h('button.btn.ghost.fin-print', { type: 'button', text: '📄 Cevaplarımı yazdır / PDF', onclick: () => this.askPrint({ rec, microTxt, CAN, LV }) }));
         const cta = h('div.fin-cta');
-        if (next) cta.appendChild(h('button.btn.primary', { text: 'Önerilen tepkimeye geç →', onclick: () => startWith(next.id) }));
+        if (next) cta.appendChild(h('button.btn.primary', { text: 'Önerilen tepkimeye geç\u00a0→', onclick: () => startWith(next.id) }));
         cta.appendChild(h('button.btn' + (next ? '.ghost' : '.primary'), { text: next ? 'Başka seç' : '🧪 Tepkime seç', onclick: () => startWith(null) }));
         side.appendChild(cta);
       }

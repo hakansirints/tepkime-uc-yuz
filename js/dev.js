@@ -404,7 +404,7 @@
     #tk .tk-l small { flex: none; padding: 5px 4px 0; font-size: 11px; font-weight: 700; opacity: .75; }
     #tk button.on, #tk button.on:hover { background: #c2410c; color: #fff; }
     #tk .tk-f { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; flex: none; }
-    #tk .tk-f .tk-x { grid-column: 1 / -1; color: #c2410c; font-weight: 700; }
+    #tk .tk-f .tk-x { color: #c2410c; font-weight: 700; }
     [data-theme="dark"] #tk { background: #1b2130; color: #f1f5f9; }
     [data-theme="dark"] #tk .tk-f .tk-x { color: #fdba74; }
     #tk .tk-m { display: none; }
@@ -501,9 +501,10 @@
     els.stages = h('div.tk-st', null, B('🏠', 'Giriş sayfası', () => { if (!busy && !$('#intro')) T.App.home(); }),
       ...S.STAGES.map((s) => B(String(s.n), s.n + '. aşama: ' + s.short, () => go(s.n, 0))));
     els.list = h('div.tk-l');
+    els.iki = B(T.Iki.on ? '3B’ye geç' : '2B’ye geç', '2B / 3B görünüm (yalnız inceleme için)', () => { if (!busy) T.Iki.sec(!T.Iki.on); });
     els.exit = B('Testten çık', 'Gerçek ilerlemene dön', () => { if (!busy) exit(); }, '.tk-x');
     card = h('div', { id: 'tk', role: 'region', 'aria-label': 'Test kartı' }, head, els.rx, els.stages, els.list,
-      h('div.tk-f', null, B('◀ Geri', 'Önceki durum', () => step(-1)), B('İleri ▶', 'Sonraki durum', () => step(1)), els.exit));
+      h('div.tk-f', null, B('◀ Geri', 'Önceki durum', () => step(-1)), B('İleri ▶', 'Sonraki durum', () => step(1)), els.iki, els.exit));
     head.addEventListener('pointerdown', drag);
     document.body.appendChild(card);
     addEventListener('resize', place);
@@ -514,6 +515,11 @@
       if (n !== at.n || rx !== at.rx) { at.n = n; at.rx = rx; at.i = -1; paint(); }
     }, 400);
     paint();
+    // test sırasında 2B/3B görünüm değiştiyse aynı test durumuna dön (düz yenilemede gerçek ilerleme gelir)
+    let j = null;
+    try { j = JSON.parse(sessionStorage.getItem('tuy-tk-don')); sessionStorage.removeItem('tuy-tk-don'); } catch (e) { /* */ }
+    if (j && j.iki !== T.Iki.on) { at.rx = j.rx; setTimeout(async () => { if (j.n === 2) await go(j.n, j.i); go(j.n, j.i); }, 300); }
+    addEventListener('pagehide', () => { if (snap) try { sessionStorage.setItem('tuy-tk-don', JSON.stringify({ rx: at.rx, n: at.n, i: Math.max(0, at.i), iki: T.Iki.on })); } catch (e) { /* */ } });
   }
   // site yüklenip ilk aşama açılınca kart gelir
   const boot = setInterval(() => { if (T.App && T.App.current && T.Lab.ready !== false) { clearInterval(boot); mount(); } }, 200);

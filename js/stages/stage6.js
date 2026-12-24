@@ -37,8 +37,6 @@
   const precipName = (r) => r.precipName || PRECIP_COLOR[r.id];
   // yatay telefon (dikey telefonda phone-l de açık olur)
   const LAND = () => { const c = document.documentElement.classList; return c.contains('phone-l') && !c.contains('phone-p'); };
-  const BIG_ICO = SV('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>');
-  const SMALL_ICO = SV('<path d="M6 6l12 12M18 6L6 18"/>');
   function macroSentence(r) {
     const o = r.obs;
     if (o.type === 'precipitate') return `Karışımda ${precipName(r) || 'renkli'} bir katı (çökelek) oluşur.`; // çökme süresi yazılmaz: jelimsi çökelek bir süre askıda kalabilir
@@ -157,7 +155,7 @@
     /** Görev kartı: görevin amacı, sıralı üç adım ve öğretmenin üç kutusu */
     intro(t, r) {
       const g = order(t);
-      const go = h('button.btn.primary.s6-go.pulse', { type: 'button', text: 'Göreve başla →' });
+      const go = h('button.btn.primary.s6-go.pulse', { type: 'button', text: 'Göreve başla\u00a0→' });
       go.addEventListener('click', () => this.start());
       const hs = [`<b>${NM[g[0]]}</b> kutusunu incele`, `<b>${NM[g[1]]}</b> kutusunu incele`, `En alttaki <b>“?”</b> kutusunda ${NM[t.miss].toLocaleLowerCase('tr')} üret`];
       const tri = h('div.s6-tri3', { 'aria-hidden': 'true' });
@@ -236,7 +234,7 @@
       this.taskBar(null, `${i + 1}. verilen · ${NM[k]}: ${focus(t, k)}`,
         k === 'mac' ? '<b>Önce / Sonra</b> düğmeleriyle kabın iki hâline bak. Bitince alttaki düğmeye bas.' : 'İnceleyince alttaki düğmeye bas.');
       const oth = g.find((x) => x !== k && x !== t.miss && !this.seen[x]);
-      const btn = h('button.btn.primary.pulse', { type: 'button', text: oth ? `İnceledim · sıradaki: ${NM[oth]}\u00a0→` : done ? 'Ürettiğine dön →' : 'İnceledim · “?” kutusuna geç →' });
+      const btn = h('button.btn.primary.pulse', { type: 'button', text: oth ? `İnceledim · sıradaki: ${NM[oth]}\u00a0→` : done ? 'Ürettiğine dön\u00a0→' : 'İnceledim · “?” kutusuna geç\u00a0→' });
       btn.addEventListener('click', () => { this.solo = null; this.markSeen(k); });
       // alan yetiyorsa ikili görünüme dönüş
       const back = this.solo && this.isPair(true) ? h('button.btn.ghost', { type: 'button', text: '⇆ İkisini yan yana göster' }) : null;
@@ -252,7 +250,7 @@
       this.taskBar(null, 'Verilen iki gösterimi birlikte incele',
         g.map((k) => `<b>${SH[k]}:</b> ${focus(t, k)}`).join('<br>'));
       const all = g.every((k) => this.seen[k]);
-      const btn = h('button.btn.primary.pulse', { type: 'button', text: done ? 'Ürettiğine dön →' : all ? '“?” kutusuna geç →' : 'İkisini inceledim · “?” kutusuna geç →' });
+      const btn = h('button.btn.primary.pulse', { type: 'button', text: done ? 'Ürettiğine dön\u00a0→' : all ? '“?” kutusuna geç\u00a0→' : 'İkisini inceledim · “?” kutusuna geç\u00a0→' });
       btn.addEventListener('click', () => { g.forEach((k) => { this.seen[k] = true; }); this.solo = null; this.nav(t.miss); });
       M.appendChild(h('div.s6-foot', null, h('div.s6-msg', { html: g.includes('mac') ? '<b>Önce / Sonra</b> düğmeleriyle kabın iki hâline bak.' : '' }), btn));
     },
@@ -326,11 +324,11 @@
       let b;
       if (this.allDone()) {
         T.App.complete(6);
-        b = h('button.btn.success.pulse' + (block ? '.block' : ''), { type: 'button', text: 'Son aşama: Hatalı modeli geliştir →' });
+        b = h('button.btn.success.pulse' + (block ? '.block' : ''), { type: 'button', text: 'Son aşama: Hatalı modeli geliştir\u00a0→' });
         b.addEventListener('click', () => T.App.go(7));
       } else {
         const nx = TASKS.findIndex((x) => !(S.data.tasks6[x.key] && S.data.tasks6[x.key].ok));
-        b = h('button.btn.primary.pulse' + (block ? '.block' : ''), { type: 'button', text: 'Sıradaki göreve geç →' });
+        b = h('button.btn.primary.pulse' + (block ? '.block' : ''), { type: 'button', text: 'Sıradaki göreve geç\u00a0→' });
         b.addEventListener('click', () => this.show(nx));
       }
       if (block) b.style.marginTop = '6px';
@@ -417,27 +415,11 @@
     colMicro(r, horiz) {
       const el = h('div.mpanel.aq', null, h('div.pempty', { text: '' }));
       const col = h('div.rep-col.s6l', null, h('div.rep-h.micro', null, h('b', { text: 'Tanecik' })), el);
+      V().buyut(col);
       return {
         col,
         mount: () => { const p = V().addPanel(el, { fitPad: 1.08 }); T.microPair(p, r.before, r.after, { horiz: !!horiz }); this.panels.push(p); }
       };
-    },
-    /** 3B (yatay telefon, Görev 3): verilen küçük önizleme kartına ⤢ büyüt düğmesi; büyüyen kart ızgaranın tamamını kaplar */
-    addBig(col, grid) {
-      const b = h('button.s6-big', { type: 'button', title: 'Kartı büyüt', 'aria-label': 'Kartı büyüt', html: BIG_ICO });
-      const set = (x, on) => {
-        x.classList.toggle('big', on);
-        const bb = x.querySelector('.s6-big');
-        if (bb) { bb.innerHTML = on ? SMALL_ICO : BIG_ICO; bb.title = on ? 'Küçült' : 'Kartı büyüt'; bb.setAttribute('aria-label', bb.title); }
-      };
-      b.addEventListener('click', () => {
-        const on = !col.classList.contains('big');
-        grid.querySelectorAll('.rep-col.big').forEach((x) => set(x, false));
-        if (on) set(col, true);
-        grid.classList.toggle('has-big', on);
-        window.dispatchEvent(new Event('resize'));
-      });
-      col.appendChild(b);
     },
     colSym(r, onPick) {
       const eq = h('div.equation');
@@ -948,7 +930,7 @@
       // 3B (yatay telefon): verilen iki gösterim solda küçük önizleme (⤢ ile büyür), denklem kartı sağda geniş
       const grid = h('div.grid-tasks.k3b', null, m.col, mi.col, q.col);
       q.col.classList.add('s6-q');
-      this.addBig(m.col, grid); this.addBig(mi.col, grid);
+      V().buyut(m.col, { dikey: false });
       A.appendChild(grid);
       m.mount(); mi.mount();
       q.box.innerHTML = '';

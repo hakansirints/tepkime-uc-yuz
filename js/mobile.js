@@ -125,7 +125,7 @@
       nx.addEventListener('click', () => show(cur + 1, true));
       foot.appendChild(nx);
     }
-    if (!last) nx.textContent = 'Sonraki: ' + plain(labelOf(secs[i + 1])) + ' →';
+    if (!last) nx.textContent = 'Sonraki: ' + plain(labelOf(secs[i + 1])) + '\u00a0→';
     setCls(nx, 'm-hide', last);
     $$('.btn.primary:not(.m-next)', foot).forEach((b) => setCls(b, 'm-hide', !last));
   }
@@ -149,7 +149,7 @@
     cur = i;
     if (fromUser) userPick = true;
     // sekme değişince büyütülmüş kart (2. aşama ⤢) eski yerine döner
-    $$('.mpanel.big .pbig').forEach((b) => b.click());
+    if (T.Viewer && T.Viewer.kucult) T.Viewer.kucult();
     secs.forEach((s, k) => setCls(s, 'm-on', k === i));
     // açık bölüme giden kapları işaretle
     $$('.m-path').forEach((e) => { if (!e.contains(secs[i])) e.classList.remove('m-path'); });

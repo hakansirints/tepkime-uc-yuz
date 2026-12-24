@@ -20,6 +20,7 @@
         h('div.pempty', { text: '“Modeli çalıştır” düğmesine bas.' }));
       this.side = h('div.side-card.t4-side');
       body.appendChild(h('div.grid-track', null, this.panelEl, this.side));
+      V().buyut(this.panelEl, { dikey: false });
       this.panel = V().addPanel(this.panelEl, { fitPad: 1.08 });
       this.panel.onUpdate((dt) => { if (this.rearr) this.rearr.update(dt); });
 
@@ -166,7 +167,7 @@
       }
     },
     nextButton() {
-      const b = h('button.btn.success.block.pulse', { text: 'Üç gösterime geç →' });
+      const b = h('button.btn.success.block.pulse', { text: 'Üç gösterime geç\u00a0→' });
       b.addEventListener('click', () => T.App.go(5));
       return b;
     },

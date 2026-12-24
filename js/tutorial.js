@@ -43,7 +43,7 @@
     1: { name: 'Gözlem', lead: 'Bir tepkimeyi <b>yap</b>, gördüğünü <b>kendi cümlenle</b> yaz.', steps: [
       { short: 'Tepkime seç', skip: true,
         key: 'Karttan <b>bir tepkime seç</b>.',
-        text: 'Önce yalnızca maddelerin <b>adları</b> görünür; formüller 5. aşamada açılır. Başka tepkime için karttaki <b>aşağı oka</b> basarsın.<br><span class="muted">Sürükle: kamerayı döndür · tekerlek ya da iki parmak: yakınlaştır</span>',
+        text: 'Önce yalnızca maddelerin <b>adları</b> görünür; formüller 5. aşamada açılır. Başka tepkime için karttaki <b>aşağı oka</b> basarsın.' + (T.Iki.on ? '' : '<br><span class="muted">Sürükle: kamerayı döndür · tekerlek ya da iki parmak: yakınlaştır</span>'),
         target: first(() => $('#reaction-panel'), () => $('#m-rail [data-p=mat]')),
         check: () => !!d().reaction },
       { short: 'Gözlük ve eldiveni tak', skip: true,
@@ -53,12 +53,12 @@
         check: () => T.Lab.safetyWorn() || ['pouring', 'reacting', 'done'].includes(T.Lab.state) || !!d().done[1] },
       { short: 'İlk sıcaklığı kaydet', skip: true,
         key: '<b>İlk sıcaklığı</b> termometreden oku, kaydet.',
-        text: 'Ekrandaki sayıyı virgülden sonrasıyla birlikte deftere yaz. Sayı küçük görünüyorsa <b>+</b> ile yaklaş.',
+        text: 'Ekrandaki sayıyı virgülden sonrasıyla birlikte deftere yaz. Sayı küçük görünüyorsa <b>' + (T.Iki.on ? 'termometreye dokun' : '+</b> ile yaklaş<b>') + '</b>.',
         target: first(() => $('#nt-card'), () => $('#m-rail [data-p=nb]')),
         check: () => !!d().tFirst || ['pouring', 'reacting', 'done'].includes(T.Lab.state) || !!d().done[1] },
       { short: 'Aktar ve karıştır', skip: true,
         key: '<b>Aktar ve karıştır</b>’a bas.',
-        text: 'Küçük beherdeki çözelti büyük behere aktarılır. İstersen küçük beheri tutup büyük beherin üzerine <b>sürükleyebilirsin</b>.',
+        text: 'Küçük beherdeki çözelti büyük behere aktarılır. İstersen küçük ' + (T.Iki.on ? 'behere <b>dokunabilirsin</b>.' : 'beheri tutup büyük beherin üzerine <b>sürükleyebilirsin</b>.'),
         target: first(() => $('#btn-pour')),
         check: () => ['pouring', 'reacting', 'done'].includes(T.Lab.state) || !!d().done[1] },
       { short: 'Dikkatle izle', skip: true, at: 'left',
@@ -76,7 +76,7 @@
       { short: 'Havuzdan tanecik ekle', skip: true,
         key: 'Havuzdan <b>öncesindeki taneciklere</b> dokun.',
         get text() { return 'Kaplarda hangi maddeler vardı? ' + (d().reaction === 'nh3_hcl' ? 'Bu deneyde maddeler gaz hâlinde karşılaşır; gazlar <b>molekülleriyle</b> gösterilir.'
-          : 'Çözünen tuzlar, kuvvetli asitler ve kuvvetli bazlar suda <b>iyonlarına ayrılır</b> (kuvvetli elektrolit). Şeker gibi moleküler çözünenler ayrılmaz.') + ' Yanlış eklediğin taneciğe 3B bölümde dokunarak geri al. Takılırsan <b>💡 İpucu al</b>.'; },
+          : 'Çözünen tuzlar, kuvvetli asitler ve kuvvetli bazlar suda <b>iyonlarına ayrılır</b> (kuvvetli elektrolit). Şeker gibi moleküler çözünenler ayrılmaz.') + ' Yanlış eklediğin taneciğe modelde dokunarak geri al. Takılırsan <b>💡 İpucu al</b>.'; },
         target: first(() => S2().builder.gridEl),
         check: () => hasAny(d().model && d().model.before) },
       { short: 'Sonrasını oluştur', skip: true,
@@ -331,7 +331,7 @@
       const last = this.i === g.steps.length - 1;
       this.backBtn = h('button.btn.ghost.sm', { text: '← Geri', onclick: () => this.show(this.i - 1) });
       this.backBtn.disabled = this.i === 0;
-      this.nextBtn = h('button.btn.primary.sm', { text: last ? 'Bitir ✓' : 'İleri →', onclick: () => this.next() });
+      this.nextBtn = h('button.btn.primary.sm', { text: last ? 'Bitir ✓' : 'İleri\u00a0→', onclick: () => this.next() });
       c.appendChild(h('div.tut-actions', null, this.backBtn, h('span.grow'), this.nextBtn));
       this.tick();
       this.paintPill();
@@ -549,7 +549,7 @@
           h('div.ht-dots', { 'aria-hidden': 'true' }, STEPS.map((s, j) => h('i' + (j === i ? '.on' : '')))),
           h('span.grow'),
           i > 0 ? h('button.btn.ghost.sm', { type: 'button', text: 'Geri', onclick: () => go(-1) }) : h('button.btn.ghost.sm', { type: 'button', text: 'Geç', onclick: close }),
-          h('button.btn.primary.sm', { type: 'button', text: last ? 'Başla 🧪' : 'İleri →', onclick: () => { if (last) { close(); const ok = $('#help-ok', page); if (ok) ok.click(); } else go(1); } })));
+          h('button.btn.primary.sm', { type: 'button', text: last ? 'Başla 🧪' : 'İleri\u00a0→', onclick: () => { if (last) { close(); const ok = $('#help-ok', page); if (ok) ok.click(); } else go(1); } })));
         const el = st.sel ? $(st.sel, page) : null;
         if (vis(el)) reveal(el);
         place();

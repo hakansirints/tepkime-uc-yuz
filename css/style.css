@@ -3456,24 +3456,18 @@ html.phone-p .fin-path .dot { flex: none; width: 26px; height: 26px; font-size: 
 html.phone-p .fin-path b { flex: 1; min-width: 0; font-size: 14px; line-height: 1.25; }
 html.phone-p .fin-path em { flex: none; font-size: 12px; padding: 2px 8px; white-space: nowrap; max-width: none; overflow: visible; }
 /* ---------- 2. aşama yatay telefon (2026-12-16): A sade kart (evre yazısı başlıkta, simge düğmeler) + B ⤢ büyüt ---------- */
-.mpanel .ptitle .pcap, .mpanel .ptitle .pbig { display: none; }
+.mpanel .ptitle .pcap { display: none; }
 html.phone-l:not(.phone-p) .two-regions .mpanel .trk-cap.cap-band { display: none !important; }
 html.phone-l:not(.phone-p) .two-regions .mpanel .ptitle > .ptxt { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html.phone-l:not(.phone-p) .grid-build.m-t-check .two-regions .mpanel .ptitle > .pcap { display: none !important; }
 html.phone-l:not(.phone-p) .two-regions .mpanel .ptitle > .pcap:not(:empty) { display: block; flex: 0 1 auto; min-width: 0; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--muted); }
 html.phone-l:not(.phone-p) .two-regions .mpanel .ptitle > .pcap.ok { color: var(--ok, #1d7f45); }
-html.phone-l:not(.phone-p) .two-regions .mpanel .ptitle > .pbig { display: grid; place-items: center; flex: none; margin-left: auto; width: 32px; height: 32px; padding: 0; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--glass-strong); color: var(--accent-text); font: 700 16px/1 inherit; cursor: pointer; pointer-events: auto; }
-html.phone-l:not(.phone-p) .two-regions .mpanel .ptitle > .pbig.on { background: var(--text); color: var(--bg, #fff); border-color: transparent; font-size: 14px; }
 /* denetimler: tek ince satır, Başa dön / Tekrar izle yalnızca simge */
 html.phone-l:not(.phone-p) .two-regions .mpanel .pbtns { bottom: 6px; gap: 6px; }
 html.phone-l:not(.phone-p) .two-regions .mpanel .pbtns .btn .bl { display: none; }
 html.phone-l:not(.phone-p) .two-regions .mpanel .pbtns .btn:has(> .bl) { width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 50%; justify-content: center; font-size: 15px; }
 /* ⤢ büyütülmüş kart: konumu builder.js _placeBig yazar; diğer kart gizlenir (3B çizimi onun üstüne binmesin) */
-html.phone-l:not(.phone-p) .grid-build.has-big .two-regions .mpanel.big { z-index: 40; background: var(--bg); background-image: linear-gradient(var(--glass-strong), var(--glass-strong)); box-shadow: 0 0 0 2px var(--accent), 0 14px 34px rgba(0,0,0,.28); }
-html.phone-l:not(.phone-p) #ws-body .grid-build.has-big .three-regions > .mpanel:not(.big) { display: none !important; }
 /* ---------- 6. aşama yatay telefon (2026-12-16): karma 3A (Görev 2: denklem şeridi) + 3B (Görev 3: önizleme + ⤢) ---------- */
-.s6-big { display: none; }
 html.phone-l:not(.phone-p) .s6-main .grid-tasks.k3a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
 html.phone-l:not(.phone-p) .k3a > .s6-strip { grid-column: 1 / -1; grid-row: 1; flex-direction: row; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--sym-surface); min-width: 0; }
 html.phone-l:not(.phone-p) .k3a > .s6-strip > .rep-h { position: static; flex: none; font-size: 10px; }
@@ -3487,14 +3481,9 @@ html.phone-l:not(.phone-p) .k3b > .rep-col:nth-child(1) { grid-column: 1; grid-r
 html.phone-l:not(.phone-p) .k3b > .rep-col:nth-child(2) { grid-column: 1; grid-row: 2; min-width: 0; }
 html.phone-l:not(.phone-p) .k3b > .s6-q { grid-column: 2; grid-row: 1 / 3; min-width: 0; }
 html.phone-l:not(.phone-p) .k3b > .rep-col:not(.s6-q) > .rep-h { left: 8px; top: 6px; font-size: 10px; }
-html.phone-l:not(.phone-p) .k3b > .rep-col:not(.big) > .s5-ms, html.phone-l:not(.phone-p) .k3b > .rep-col:not(.big) > .small { display: none; }
-html.phone-l:not(.phone-p) .k3b .s6-big { display: grid; place-items: center; position: absolute; top: 4px; right: 4px; z-index: 4; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass-strong); color: var(--text); cursor: pointer; padding: 0; }
-html.phone-l:not(.phone-p) .k3b .s6-big svg { width: 16px; height: 16px; }
-html.phone-l:not(.phone-p) .k3b .s6-big[aria-label="Küçült"] { background: #2b3138; color: #fff; border-color: #2b3138; }
-html.phone-l:not(.phone-p) .k3b > .rep-col.big { position: absolute; inset: 0; grid-column: 1 / -1; grid-row: 1 / -1; z-index: 6; border-radius: var(--radius-md); background: var(--bg); box-shadow: 0 0 0 2px var(--accent), 0 10px 30px rgba(0,0,0,.25); }
-html.phone-l:not(.phone-p) .k3b > .rep-col.big > .s5-ms { top: 6px; right: 44px; left: auto; }
-html.phone-l:not(.phone-p) .k3b > .rep-col.big > .small { position: absolute; left: 10px; right: 10px; bottom: 6px; z-index: 3; text-align: center; }
-html.phone-l:not(.phone-p) .k3b.has-big > .rep-col:not(.big):not(.s6-q) { display: none; }html.phone-l:not(.phone-p) body:has(.k3b.has-big) #sa-more { display: none !important; }
+html.phone-l:not(.phone-p) .k3b > .rep-col:not(.kart-acik) > .s5-ms, html.phone-l:not(.phone-p) .k3b > .rep-col:not(.kart-acik) > .small { display: none; }
+html.phone-l:not(.phone-p) .k3b > .rep-col.kart-acik > .s5-ms { top: 6px; right: 44px; left: auto; }
+html.phone-l:not(.phone-p) .k3b > .rep-col.kart-acik > .small { position: absolute; left: 10px; right: 10px; bottom: 6px; z-index: 3; text-align: center; }
 
 /* ---------- Ayarlar menüsü · A "denetim merkezi" (2026-12-17): ayarlar tek satır yuvarlak düğme (açık = mavi dolu),
    altında Rehber / Aşama haritası, en altta ayrık ve küçük "Baştan başla" ---------- */
@@ -3728,3 +3717,104 @@ html.phone-l .fin-rate button, html.phone-p .fin-rate button { min-height: 36px;
 .trk-kb button { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 18px; background: none; opacity: 0; pointer-events: none; }
 .trk-kb button:focus-visible { opacity: 1; outline: 3px solid var(--accent-text); outline-offset: 2px; }
 .trk-kb button:focus-visible::after { content: "Enter: seç"; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 3px 9px; border-radius: 9px; background: var(--accent-btn); color: #fff; font: 600 12.5px/1.4 var(--font); white-space: nowrap; }
+
+/* 2B görünüm (WebGL yokken ya da Ayarlar’dan) */
+html.iki-b #btn-cam-in, html.iki-b #btn-cam-out, html.iki-b #btn-cam-reset { display: none !important; }
+#btn-gorunum .sm-ic { font: 800 15px/1 var(--font); }
+#iki-chip { flex: none; display: inline-flex; gap: 8px; align-items: center; margin-left: 8px; padding: 6px 12px; border: 0; border-radius: 16px; background: var(--fill, rgba(120,130,150,.16)); color: var(--text); font: 600 13px/1.3 var(--font); white-space: nowrap; cursor: pointer; }
+#iki-chip b { color: var(--accent-text); }
+#iki-chip[hidden] { display: none; }
+#iki-chip { gap: 0; } #iki-chip b { margin-left: 8px; }
+@media (max-width: 1099px) { #iki-chip { padding: 6px 10px; } #iki-chip span, #iki-chip b { display: none; } }
+@media (max-width: 739px) { #iki-chip { display: none; } }
+
+/* ---- Telefonda tanecikler düğmelerin ve yazıların üzerine çıkmasın (viewer.js ile birlikte) ---- */
+#ust-yazi { position: fixed; inset: 0; z-index: 46; pointer-events: none; --hat: #0b1220;
+  text-shadow: -1.5px 0 var(--hat), 1.5px 0 var(--hat), 0 -1.5px var(--hat), 0 1.5px var(--hat), -1.1px -1.1px var(--hat), 1.1px -1.1px var(--hat), -1.1px 1.1px var(--hat), 1.1px 1.1px var(--hat); }
+[data-theme="light"] #ust-yazi { --hat: #fff; }
+/* düğme şeridi: telefonda hep, bilgisayarda yalnız yakınlaşınca zeminli */
+html.phone-l .mpanel > .pbtns, .mpanel.yakin > .pbtns { left: 0 !important; right: 0; bottom: 0 !important; transform: none !important; width: auto !important; max-width: none !important; padding: 12px; background: var(--glass-strong); border-top: 1px solid var(--line); }
+html.phone-p .mpanel > .pbtns { padding: 7px 12px; }
+html.phone-l:not(.phone-p) .mpanel > .pbtns { padding: 4px 10px; }
+/* dikey telefon, 3. aşama: sırası gelmeyen "Sonra" kartı ince şerit */
+html.phone-p .grid-track.track-a .track-main > .mpanel.trk-lock { flex: 0 0 76px; }
+html.phone-p .grid-track.track-a .track-main > .mpanel:not(:first-child):not(.trk-lock) { flex-grow: 1.15; }
+html.phone-p .grid-track.track-a .track-main:has(> .mpanel:not(:first-child):not(.trk-lock)) > .mpanel:first-child { flex-grow: 1; }
+html.phone-p .track-a .mpanel > .ptitle > .trk-ni { position: absolute; top: 0; right: 22px; margin: 0; }
+/* kısa dikey ekran: kart okunur boyda kalır, bölüm biraz kayar */
+@media (max-height: 700px) {
+  html.phone-p .grid-track.track-a { overflow-y: auto; overscroll-behavior: contain; }
+  html.phone-p .grid-track.track-a .track-main { flex: none; }
+  html.phone-p .grid-track.track-a .track-main > .mpanel:not(.trk-lock) { flex: 0 0 330px; }
+  html.phone-p .grid-track.track-a .track-main:has(> .mpanel:not(:first-child):not(.trk-lock)) > .mpanel { flex: 0 0 270px; }
+  html.phone-p .grid-track.track-a > .trk-side { max-height: none; overflow: visible; }
+}
+/* dikey telefon: tanecik kartını büyüt */
+.kart-buyut { display: none; }
+html.phone-p .kart-buyut.dk, html.phone-l:not(.phone-p) .kart-buyut.yt { display: grid; place-items: center; position: absolute; top: 5px; right: 6px; z-index: 4; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--glass-strong); color: var(--accent-text); cursor: pointer; pointer-events: auto; }
+html.phone-p .rep-col > .kart-buyut.dk { right: 30px; }
+html.phone-l:not(.phone-p) .s7-card:not(.kart-acik) > .kart-buyut.yt { top: auto; bottom: 10px; right: 10px; }
+html.phone-l .kart-acik { position: fixed !important; z-index: 60; margin: 0; max-height: none !important; max-width: none !important; background-color: var(--bg); border-radius: 16px; overflow: hidden; }
+html.phone-l .kart-acik > .mpanel { flex: 1 1 auto; height: auto; min-height: 0; max-height: none; }
+html.phone-l .kart-acik > .kart-buyut.dk, html.phone-l .kart-acik > .kart-buyut.yt { right: 5px; background: #2b3138; color: #fff; border-color: #2b3138; }
+/* tam ekran: üst çubuk, sekmeler ve alt şerit altta kalır; yalnız kart görünür */
+#tam-olcu { position: fixed; visibility: hidden; pointer-events: none; top: calc(5px + var(--st)); right: calc(5px + var(--sr)); bottom: calc(5px + var(--sb)); left: calc(5px + var(--sl)); }
+body.tam-ekran #topbar, body.tam-ekran #workspace { visibility: hidden; }
+body.tam-ekran .kart-acik { visibility: visible; box-shadow: 0 0 0 100vmax var(--bg) !important; }
+.tam-ata { overflow: visible !important; clip-path: none !important; contain: none !important; }
+html.phone-l:not(.phone-p) .kart-acik > .rep-h, html.phone-l:not(.phone-p) .kart-acik > h4 { display: flex; }
+body.kart-buyuk #sa-more, body.kart-buyuk #sa-rail { display: none !important; }
+
+/* Telefonda en küçük yazı ve dokunma alanı (24 Aralık 2026) */
+.mk-os { display: none; }
+html.phone-l .mk-dar > .mk-os { display: block; }
+.mk-os span { position: absolute; top: 7px; left: 52%; transform: translateX(-50%); z-index: 3; font-size: 11.5px; line-height: 1.3; font-weight: 700; color: var(--micro-ink); pointer-events: none; }
+.mk-os span + span { left: 70%; }
+html.phone-p .ws-footer .ws-reset { flex: none; width: 44px; padding: 0; justify-content: center; font-size: 17px; }
+html.phone-p .ws-footer .ws-reset .bl { display: none; }
+html.phone-l .pbtns input[type=range] { height: 36px; }
+html.phone-l .s7-seg button { min-height: 30px; font-size: 12px; }
+html.phone-l .s7-link { min-height: 32px; font-size: 12px; }
+html.phone-l .s7-ms .btn.sm, html.phone-l .s7-mh .btn.sm { min-height: 32px; font-size: 12px; }
+html.phone-l .s5-show { min-height: 32px; }
+html.phone-l .s7-sample { padding-top: 0; padding-bottom: 0; font-size: 12px; }
+html.phone-l .s7-sample summary { padding: 9px 0; }
+html.phone-l .s7-sample p { margin: 0; padding-bottom: 8px; }
+html.phone-l .obs-why summary { padding: 7px 0; margin: -4px 0; }
+html.phone-l .s6-sg { min-height: 32px; }
+html.phone-l .s6-alt { min-height: 36px; }
+html.phone-l .s7-pc { min-height: 36px; font-size: 12px; padding-right: 7px; }
+html.phone-p .s6w-pc { min-height: 36px; }
+html.phone-l .s5-opts .opt { min-height: 36px; }
+html.phone-l .eq-fill select { min-height: 36px; }
+html.phone-l #topbar .step, html.phone-l #topbar .icon-btn { position: relative; }
+html.phone-l #topbar .icon-btn::after { content: ""; position: absolute; inset: -6px -1px; }
+html.phone-l .s6w-ro, html.phone-l .s6-box .ml, html.phone-l .s7-mac .tx small, html.phone-l .s7-panel.q .idea-list .idea, html.phone-l:not(.phone-p) .s7-panel.q .idea-list small, html.phone-l:not(.phone-p) .s7-panel.q.done .idea { font-size: 11px; }
+html.phone-l .s7-card h4 span { font-size: 11px; letter-spacing: .02em; }
+html.phone-l .s7-card .pempty { font-size: 12px; }
+html.phone-l .s7 .s7i .tg, html.phone-l .s6w .s6i .tg, html.phone-p .s7.sm:not(.ex) .s7i .tg, html.phone-p .s7.xs:not(.ex) .s7i .tg, html.phone-l:not(.phone-p) .s6-main:has(> .s6w) .s6w .s6i .tg { font-size: 11px; }
+html.phone-l:not(.phone-p) .s7.ex .s7i .tg { padding: 0 3px; }
+html.phone-l:not(.phone-p) .s7.ex .s7i { padding-left: 0; padding-right: 0; }
+html.phone-l:not(.phone-p) .k3a > .s6-strip > .rep-h, html.phone-l:not(.phone-p) .k3b > .rep-col:not(.s6-q) > .rep-h { font-size: 11px; }
+html.phone-p .mpanel:not(.kart-acik) > .kart-buyut.dk { right: 26px; }
+html.phone-l:not(.phone-p) .s7-seg button { font-size: 11.5px; padding: 3px 6px; }
+html.phone-p .s6w-ro { margin-top: 1px; }
+html.phone-l .s6w-g > span, html.phone-l .s7-card h4 em, html.phone-l .rep-col > .rep-h, html.phone-l .rep-col > .rep-h b, html.phone-l .trk-call .trk-chip, html.phone-l .ptitle .t4-red, html.phone-l .s5-qk, html.phone-l .s6-tb strong, html.phone-l .s6w-card > h4, html.phone-l .s6w-pool > b, html.phone-l .s6w-pool > b small, html.phone-l .s7-mcap, html.phone-l .nt-lcd small, html.phone-l .cnt-hd span, html.phone-l .sum-card small { font-size: 11px !important; }
+html.phone-l .s5-why .opt { min-height: 36px; }
+html.phone-l .trk-ni, html.phone-l .s6w-play { position: relative; }
+html.phone-l .trk-ni::after, html.phone-l .s6w-play::after { content: ""; position: absolute; inset: -5px; }
+html.phone-l .fin-more > summary { min-height: 36px; }
+html.phone-l .fl-add { min-height: 34px; }
+html.phone-l .s7-panel li span, html.phone-l .s7-panel li em, html.phone-l .s7-crit span, html.phone-l .s7-crit em { font-size: 11px; }
+/* son satırda tek sözcük kalmasın */
+html.phone-l .btn, html.phone-l summary, html.phone-l .cnt-status, html.phone-l #workspace p, html.phone-l #workspace li, html.phone-l .s7-msg, html.phone-l .s6-msg { text-wrap: pretty; }
+/* ---------- Yavaş cihazda 2B önerisi (24 Aralık 2026) ---------- */
+#btn-gorunum[hidden] { display: none !important; }
+@media (min-width: 740px) { #btn-gorunum { display: none !important; } } /* geniş ekranda üst çubuktaki "3B'yi dene" yeter */
+#iki-oner { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 165; box-sizing: border-box; width: min(400px, calc(100vw - 24px)); padding: 14px 16px; border-radius: 18px; background: var(--iki-z, #fff); color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: 0 12px 40px rgba(0,0,0,.28); }
+#iki-oner p { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.35; }
+#iki-oner small { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
+#iki-oner > div { display: flex; gap: 8px; margin-top: 11px; }
+#iki-oner .btn { flex: 1; min-height: 44px; justify-content: center; white-space: nowrap; }
+[data-theme="dark"] #iki-oner { --iki-z: #1c2029; }
+@media (max-height: 500px) { #iki-oner { width: min(640px, calc(100vw - 24px)); display: grid; grid-template-columns: 1fr auto; column-gap: 14px; align-items: center; padding: 9px 14px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); } #iki-oner p { font-size: 14px; } #iki-oner small { font-size: 12px; grid-column: 1; } #iki-oner > div { margin: 0; grid-column: 2; grid-row: 1 / span 2; } }

@@ -16,6 +16,7 @@
       panel.root.add(this.root);
       // tezgâh
       const bench = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.01, 64), new THREE.MeshStandardMaterial({ map: T.Tex.epoxy(), roughness: 0.45 }));
+      bench.visible = !T.Iki.on;
       bench.position.y = -0.005; bench.userData.noFit = true; bench.userData.noPick = true;
       this.root.add(bench);
       this.state = null;
@@ -120,6 +121,13 @@
         this.items.tempLabel = tl;
         mkHit('heat', new THREE.SphereGeometry(0.022, 8, 6), new THREE.Vector3(0.075, 0.075, 0));
       }
+      // 2B görünüm: kap ve içindekiler görselden gelir; dokunma alanları, halka ve sıcaklık etiketi kalır
+      if (T.Iki.on) {
+        this.beakers.forEach((b) => { b.group.visible = false; if (b.cap) b.cap.visible = false; });
+        if (this.items.smoke) this.items.smoke.mesh && (this.items.smoke.mesh.visible = false);
+        g.add(T.Iki.kap(r.id, s));
+        this.panel.opts.rotate = false;
+      }
       this.highlight(this.hlKey);
       this.panel.zoomFocus = this.focusPoint();
       this.panel.fit(true, new THREE.Box3(new THREE.Vector3(-0.1, -0.005, -0.06), new THREE.Vector3(0.1, 0.13, 0.06)));
@@ -151,8 +159,8 @@
       this.root.add(lbl);
     }
     update(dt, t) {
-      this.beakers.forEach((b) => b.update(dt));
-      const it = this.items;
+      const it = T.Iki.on ? {} : this.items;
+      if (!T.Iki.on) this.beakers.forEach((b) => b.update(dt));
       if (it.bubbles) it.bubbles.update(dt);
       if (it.foam) it.foam.update(dt);
       if (it.precip) {

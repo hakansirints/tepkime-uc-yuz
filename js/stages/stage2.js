@@ -39,12 +39,12 @@
       this.note = modelNote(r, 2);
       // önceden kurulmuş model için balon çıkmasın: var olan tanecikler görülmüş sayılır
       this._tipSeen = new Set(); this.noteTips(true);
-      this.nextBtn = h('button.btn.primary', { text: 'Modeli kaydet, atom takibine geç →' });
+      this.nextBtn = h('button.btn.primary', { text: 'Modeli kaydet, atom takibine geç\u00a0→' });
       this.nextBtn.addEventListener('click', () => {
         T.App.complete(2);
         T.App.go(3);
       });
-      const reset = h('button.btn.ghost', { text: '↺ Modeli temizle' });
+      const reset = h('button.btn.ghost.ws-reset', { type: 'button', title: 'Modeli temizle', 'aria-label': 'Modeli temizle' }, h('span', { 'aria-hidden': 'true', text: '↺' }), h('span.bl', { text: 'Modeli temizle' }));
       reset.addEventListener('click', () => {
         d.model.before = {}; d.model.after = {};
         S.save();

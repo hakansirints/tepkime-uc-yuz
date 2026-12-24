@@ -11,9 +11,7 @@
   };
   // yatay telefon kart büyütme düğmesi simgeleri (metin değil: sekme adlarına karışmasın)
   const SVG = (d) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
-  const BIG_ICO = SVG('M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7');
-  const SMALL_ICO = SVG('M6 6l12 12M18 6L6 18');
-
+    
   class Builder {
     /**
      * opts: {reaction, pool:[sid], model:{before,after}, lockBefore, showCounter, hints:true,
@@ -71,16 +69,12 @@
         const num = String(this.two && key === 'after' ? 2 : r.n);
         strip.querySelector('.n').textContent = num;
         // yatay telefon (iki kart): evre yazısı başlıkta (.pcap), ⤢ kartı büyütür (yalnızca CSS ile o düzende görünür)
-        let bigBtn = null, pcap = null;
-        if (this.two) {
-          bigBtn = h('button.pbig', { type: 'button', title: 'Kartı büyüt', 'aria-label': 'Kartı büyüt', html: BIG_ICO });
-          bigBtn.addEventListener('click', (e) => { e.stopPropagation(); this.toggleBig(key); });
-          if (key === 'before') pcap = h('span.pcap');
-        }
+        const pcap = this.two && key === 'before' ? h('span.pcap') : null;
         const el = h('div.mpanel' + (aq ? '.aq' : ''), { 'data-region': key },
-          h('div.ptitle', null, h('span.n', { text: num }), h('span.ptxt', { text: r.title }), pcap, h('span.pctl', null, focusBtn, hideBtn), bigBtn, q ? h('div.m-q', { text: q }) : null),
+          h('div.ptitle', null, h('span.n', { text: num }), h('span.ptxt', { text: r.title }), pcap, h('span.pctl', null, focusBtn, hideBtn), q ? h('div.m-q', { text: q }) : null),
           h('div.pempty', { text: '' }),
           strip);
+        if (this.two) V().buyut(el, { tam: true });
         return el;
       };
       this.regEl = this.two ? { before: mk('before', true), after: mk('after', true) } : { before: mk('before', true), mid: mk('mid', false), after: mk('after', true) };
@@ -454,40 +448,6 @@
       const pc = P.querySelector('.ptitle .pcap');
       if (pc) { pc.textContent = ph === 'before' ? '' : ph === 'mid' ? (this.rewinding ? '· başa dönülüyor…' : '· atomlar yer değiştiriyor…') : odd ? '· halkalı atom eksik ya da fazla' : '· sonrası modelinle aynı'; pc.classList.toggle('ok', !odd && ph === 'done'); }
     }
-    /** Yatay telefon: kartı üst çubuk ile alt şerit arasındaki tüm alana büyüt / geri al */
-    toggleBig(key, on) {
-      const el = this.regEl[key];
-      if (!el) return;
-      if (on == null) on = !el.classList.contains('big');
-      ['before', 'after'].forEach((k) => {
-        const e = this.regEl[k]; if (!e) return;
-        e.classList.remove('big'); e.style.position = e.style.left = e.style.top = e.style.width = e.style.height = '';
-        const b = e.querySelector('.ptitle .pbig');
-        if (b) { b.innerHTML = BIG_ICO; b.title = 'Kartı büyüt'; b.setAttribute('aria-label', 'Kartı büyüt'); b.classList.remove('on'); }
-      });
-      this.el.classList.toggle('has-big', on);
-      if (!this._bigRs) { this._bigRs = () => { const b = this.el.querySelector('.mpanel.big'); if (b) this._placeBig(b); }; window.addEventListener('resize', this._bigRs); }
-      if (!on) return;
-      el.classList.add('big');
-      const b = el.querySelector('.ptitle .pbig');
-      if (b) { b.innerHTML = SMALL_ICO; b.title = 'Küçült'; b.setAttribute('aria-label', 'Küçült'); b.classList.add('on'); }
-      this._placeBig(el);
-    }
-    _placeBig(el) {
-      // üst çubuğun altı ile alt şeridin üstü arası; kapsayıcıdaki cam efekti "fixed"i kaydırabilir, ölçüp düzelt
-      const tb = document.getElementById('topbar'), ft = document.querySelector('.ws-footer');
-      const W = window.innerWidth, H = window.innerHeight;
-      // yan kenarlar üst çubukla hizalı: üst çubuk zaten çentik / dinamik ada güvenli alanını hesaba katıyor
-      const tr = tb ? tb.getBoundingClientRect() : null;
-      const top = (tr ? tr.bottom : 0) + 6;
-      const fr = ft && ft.offsetParent ? ft.getBoundingClientRect() : null;
-      const bot = (fr && fr.height ? fr.top : H) - 6;
-      const L = tr && tr.width ? tr.left : 8, w = tr && tr.width ? tr.width : W - 2 * L;
-      Object.assign(el.style, { position: 'fixed', left: L + 'px', top: top + 'px', width: w + 'px', height: Math.max(120, bot - top) + 'px' });
-      const r = el.getBoundingClientRect();
-      if (Math.abs(r.left - L) > 1) el.style.left = (2 * L - r.left) + 'px';
-      if (Math.abs(r.top - top) > 1) el.style.top = (2 * top - r.top) + 'px';
-    }
     /** Sonuç, öğrencinin kurduğu Sonra modeliyle aynı: Sonra kartı kısa süre yeşil parlar */
     _flashAfter() {
       const A = this.regEl.after;
@@ -577,7 +537,6 @@
     }
     destroy() {
       clearTimeout(this._flashTmr);
-      if (this._bigRs) window.removeEventListener('resize', this._bigRs);
       if (this.rearr) { this.rearr.dispose(); this.rearr = null; }
       Object.values(this.panels).forEach((p) => V().removePanel(p));
       this.el.remove();

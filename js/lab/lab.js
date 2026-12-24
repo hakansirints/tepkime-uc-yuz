@@ -170,7 +170,7 @@
       if (s !== 'ready' || !document.documentElement.classList.contains('phone-l')) return;
       let seen = null;
       try { seen = localStorage.getItem('tuy-pinch-ipucu'); } catch (e) { /* yok */ }
-      if (seen) return;
+      if (seen || T.Iki.on) return; // 2B görünümde laboratuvar yakınlaşmaz
       try { localStorage.setItem('tuy-pinch-ipucu', '1'); } catch (e) { /* yok */ }
       setTimeout(() => U.toast('🤏 İki parmakla yakınlaştırıp uzaklaştırabilirsin.', 3500), 900);
     });
@@ -1028,7 +1028,7 @@
       // yalnızca art arda çizilen karelerde ölç (tek seferlik saat karesi yanıltmasın).
       // Oran değişirse setSize tuvali temizler: bu yüzden ÇİZİMDEN ÖNCE uygulanır; sonra
       // yapılırsa o kare boş tuval olarak ekrana düşer (açık temada beyaz parlama).
-      if (busy && renderedLast && !Lab.paused) adaptPixelRatio(dt);
+      if (busy && renderedLast && !Lab.paused) { adaptPixelRatio(dt); if (Lab.pr <= Lab.prMin) T.Iki.olc('lab'); } else T.Iki.olc('lab', true); // netlik en altta ve hâlâ yavaşsa 2B önerilir
       Lab.renderer.render(Lab.scene, Lab.camera);
       // tuval hâlâ doluyken: kanıt anlarının küçük görüntüsü (göz atma kartı için)
       if (T.PeekEv) T.PeekEv.afterRender();

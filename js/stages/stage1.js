@@ -225,7 +225,7 @@
       if (!r) t = 'Soldaki listeden bir madde çifti seç.';
       else if (!worn && st === 'ready') t = wide ? 'Gözlüğünü ve uygun eldivenini tak.' : this.wearText(r);
       else if (this.needTemp() === 'first') t = 'Termometredeki ilk sıcaklığı oku ve sağdaki deftere kaydet.';
-      else if (st === 'ready') t = 'Küçük beherdeki çözeltiyi büyük behere aktar: beheri sürükle ya da düğmeye bas.';
+      else if (st === 'ready') t = 'Küçük beherdeki çözeltiyi büyük behere aktar: ' + (T.Iki.on ? 'behere dokun' : 'beheri sürükle') + ' ya da düğmeye bas.';
       else if (st === 'pouring') t = 'Aktarılıyor… Karışımı ve termometreyi gözlemle.';
       else if (st === 'reacting') t = 'Karışım ve termometre değişiyor mu? Dikkatle izle.';
       else if (this.needTemp() === 'last') t = 'Termometredeki son sıcaklığı oku ve sağdaki deftere kaydet.';
@@ -666,7 +666,7 @@
       if (this.passed) this.flow(); // geçince şerit halkası ✓ Tamamlandı
       const b = U.$('#btn-check-obs');
       if (this.passed) {
-        b.textContent = 'Tanecik düzeyine geç →';
+        b.textContent = 'Tanecik düzeyine geç\u00a0→';
         b.className = 'btn success block pulse';
         b.disabled = false;
       } else {
