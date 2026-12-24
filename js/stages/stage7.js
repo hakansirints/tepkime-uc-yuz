@@ -352,7 +352,7 @@
         // dokunulamayan hata: bir bölümde olması gereken tanecik türü hiç yok (o bölümde yanlış tanecik yoksa söylenir)
         const SN = { before: 'tepkime öncesinde', after: 'tepkime sonrasında' };
         const lack = SIDES.filter((sd) => Object.keys(r[sd]).some((sid) => !B[sd][sid]) && ![...ERR].some((k) => k.startsWith(sd + ':')));
-        const lackT = lack.length ? ' Ayrıca modelde <b>eksik</b> tanecik var: ' + lack.map((sd) => SN[sd]).join(' ve ') + ' olması gereken bir tanecik türü hiç yok.' : '';
+        const lackT = lack.length ? ' Ayrıca ' + lack.map((sd) => SN[sd]).join(' ve ') + ' bir tanecik türü <b>eksik</b>.' : '';
         if (!marked.size) {
           if (!ERR.size) return ['warn', '<b>Modelde yanlış çizilmiş tanecik yok.</b>' + lackT + ' Kırmızı ölçütlere bak.'];
           return ['bad', '<b>Model bilimsel açıdan tutarlı değil.</b> Kırmızı ölçütlere ve kırmızı çerçeveli taneciklere bak.' + lackT];
@@ -404,7 +404,7 @@
         // model doğruysa şerit gizlenecek: tek sütun kararı kartın uzayacağı boya göre verilir
         const tall = box.height + (T.Eval.checkModel(model, { before: r.before, after: r.after }).pass ? pool.offsetHeight : 0);
         const R = this.rearr = new T.Rearranger(p, model.before, model.after, { duration: 4.5, aspect: asp, rowGap: asp < 1 ? 0.8 : 0,
-          cols: (n) => (box.width && box.width < 160 && tall / n >= 60 ? 1 : 0) }); // çok dar kart: yükseklik yetiyorsa tek sütun
+          cols: (n) => (box.width && box.width < 200 && tall / n >= (box.width < 160 ? 60 : 105) ? 1 : 0) }); // çok dar kart: yükseklik yetiyorsa tek sütun
         p.fit(true, R.fitBoth());
         R.play(finish);
         // sekme arka plandaysa da sonuç gelsin
