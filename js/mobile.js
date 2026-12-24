@@ -36,6 +36,8 @@
   }
   function setupBar() {
     const top = $('#topbar'), acts = $('#topbar .top-actions');
+    // düz tasarım: dikeyde kart, üst çubuğun gerçek boyunun hemen altında başlar
+    if (top && window.ResizeObserver) new ResizeObserver(() => { const h = top.offsetHeight; if (h) document.documentElement.style.setProperty('--tb', h + 'px'); }).observe(top);
     moveTo($('#ws-task'), top, acts);
     const lab = $('#btn-to-lab');
     moveTo(lab, acts, acts && acts.firstChild);

@@ -375,6 +375,20 @@
     },
     /** Dönüt dar ekranda kaydırılan kartın altında kalmasın: kaydırılabilir üst kapları sona kaydır */
     reveal(el) {
+      // telefon: klavye kapanınca yerleşim değişir; dönüt alttaki düğme satırının arkasında ya da ekranın altında kalmasın
+      const gor = () => {
+        if (!el || !el.isConnected) return;
+        const ft = el.closest('.s6-area') && el.closest('.s6-area').querySelector('.s6-foot');
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          if (p.scrollHeight <= p.clientHeight + 1 || !/(auto|scroll)/.test(getComputedStyle(p).overflowY)) continue;
+          const pr = p.getBoundingClientRect(), r = el.getBoundingClientRect();
+          let alt = Math.min(pr.bottom, window.innerHeight);
+          if (ft && !p.contains(ft)) { const f = ft.getBoundingClientRect(); if (f.top > r.top - 400 && f.left < r.right && f.right > r.left && f.top > pr.top + 60) alt = Math.min(alt, f.top); }
+          const d = r.bottom + 8 - alt;
+          if (d > 0) p.scrollTop += Math.min(d, Math.max(0, r.top - pr.top - 4));
+        }
+      };
+      setTimeout(gor, 60); setTimeout(gor, 420);
       requestAnimationFrame(() => {
         let p = el && el.parentElement;
         while (p && !p.classList.contains('s6-area')) {
@@ -887,8 +901,10 @@
           this.reveal(fb);
           return;
         }
-        if (res.words < 3 && !res.pass) {
+        // yalnız tek sözcük sayılmaz; "Gaz çıkar." gibi kısa ama yanlış tahmin denemedir (rapor "ilk cümlesinde" demesin)
+        if (res.words < 2 && !res.pass) {
           fb.appendChild(h('div.feedback.warn', { html: '<b>Biraz daha ayrıntı</b>Tahminini tam bir cümleyle yaz: Karışınca kapta ne oluşur?' }));
+          this.reveal(fb);
           return;
         }
         renderCrit(res);

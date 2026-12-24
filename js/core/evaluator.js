@@ -235,6 +235,20 @@
     return CLEAR_SAID.test(c) ? !neg : neg && NO_CHANGE.test(c);
   });
 
+  /* çökeleğin rengi: yalnız AÇIKÇA başka bir renk yazılmışsa (renk yazmak zorunlu değildir). Çözeltiden söz eden cümlecik sayılmaz */
+  const RENK = { sari: F(/(^|\s)(sap)?sarı/), beyaz: F(/beyaz/), mavi: F(/mavi/), turkuaz: F(/turkuaz/), yesil: F(/yeşil/), kirmizi: F(/kırmızı|kızıl/),
+    siyah: F(/siyah|kapkara/), turuncu: F(/turuncu/), kahve: F(/kahve/), mor: F(/(^|\s)mor(\s|$|umsu|ums)/), pembe: F(/pembe/), gri: F(/(^|\s)(gri|grimsi)(\s|$)/) };
+  const RENK_BASKA = F(/çözelti|sıvı|başlangıç|başta|önce|ışık|kâğıt|kağıt|dolab/);
+  function wrongColor(text, r) {
+    const ok = r.obs.precip && r.obs.precip.renk;
+    if (!ok) return false;
+    return clauses(text).some((c) => {
+      if (RENK_BASKA.test(c) || clauseNegated(c) || isNeg(c.split(/\s+/)) || /(^|\s)degil/.test(c)) return false;
+      const said = Object.keys(RENK).filter((k) => RENK[k].test(c));
+      return said.length > 0 && !said.some((k) => ok.includes(k));
+    });
+  }
+
   /**
    * @returns {kind:'ok'|'warn'|'bad', title, text, see, temp, unsure}  see/temp: 'o' | 'w' | 'x' · unsure: sistem metni tanıyamadı
    */
@@ -265,6 +279,8 @@
     }
     if (!seen && type !== 'heat' && (need.split('|').some((x) => x !== 'WARM' && mention(text, x) === 'neg') || noVisualChange(text)))
       return res('bad', 'Tekrar incele', 'Gözleminde bir şeyin olmadığını yazdın. Deneyi yenileyip yeniden izle. ' + hint + tail, 'x');
+
+    if (seen && type === 'precipitate' && wrongColor(text, reaction)) return res('bad', 'Rengi yeniden incele', 'Oluşan katıyı fark ettin. Yazdığın rengi kapta gördüğün katıyla karşılaştır.' + tail, 'x');
 
     // 3) Sıcaklığın yönü
     const see = seen ? 'o' : 'w';

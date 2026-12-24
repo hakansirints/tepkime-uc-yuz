@@ -3424,7 +3424,7 @@ html.phone-p #topbar #ws-task.st-only .wt-stage { margin: 0; font-size: 11px; }
 html.phone-p .s7-trio { grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); }
 html.phone-p .s7-card.mid > h4 { overflow: visible; }
 html.phone-p .s7-mid-tg { display: inline-flex; align-items: center; margin-left: auto; flex: none; min-height: 30px; padding: 0 12px; border: 0; border-radius: 999px;
-  background: var(--sym-ink, #8e44ad); color: #fff; font: 650 12.5px/1 var(--font); letter-spacing: 0; text-transform: none; cursor: pointer; }
+  background: #7f35a8; color: #fff; font: 650 12.5px/1 var(--font); letter-spacing: 0; text-transform: none; cursor: pointer; }
 html.phone-p .s7-card.mid:not(.open) { padding-top: 5px; padding-bottom: 5px; }
 html.phone-p .s7-card.mid:not(.open) > .s7-ap, html.phone-p .s7-card.mid:not(.open) > .s7-cap { display: none; }
 html.phone-p .s7-card.mid.open { position: absolute; inset: 0; z-index: 6; padding: 8px 10px; border-radius: 16px;
@@ -3840,3 +3840,26 @@ html:not(.phone-l):not(.phone-p) .s7-panel { gap: 5px; padding: 10px; } html:not
 }
 /* dikeyde de "Modeli düzenle" ölçüt kartının altında sabit durur */
 html.phone-p .t4-side .t4-act { position: sticky; bottom: -8px; z-index: 2; margin: auto -10px -8px; padding: 7px 10px 8px; background: var(--dz, #eceef2); border-top: 1px solid var(--line); }
+
+/* ---------- Düz tasarım (24 Aralık 2026): dolu zemin, bulanıklık yok, telefonda kenara dayalı ---------- */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root, :root[data-theme="dark"] { --blur: none; --blur-strong: none; --glass-sheen: linear-gradient(transparent, transparent); --glass-hi: transparent; --glass-lo: transparent; }
+:root[data-theme="dark"] { --bg: #0d1016; --glass: #191d26; --glass-strong: #191d26; --glass-solid: #191d26; --glass-border: #323846; --shadow: 0 1px 2px rgba(0,0,0,.4); --fill: #222733; --fill-2: #2b3140; --fill-hover: #343b4c; --line: #323846; --overlay: #0d1016; --input-bg: #11141b; --dz: #222733; }
+:root[data-theme="light"] { --bg: #e8ecf2; --glass: #fff; --glass-strong: #fff; --glass-solid: #fff; --glass-sheen: linear-gradient(transparent, transparent); --glass-hi: transparent; --glass-lo: transparent; --glass-border: #d3dae5; --shadow: 0 1px 3px rgba(30,40,70,.14); --fill: #f1f4f8; --fill-2: #e6ebf2; --fill-hover: #dde4ed; --line: #d9dfe8; --overlay: #e8ecf2; --input-bg: #fff; --dz: #f1f4f8; }
+.btn:not(:focus-visible) { box-shadow: none; }
+#ws-card { isolation: isolate; }
+/* telefon: üst çubuk ve kart ekran kenarında; çentik payı içeride kalır */
+html.phone-l #topbar { top: 0; left: 0; right: 0; height: calc(40px + var(--st)); border-radius: 0; border-width: 0 0 1px; box-shadow: none; padding: var(--st) calc(6px + var(--sr)) 0 calc(8px + var(--sl)); }
+html.phone-p #topbar { height: auto; padding: calc(5px + var(--st)) calc(6px + var(--sr)) 5px calc(8px + var(--sl)); }
+html.phone-l:not(.m-typing) #workspace { padding: calc(40px + var(--st)) 0 0; }
+html.phone-p:not(.m-typing) #workspace { padding: var(--tb, calc(76px + var(--st))) 0 0; } /* --tb: üst çubuğun ölçülen boyu (mobile.js) */
+html.phone-l:not(.m-typing) #ws-card { border-radius: 0; border: 0; box-shadow: none; padding: 0 var(--sr) var(--sb) var(--sl); }
+html.phone-l #ws-card > .ws-rx { margin: 0; border-radius: 0; border-width: 0 0 1px; }
+html.phone-l:not(.phone-p):not(.m-typing).m-lab #notebook { top: calc(40px + var(--st)); right: 0; bottom: 0; width: calc(306px + var(--sr)); padding-right: calc(12px + var(--sr)); border-radius: 0; border-width: 0 0 0 1px; box-shadow: none; }
+html.phone-p.phone-l.m-lab { --m-bar: calc(113px + var(--sb)); }
+html.phone-p.phone-l.m-lab:not(.m-typing) #notebook, html.phone-p.phone-l.m-lab:not(.m-typing) .temp-graph { left: 0; right: 0; border-radius: 16px 16px 0 0; border-width: 1px 0 0; box-shadow: none; }
+html.phone-p.phone-l.m-lab #m-rail { left: 0; right: 0; bottom: 0; border-radius: 0; border-width: 0; box-shadow: none; padding: 3px 6px calc(6px + var(--sb)); }
+html.phone-p.phone-l.m-lab #lab-dock, html.phone-p.phone-l.m-lab.m-p-nb #lab-dock, html.phone-p.phone-l.m-lab.m-p-mat #lab-dock, html.phone-p.phone-l.m-lab.m-p-mat.m-p-nb #lab-dock { left: 0; right: 0; bottom: calc(51px + var(--sb)); border-radius: 0; border-width: 1px 0 0; box-shadow: none; }
+html.phone-p.phone-l.m-lab #lab-dock { scale: none !important; opacity: 1 !important; } /* tepkime sürerken şerit yerinde kalır */
+/* Yatay telefon, Görev 1 "neden" sorusu: üstteki dönüt satırı soru kartını örtmesin (seçeneklere dokunulabilsin) */
+html.phone-l:not(.phone-p) .s6-main:has(.s6-mq) > .s6-foot.s6-foot.s6-foot { grid-row: 1; align-content: start; }
