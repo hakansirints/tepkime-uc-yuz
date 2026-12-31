@@ -510,7 +510,9 @@
     { key: 'tür', keys: ['atom tür', 'türü', 'türler', 'yeni atom', 'farklı atom', 'aynı atom', 'element'], label: 'atom türleri' },
     { key: 'sayı', keys: ['sayı', 'sayısı', 'sayıları', 'eşit', 'aynı kal', 'kadar', 'adet'], label: 'atom sayıları' },
     { key: 'korun', keys: ['korun', 'yok olmaz', 'yoktan var', 'kaybolmaz', 'yok edil', 'yeniden düzen', 'yeniden diz', 'yer değiştir', 'kütle'], label: 'korunum / yeniden düzenlenme' },
-    { key: 'iyon', keys: ['iyon', 'sulu', 'çözün', 'kristal', 'örgü', 'çökel', 'katı'], label: 'iyonlar / örgü' }
+    { key: 'iyon', keys: ['iyon', 'sulu', 'çözün', 'kristal', 'örgü', 'çökel', 'katı'], label: 'iyon ve iyon örgüsü gösterimi' },
+    { key: 'yük', re: /yük(?!se)/, label: 'toplam yük' },
+    { key: 'gözlem', re: /gözle(m|di|n)|kabarc|çökel|köpü|duman|sıcaklık|ısın/, label: 'gözlem' }
   ];
   /* Korunum ilkesiyle çelişen ifadeler: yalnızca biçimlendirici uyarı içindir, puan değildir.
      Eşleşen ifade konu işaretinden önce metinden çıkarılır ("korunmaz" korunum sayılmaz). */
@@ -527,7 +529,7 @@
     let n = U.normTR(text);
     const contra = [];
     CONTRA.forEach((re) => { n = n.replace(re, (m) => { contra.push(m.trim().replace(/^(ve|ama|ile|da|de|ya) /, '')); return ' '; }); });
-    const hits = IDEAS.filter((i) => i.keys.some((k) => n.includes(k)));
+    const hits = IDEAS.filter((i) => (i.re ? i.re.test(n) : i.keys.some((k) => n.includes(k))));
     const words = U.wordCount(text);
     return { words, hits, missing: IDEAS.filter((i) => !hits.includes(i)), contra: [...new Set(contra)] };
   }

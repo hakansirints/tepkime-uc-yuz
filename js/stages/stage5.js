@@ -54,7 +54,7 @@
     // kart başlığının yanında kısa "Önce / Sonra" görünür (style.css .mk-os).
     if (tel) {
       const kart = p.el.parentElement, y0 = [lb.position.y, la.position.y];
-      if (horiz && kart && !kart.querySelector('.mk-os')) kart.appendChild(T.U.h('div.mk-os', null, T.U.h('span', { text: 'Önce' }), T.U.h('span', { text: 'Sonra' })));
+      if (horiz && kart && !kart.querySelector('.mk-os')) kart.appendChild(T.U.h('div.mk-os', null, T.U.h('span', { text: 'Öncesi' }), T.U.h('span', { text: 'Sonrası' })));
       p.onUpdate(() => {
         const H = p.el.clientHeight, W = p.el.clientWidth;
         if (!H) return;
@@ -136,27 +136,46 @@
     return termEls;
   }
 
-  /** Doğru yanıtın gerekçesi: soru ve üç seçenek [metin, yanlışsa dönüt]. Gözlem tek başına maddeyi belirlemez. */
+  /** Doğru yanıtın gerekçesi: soru ve üç seçenek [metin, yanlışsa dönüt]. Gözlem tek başına maddeyi belirlemez.
+      Üç seçenek aynı kalıpta ve benzer uzunlukta: doğru yanıt biçiminden anlaşılmasın (öğretmen raporu, 29 Aralık 2026). */
   function whyOf(r) {
-    const a = r.quiz.ans, L = T.speciesLabel(a), heat = r.obs.type === 'heat';
-    const was = [`${L} tepkimeden önce de kaptaydı.`, `Tanecik kartında tepkime öncesine bak: ${L} orada yok.`];
-    if (heat) return { q: 'H₂O’yu nasıl belirledin?', o: [
-      ['H⁺ ile OH⁻ birleşip H₂O oluşturur; Na⁺ ve Cl⁻ değişmeden kalır.'],
-      ['Sıcaklık artışı, oluşan taneciğin H₂O olduğunu tek başına gösterir.', 'Sıcaklık artışı bir değişim olduğunu gösterir, hangi taneciğin oluştuğunu göstermez. Tepkime öncesi ile sonrasını karşılaştır.'],
-      ['Na⁺ ile Cl⁻ birleşip H₂O oluşturur.', 'Na⁺ ve Cl⁻ tepkime öncesinde de sonrasında da var; değişmeden kalıyorlar.']] };
-    if (T.SPECIES[a].gas) return { q: L + '’yi nasıl belirledin?', o: [
-      [`Kabarcıklar bir gaz çıktığını gösterir; denklemde gaz olan tek ürün ${L}(g).`],
-      [`Kabarcıkların görünüşünden gazın ${L} olduğu anlaşılır.`, 'Kabarcık yalnız bir gaz çıktığını gösterir, hangi gaz olduğunu göstermez. Denklemdeki hâl yazılarına bak.'],
-      was] };
+    const a = r.quiz.ans, L = T.speciesLabel(a), F = L.replace(/\(k\)$/, '');
+    const onceVar = `Tanecik kartında tepkime öncesine bak: ${L} orada yok.`;
+    if (r.obs.type === 'heat') return { q: 'Oluşan taneciğin H₂O olduğunu nasıl belirledin?', o: [
+      ['Tanecik modeli H⁺ ile OH⁻ iyonlarından H₂O oluştuğunu gösterir.'],
+      ['Artışın büyüklüğü oluşan yeni taneciğin H₂O olduğunu gösterir.', 'Sıcaklık artışı bir değişim olduğunu gösterir, hangi taneciğin oluştuğunu göstermez. Tepkime öncesi ile sonrasını karşılaştır.'],
+      ['Tanecik modeli Na⁺ ile Cl⁻ iyonlarından H₂O oluştuğunu gösterir.', 'Na⁺ ve Cl⁻ tepkime öncesinde de sonrasında da var; değişmeden kalıyorlar.']] };
+    if (T.SPECIES[a].gas) return { q: `Bu gazın ${L} olduğunu nasıl belirledin?`, o: [
+      [`Denklemdeki (g) simgesi oluşan gazın ${L} olduğunu gösterir.`],
+      [`Kabarcıkların görünüşü oluşan gazın ${L} olduğunu gösterir.`, 'Kabarcık yalnız bir gaz çıktığını gösterir, hangi gaz olduğunu göstermez. Denklemdeki hâl yazılarına bak.'],
+      [`Tanecik modeli tepkimeden önce de ${L} olduğunu gösterir.`, onceVar]] };
     if (r.before.NH3) return { q: `Dumanın ${L} olduğunu nasıl belirledin?`, o: [
-      [`Duman, havada asılı katı taneciklerdir; denklemdeki tek ürün katı ${L}.`],
-      ['Duman, görünür hâle gelen NH₃ gazıdır.', 'Beyaz duman gaz değil, havada asılı çok küçük katı taneciklerdir. Denklemde katı olan maddeye bak.'],
-      was] };
-    return { q: `${r.simple ? 'Modeldeki katının' : 'Katının'} ${L} olduğunu nasıl belirledin?`, o: [
-      [`Kapta bir katı oluştu; ${r.simple ? 'bu modelde' : 'denklemde'} katı olan tek ürün ${L}.`],
-      ['Katının rengi, hangi madde olduğunu tek başına kanıtlar.', 'Renk ipucu verir ama tek başına yetmez; benzer renkte başka katılar da vardır. Denklemdeki hâl yazılarına bak.'],
-      was] };
+      [`Denklemdeki (k) simgesi dumanın katı ${F} olduğunu gösterir.`],
+      [`Dumanın beyaz görünüşü onun katı ${F} olduğunu gösterir.`, 'Görünüş, dumanın hangi madde olduğunu tek başına göstermez. Denklemdeki hâl yazılarına bak.'],
+      ['Denklemdeki (g) simgesi dumanın gaz NH₃ olduğunu gösterir.', 'Beyaz duman gaz değil, havada asılı çok küçük katı taneciklerdir. Denklemde katı olan maddeye bak.']] };
+    const bu = r.simple ? 'modeldeki' : 'oluşan';
+    return { q: `${r.simple ? 'Modeldeki' : 'Bu'} katının ${L} olduğunu nasıl belirledin?`, o: [
+      [`Denklemdeki (k) simgesi ${bu} katının ${F} olduğunu gösterir.`],
+      [`Çökeleğin görünüşü ${bu} katının ${F} olduğunu gösterir.`, 'Renk ve görünüş ipucu verir ama tek başına yetmez; benzer görünen başka katılar da vardır. Denklemdeki hâl yazılarına bak.'],
+      [`Tanecik modeli tepkimeden önce de ${F} olduğunu gösterir.`, onceVar]] };
   }
+
+  /* 5. aşama kaydı (S.data.s5): ilk = ilk yanıt, n = deneme, ok = doğruya ulaştı, ipucu = 0 yok · 1 kaptaki bölge söylendi · 2 "Bana göster",
+     ger = gerekçe { ilk: ilk seçtiği cümle, n: deneme, ok }. Doğruya ulaşınca yanıt kaydı değişmez; aşamadan çıkıp dönmek kaydı sıfırlamaz. */
+  const kayit = () => S.data.s5 || (S.data.s5 = { ilk: '', n: 0, ok: false, ipucu: 0, ger: { ilk: '', n: 0, ok: false } });
+  function yaz(k, v, dogru) { if (k.ok) return; if (!k.n) k.ilk = v; k.n++; k.ok = dogru; S.save(); }
+  const IPUCU = ['kullanılmadı', 'kaptaki bölge söylendi', '“Bana göster” kullanıldı'];
+  /** Özet ve rapor için; eski kayıtlarda (ayrıntı yok) null */
+  T.s5Ozet = (d, r) => {
+    const k = d.s5;
+    if (!k || !k.ok) return null;
+    const den = (x) => x.n === 1 ? 'ilk denemede doğru' : x.n + '. denemede doğru';
+    const bag = k.n === 1 && !k.ipucu, tam = bag && k.ger.n === 1;
+    return { tam, etiket: tam ? 'bağımsız' : bag ? 'gerekçede destekli' : 'destekli',
+      satir: [['İlk yanıt', T.speciesLabel(k.ilk) + (k.ilk === r.quiz.ans ? ' (doğru)' : ' (yanlış)')], ['Deneme sayısı', String(k.n)], ['İpucu', IPUCU[k.ipucu]],
+        ['Gerekçe', k.ger.ok ? den(k.ger) : 'tamamlanmadı']],
+      gerIlk: k.ger.n > 1 ? k.ger.ilk : '' };
+  };
 
   const Stage5 = {
     enter(body) {
@@ -172,8 +191,8 @@
       this.microEl = h('div.mpanel.aq', null, h('div.pempty', { text: '' }));
       // Önce / Sonra seçimi makro kartın sağ üst köşesinde küçük bir anahtar
       this.macroBtns = h('div.target-switch.s5-ms', null,
-        h('button.btn.sm.ghost', { 'data-s': 'before', text: 'Önce', title: 'Karıştırmadan önce' }),
-        h('button.btn.sm.ghost', { 'data-s': 'after', text: 'Sonra', title: 'Karıştırdıktan sonra' }));
+        h('button.btn.sm.ghost', { 'data-s': 'before', text: 'Tepkime öncesi', title: 'Karıştırmadan önce' }),
+        h('button.btn.sm.ghost', { 'data-s': 'after', text: 'Tepkime sonrası', title: 'Karıştırdıktan sonra' }));
       this.macroBtns.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.setMacroState(b.dataset.s)));
       this.eqEl = h('div.equation');
       this.infoEl = h('div.sel-info', { html: 'Bir terime, kaptaki bir bölgeye ya da bir taneciğe dokun.' });
@@ -343,6 +362,8 @@
       Object.keys(r.after).concat(Object.keys(r.before)).forEach((s) => { if (opts.indexOf(s) < 0) opts.push(s); });
       let list = opts.slice(0, 5);
       if (list.indexOf(q.ans) < 0) list[0] = q.ans;
+      // soru gazı sorunca seçenekler de gaz olsun: iyonlar elenerek doğru bulunmasın
+      if (T.SPECIES[q.ans].gas) list = ['CO2', 'O2', 'H2', 'HCl'];
       list = T.shuffleSeed(list, r.no + 3);
       // cevabın denklemdeki terimi ve kaptaki bölgesi (ipucu bunu söyler)
       const ansT = eqTerms(r).find((t) => t.side === 'p' && (t.sp || []).indexOf(q.ans) >= 0);
@@ -353,6 +374,7 @@
       const kick = h('div.s5-qk', { text: 'Soru' });
       const qtxt = h('div.s5-qt', { text: q.q });
       const wrap = h('div.opt-list.s5-opts', { role: 'group', 'aria-label': 'Seçenekler' });
+      if (list.length === 4) wrap.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))'; // telefonda tek sıra
       const fb = h('div.s5-fb', { hidden: true, 'aria-live': 'polite' });
       el.append(kick, qtxt, wrap, fb);
       const next = () => { const nb = h('button.btn.success.pulse.s5-next', { text: 'Gösterimler arasında geçiş yap\u00a0→' }); nb.addEventListener('click', () => T.App.go(6)); return nb; };
@@ -376,6 +398,7 @@
           const wb = h('button.opt', { text: o[0] });
           wb.addEventListener('click', () => {
             why.querySelectorAll('.opt').forEach((x) => x.classList.remove('wrong'));
+            yaz(kayit().ger, o[0], !o[1]);
             if (o[1]) {
               void wb.offsetWidth;
               wb.classList.add('wrong');
@@ -396,13 +419,17 @@
           why.appendChild(wb);
         });
         el.insertBefore(why, fb);
+        // yatay telefonda blok karttan uzun: sorunun başı görünsün
+        const bas = () => requestAnimationFrame(() => { const sp = el.closest('.sym-panel'); if (sp && el.offsetHeight > sp.clientHeight) sp.scrollTop += el.getBoundingClientRect().top - sp.getBoundingClientRect().top - 24; });
         T.App.task({ target: el, step: [2, 2], text: 'Yanıtının nedenini seç', hint: 'Gözlem tek başına hangi madde olduğunu söylemez; denklemden ve tanecik modelinden de yararlan.' });
-        down(el);
+        down(el); bas();
       };
+      const ipucu = (d) => { const k = kayit(); if (!k.ok && k.ipucu < d) { k.ipucu = d; S.save(); } };
       list.forEach((s) => {
         const b = h('button.opt', { title: T.SPECIES[s].name }, h('b', { text: T.speciesLabel(s) }));
         b.addEventListener('click', () => {
           wrap.querySelectorAll('.opt').forEach((x) => x.classList.remove('wrong'));
+          yaz(kayit(), s, s === q.ans);
           if (s === q.ans) {
             T.Audio.success();
             markDone(b, true);
@@ -411,12 +438,13 @@
             b.classList.add('wrong');
             T.Audio.error();
             this.wrongs++;
+            ipucu(1);
             if (this.locked) { this.locked = false; this.infoEl.innerHTML = '<div class="s5-info1">Vurgular açıldı: terimlere, kaba ve taneciklere dokunabilirsin</div>'; }
             fb.hidden = false;
             fb.innerHTML = `<b class="x">${this.wrongs > 1 ? '✗ Yine olmadı.' : '✗ Tekrar düşün.'}</b> ${hint}`;
             if (this.wrongs > 1 && ansT) {
               const sb = h('button.s5-show', { type: 'button', text: '👁 Bana göster' });
-              sb.addEventListener('click', () => this.showAnswer(ansT, q.ans));
+              sb.addEventListener('click', () => { ipucu(2); this.showAnswer(ansT, q.ans); });
               fb.appendChild(sb);
             }
             // dar ekranda ipucu kaydırılan kartın altında kalmasın

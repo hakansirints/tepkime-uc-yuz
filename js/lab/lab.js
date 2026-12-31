@@ -814,6 +814,12 @@
     if (o.type === 'heat') d = Math.max(d, 8);
     return d || 10;
   };
+  /** Gözlem gecikirse (yavaş cihaz): model süresi aynı hesapla hemen sonuna taşınır; son sıcaklık değişmez */
+  Lab.finishNow = function () {
+    if (Lab.state !== 'reacting' || Lab.pourAnim) return;
+    for (let i = 0; i < 400 && Lab.state === 'reacting'; i++) { Lab._updateSim(0.1); Lab.fixed.update(0.1); Lab.precip.update(0.1, Math.max(0.05, 0.6 * Math.exp(-Lab.sim.t / 3))); }
+    Lab._needsRender = true;
+  };
   Lab._done = function () {
     Lab.state = 'done';
     Lab.emit('state', Lab.state);

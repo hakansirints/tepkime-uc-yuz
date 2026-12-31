@@ -36,8 +36,8 @@
       this.results = lg.slice();
       const mk = (title, sub, n, reg) => h('div.mpanel.aq', null,
         h('div.ptitle', null, h('span.n.r-' + reg, { text: n }), h('span.ptxt', { text: title }), h('span.psub', { text: sub })), h('div.pempty'));
-      this.pBefore = mk('Önce', '· karıştırmadan önce', '1', 'before');
-      this.pAfter = mk('Sonra', '· tepkime bitince', '2', 'after');
+      this.pBefore = mk('Tepkime öncesi', '· karıştırmadan önce', '1', 'before');
+      this.pAfter = mk('Tepkime sonrası', '· tepkime bitince', '2', 'after');
       this.playBtn = h('button.btn.sm.primary', { text: '▶ Oynat' });
       this.backBtn = h('button.btn.sm.ghost', { text: '↺ Başa dön', title: 'Kartı tepkime öncesi hâline döndür' });
       this.backBtn.hidden = true;
@@ -159,7 +159,7 @@
       const P = this.pBefore;
       P.classList.toggle('ph-mid', ph === 'mid');
       P.classList.toggle('ph-done', ph === 'done');
-      P.querySelector('.ptxt').textContent = ph === 'before' ? 'Önce' : ph === 'mid' ? 'Tanecikler etkileşirken' : 'Etkileşim tamamlandı';
+      P.querySelector('.ptxt').textContent = ph === 'before' ? 'Tepkime öncesi' : ph === 'mid' ? 'Tanecikler etkileşirken' : 'Etkileşim tamamlandı';
       P.querySelector('.psub').textContent = ph === 'before' ? '· karıştırmadan önce' : '';
       P.querySelector('.ptitle .n').textContent = ph === 'before' ? '1' : ph === 'mid' ? '⟳' : '✓';
       this.backBtn.hidden = ph === 'before';
@@ -244,8 +244,8 @@
       if (cur <= 1) { this.noteEl = h('p.trk-note', { html: '<span aria-hidden="true">ⓘ</span> ' + ANIM_NOTE }); this.side.appendChild(this.noteEl); }
       if (cur <= 2) {
         const reg = cur === 2
-          ? '<span class="sn r-after">2</span>Sonra kartında'
-          : '<span class="sn r-before">1</span>Önce kartında';
+          ? '<span class="sn r-after">2</span>Tepkime sonrası kartında'
+          : '<span class="sn r-before">1</span>Tepkime öncesi kartında';
         this.side.appendChild(h('div.trk-now', null,
           h('div.trk-stp', { text: `Adım ${cur + 1}/3` }),
           h('div.trk-big', { html: steps[cur] }),
@@ -321,7 +321,7 @@
       else if (this.step === 2) {
         b = R && (R.playing || R.t > 0) ? 'Sarı halkalı atomu gözünle takip et…' : `${cap(t.name)} atomu işaretlendi. <b>▶ Oynat</b>'a bas.`;
         a = 'Tepkime bitince kapta bulunan tanecikler.';
-        if (this._played && R && R.t >= 0.98) b = '<span class="ev">✓ Atomlar yeniden düzenlendi. Şimdi <b>Sonra</b> kartına bak.</span>';
+        if (this._played && R && R.t >= 0.98) b = '<span class="ev">✓ Atomlar yeniden düzenlendi. Şimdi <b>Tepkime sonrası</b> kartına bak.</span>';
       } else if (this.step === 3) {
         const moving = R && (R.playing || R.t > 0);
         b = !moving ? 'Tekrar izlemek için <b>▶ Tekrar izle</b>.'
@@ -339,7 +339,7 @@
         cb = moving ? ['', follow] : ['', `▶ <b>Oynat</b>'a bas, sarı halka${I ? 'yı' : 'lı atomu'} izle`];
         ca = ['lock', '🔒 İzledikten sonra burada seçeceksin']; b = ''; a = '';
       } else if (this.step === 3) {
-        cb = moving ? ['', follow] : ['good', '✓ İzledin. Sıra <b>Sonra</b> kartında ↓'];
+        cb = moving ? ['', follow] : ['good', '✓ İzledin. Sıra <b>Tepkime sonrası</b> kartında ↓'];
         ca = ['', `👆 Dokun: sarı halkalı <span class="trk-chip">${dot}${I ? I.f : t.el}</span> ${I ? 'şimdi nerede' : 'hangi tanecikte'}?`]; b = ''; a = '';
       } else if (this.step >= 4 && this._doneCap) { ca = ['good', this._doneCap]; a = ''; }
       const now = Date.now();
@@ -439,17 +439,23 @@
     },
     play() {
       if (!this.rearr) return;
+      if (this._late) { this._late = false; this.playBtn.textContent = '▶ Tekrar izle'; if (this.rearr.playing) { this.rearr.finish(); return; } }
       this.playBtn.classList.remove('pulse');
       if (this.noteEl) { this.noteEl.remove(); this.noteEl = null; }
       this.rewinding = false;
       if (this.rearr.t >= 1) this.rearr.seek(0);
       this.showAnim(true);
       this.arrow.set('run', 'oynuyor…');
-      this.rearr.play(() => this.onPlayed());
+      const R = this.rearr;
+      R.play(() => this.onPlayed());
+      // yavaş cihazda canlandırma gecikirse sonuç beklenmeden açılabilir
+      clearTimeout(this._gec);
+      this._gec = setTimeout(() => { if (this.rearr === R && R.playing && this.playBtn.isConnected) { this._late = true; this.playBtn.textContent = 'Sonucu göster'; } }, 8500);
       this.paintCaps();
     },
     /** Canlandırma sona ulaştı: kart son durumda kalır (başa dönüşü öğrenci "↺ Başa dön" ile seçer) */
     onPlayed() {
+      if (this._late) { this._late = false; this.playBtn.textContent = '▶ Tekrar izle'; }
       this._played = true;
       if (this.step === 2) {
         this.step = 3; this.renderSide(); this._afterFirstPlay();
@@ -468,7 +474,7 @@
         const I = this.ion;
         this.fb('bad', I ? 'İyon kayboldu mu?' : 'Atom kayboldu mu?', `İşaretli ${I ? 'iyon' : 'atom'} tepkime sonrasında hiçbir taneciğe gitmedi ve kayboldu. Gerçekte <b>atomlar yok olamaz</b>! Modelinin tepkime sonrası bölümünde ${I ? this.tasks[this.ti].name + ' içeren' : 'bu atomu içeren'} bir tanecik eksik. Bunu 4. aşamada sınayıp düzelteceksin.`,
           [{ text: '← Modelini düzelt', onclick: () => T.App.go(2) }, { text: 'Devam et', cls: '.primary', onclick: () => this.finishTask(false) }]);
-      } else this.fb('info', 'Şimdi sen bul', 'Animasyonu istediğin kadar tekrar izleyebilir ya da kaydırıcıyla ileri geri sarabilirsin. Sonra <b><span class="sn r-after">2</span>Sonra</b> kartında ' + (this.ion ? 'işaretli iyonu bul ve dokun.' : 'atomun bulunduğu taneciğe dokun.'));
+      } else this.fb('info', 'Şimdi sen bul', 'Animasyonu istediğin kadar tekrar izleyebilir ya da kaydırıcıyla ileri geri sarabilirsin. Sonra <b><span class="sn r-after">2</span>Tepkime sonrası</b> kartında ' + (this.ion ? 'işaretli iyonu bul ve dokun.' : 'atomun bulunduğu taneciğe dokun.'));
     },
     pickAfter(hit) {
       if (this.step !== 3 || !hit || !hit.group) return;
@@ -535,7 +541,7 @@
       T.App.complete(3);
       const spect = this.tasks.some((x) => x.spectator); // amonyak dumanında başlangıçta iyon yoktur
       this._clearSide();
-      this.side.appendChild(h('h3', { html: '✅ Atom takibi tamamlandı' }));
+      this.side.appendChild(h('h3', { html: '✅ Atom ve iyon takibi tamamlandı' }));
       this.side.appendChild(h('div.feedback.ok', { html: '<b>Ne öğrendin?</b>Kimyasal tepkimelerde <b>atom türleri</b> ve <b>her türün toplam atom sayısı</b> korunur. Atomlar farklı biçimlerde bir araya gelerek yeni kimyasal türler oluşturabilir. <b>Toplam elektriksel yük</b> de korunur.' + (spect ? ' Bazı iyonlar ise hiç değişmeden çözeltide kalır.' : '') + (T.gasNote(S.reaction) ? '<br>' + T.gasNote(S.reaction) : '') }));
       const nb = h('button.btn.success.block.pulse.trk-acts.in-strip', { text: 'Modeli sına\u00a0→' });
       nb.addEventListener('click', () => T.App.go(4));
@@ -545,7 +551,7 @@
       const go4 = h('button.btn.sm.success', { text: 'Modeli sına\u00a0→' });
       go4.addEventListener('click', () => T.App.go(4));
       T.App.task({ step: [this.tasks.length, this.tasks.length], kind: 'ok', kicker: 'Aşama tamamlandı', target: T.Mobile && T.Mobile.on ? this.side : null, tag: false,
-        text: 'Atom takibi tamamlandı: atomlar yok olmadı, yeniden düzenlendi.',
+        text: 'Atom ve iyon takibi tamamlandı: atomlar yok olmadı, yeniden düzenlendi.',
         hint: 'Tepkimeye katılan taneciklerde bağlar değişebilir, atomlar yeniden düzenlenir.' + (spect ? ' Bazı iyonlar değişmeden kalır.' : ''),
         actions: [go4] });
     },

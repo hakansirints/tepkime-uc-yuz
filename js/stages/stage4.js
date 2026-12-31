@@ -136,7 +136,15 @@
       this.panel.fit(true, this.rearr.fitBoth());
       S.data.testRuns = (S.data.testRuns || 0) + 1; S.save();
       T.App.task({ target: this.panelEl, text: 'Atomların nereye gittiğini izle', hint: 'Kırmızı halkalı atom var mı? Kırmızı halka, modelde eksik ya da fazla gösterilen atomu belirtir. Gerçek kimyasal tepkimede atomlar korunur.' });
-      this.rearr.play(() => this.showResult());
+      const R = this.rearr;
+      R.play(() => this.showResult());
+      // yavaş cihazda canlandırma gecikirse sonuç beklenmeden açılabilir
+      setTimeout(() => {
+        if (this.rearr !== R || !R.playing || !busy.isConnected) return;
+        const s = h('button.btn.primary.block.geciken', { type: 'button', text: 'Sonucu göster' });
+        s.addEventListener('click', () => R.finish());
+        this.setActions(s);
+      }, 8000);
     },
     showResult() {
       const r = S.reaction, m = S.data.model;

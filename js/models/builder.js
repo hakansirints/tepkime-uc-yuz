@@ -331,7 +331,7 @@
       const status = idle ? '<div class="cnt-status idle">Henüz tanecik eklemedin</div>' : !showSt ? '' : (mis.length
         ? `<div class="cnt-status bad">⚠️ Eşit değil: ${mis.join(', ')}</div>`
         : '<div class="cnt-status">⚖️ Atomlar ve yük korunuyor</div>' + (this.o.modelNote ? this.o.modelNote() : ''));
-      this.counterEl.innerHTML = status + `<div class="cnt-rows"><div class="cnt-hd"><span></span><span>Atom</span><span>Önce</span><span></span><span>Sonra</span><span></span></div>${rows}${qRow}</div>`;
+      this.counterEl.innerHTML = status + `<div class="cnt-rows"><div class="cnt-hd"><span></span><span>Atom</span><span class="os">Tepkime öncesi → sonrası</span></div>${rows}${qRow}</div>`;
     }
     _renderHints() {
       const r = this.o.reaction;

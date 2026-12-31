@@ -134,6 +134,8 @@
     }
     play(onDone) { if (this.t >= 1) this.seek(0); this.playing = true; this._onDone = onDone; }
     pause() { this.playing = false; }
+    /** Canlandırma gecikirse: son hâli hemen göster ve bitişi bildir */
+    finish() { if (!this.playing) return; this.seek(1); this.playing = false; const f = this._onDone; this._onDone = null; if (f) f(); }
     update(dt) {
       if (!this.playing) return;
       this.seek(Math.min(1, this.t + dt * this.speed));

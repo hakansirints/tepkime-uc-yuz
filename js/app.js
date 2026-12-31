@@ -324,7 +324,7 @@
       const d = S.data;
       S.STAGES.forEach((s) => {
         const locked = s.n > d.maxStage;
-        const b = U.h('button.step', { title: locked ? 'Önceki aşamayı tamamla' : s.short },
+        const b = U.h('button.step', { type: 'button', 'data-ad': s.n + '. ' + s.short, 'aria-label': s.n + '. aşama: ' + s.short + (locked ? ', kilitli' : d.done[s.n] ? ', tamamlandı' : ''), 'aria-current': s.n === this.current ? 'step' : false },
           U.h('span.num', { text: d.done[s.n] ? '✓' : String(s.n) }), U.h('span.lbl', { text: s.short }));
         if (d.done[s.n]) b.classList.add('done');
         if (s.n === this.current) b.classList.add('active');
@@ -333,12 +333,53 @@
         if (s.n === this.current) b.appendChild(U.h('span.step-q', { text: '?', title: 'Bu aşamanın rehberi', 'aria-hidden': 'true' }));
         b.addEventListener('click', (e) => {
           if (e.target.closest('.step-q')) { e.preventDefault(); e.stopPropagation(); T.Guide.toggleMenu(); return; }
-          if (locked) { U.toast('🔒 Bu aşama, önceki aşamalar tamamlanınca açılır.'); return; }
+          if (this._stepHeld) { this._stepHeld = false; return; } // basılı tutup adı okudu: aşama değişmez
+          if (locked) { U.toast('🔒 ' + s.n + '. aşama (' + s.short + '), önceki aşamalar tamamlanınca açılır.'); return; }
           this.go(s.n);
         });
         nav.appendChild(b);
       });
       U.$('#stage-counter').textContent = `Aşama ${this.current || 1}/7`;
+      this.fitStepper();
+    },
+    /** Adların hepsi sığmıyorsa yalnız numaralar/işaretler ve etkin aşamanın tam adı kalır (kırpma ve kaydırma olmaz).
+        Gizli adlar: fareyle üstüne gelince, klavye odağında ve dokunup basılı tutunca balonda görünür. */
+    fitStepper() {
+      const nav = U.$('#stepper');
+      nav.classList.remove('dar');
+      if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add('dar');
+      if (this._stepRo) return;
+      let w = nav.clientWidth, timer = 0;
+      this._stepRo = new ResizeObserver(() => { if (nav.clientWidth !== w) { w = nav.clientWidth; this.fitStepper(); } });
+      this._stepRo.observe(nav);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.fitStepper());
+      const tip = U.h('div.step-tip', { role: 'tooltip', hidden: true });
+      document.body.appendChild(tip);
+      const hide = () => { clearTimeout(timer); tip.hidden = true; };
+      const show = (b) => {
+        const l = b.querySelector('.lbl');
+        if (l && l.offsetWidth) { hide(); return; } // adı zaten yazıyor
+        tip.textContent = b.dataset.ad; tip.hidden = false;
+        const r = b.getBoundingClientRect(), tw = tip.offsetWidth;
+        tip.style.left = U.clamp(r.left + r.width / 2 - tw / 2, 6, window.innerWidth - tw - 6) + 'px';
+        tip.style.top = r.bottom + 7 + 'px';
+      };
+      const at = (e) => e.target.closest && e.target.closest('.step');
+      nav.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && at(e)) show(at(e)); });
+      nav.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+      nav.addEventListener('focusin', (e) => { const b = at(e); if (b && b.matches(':focus-visible')) show(b); });
+      nav.addEventListener('focusout', hide);
+      nav.addEventListener('pointerdown', (e) => {
+        this._stepHeld = false;
+        const b = at(e);
+        if (!b || e.pointerType === 'mouse') { hide(); return; }
+        clearTimeout(timer);
+        timer = setTimeout(() => { this._stepHeld = true; show(b); }, 350);
+      });
+      const up = (e) => { if (e.pointerType === 'mouse') return; clearTimeout(timer); if (!tip.hidden) timer = setTimeout(hide, 1500); };
+      nav.addEventListener('pointerup', up);
+      nav.addEventListener('pointercancel', up);
+      nav.addEventListener('contextmenu', (e) => { if (this._stepHeld) e.preventDefault(); });
     },
     go(n, force) {
       const d = S.data;

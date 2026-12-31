@@ -14,7 +14,7 @@
   /* ---------------- GAZ ÇIKIŞI ---------------- */
   def({
     id: 'nahco3_hcl',
-    assume: 'Asidin yeterli olduğu varsayılır. Asit az olursa hidrojen karbonatın bir kısmı tepkimeye girmeden kalır ve daha az gaz çıkar.',
+    assume: 'Tepkime için yeterli miktarda asit bulunduğu kabul edilir. Asit az olursa hidrojen karbonatın bir kısmı tepkimeye girmeden kalır ve daha az gaz çıkar.',
     conc: 'Seyreltik çözelti',
     safety: 'Hidroklorik asit seyreltikken göz ve cildi tahriş edebilir; derişikken ciddi yanık yapar. Gaz çıkarken kabın ağzına yüz yaklaştırılmaz.',
     name: 'Sodyum hidrojen karbonat + Hidroklorik asit',
@@ -32,12 +32,12 @@
       p: [{ c: 1, f: 'NaCl', s: 'suda', sp: ['Na+', 'Cl-'], m: 'solution' }, { c: 1, f: 'H₂O', s: 's', sp: ['H2O'], m: 'solution' }, { c: 1, f: 'CO₂', s: 'g', sp: ['CO2'], m: 'gas' }]
     },
     track: [{ el: 'C', from: 'HCO3-', name: 'karbon' }, { el: 'Na', from: 'Na+', name: 'sodyum', spectator: true }],
-    quiz: { q: 'Kapta gördüğün kabarcıkları hangi tanecikler oluşturur?', ans: 'CO2' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin kabarcıklar hangi gazın oluşumuyla uyumludur?', ans: 'CO2' }
   });
 
   def({
     id: 'caco3_hcl',
-    assume: 'Asidin yeterli olduğu varsayılır. Asit az olursa mermerin bir kısmı tepkimeye girmeden kalır ve daha az gaz çıkar.',
+    assume: 'Tepkime için yeterli miktarda asit bulunduğu kabul edilir. Asit az olursa mermerin bir kısmı tepkimeye girmeden kalır ve daha az gaz çıkar.',
     conc: 'Seyreltik çözelti',
     safety: 'Hidroklorik asit seyreltikken göz ve cildi tahriş edebilir; derişikken ciddi yanık yapar. Gaz çıkarken kabın ağzına yüz yaklaştırılmaz.',
     name: 'Kalsiyum karbonat + Hidroklorik asit',
@@ -56,12 +56,12 @@
       p: [{ c: 1, f: 'CaCl₂', s: 'suda', sp: ['Ca2+', 'Cl-'], m: 'solution' }, { c: 1, f: 'H₂O', s: 's', sp: ['H2O'], m: 'solution' }, { c: 1, f: 'CO₂', s: 'g', sp: ['CO2'], m: 'gas' }]
     },
     track: [{ el: 'C', from: 'CaCO3(k)', name: 'karbon' }, { el: 'Cl', from: 'Cl-', name: 'klor', spectator: true }],
-    quiz: { q: 'Mermer yüzeyinden çıkan kabarcıkları hangi tanecikler oluşturur?', ans: 'CO2' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin kabarcıklar hangi gazın oluşumuyla uyumludur?', ans: 'CO2' }
   });
 
   def({
     id: 'na2co3_hcl',
-    assume: 'Asidin yeterli olduğu varsayılır. Asit az olursa karbonat iyonu önce hidrojen karbonata (HCO₃⁻) dönüşür ve gaz çıkışı azalır.',
+    assume: 'Tepkime için yeterli miktarda asit bulunduğu kabul edilir. Asit az olursa karbonat iyonu önce hidrojen karbonata (HCO₃⁻) dönüşür ve gaz çıkışı azalır.',
     conc: 'Seyreltik çözelti',
     safety: 'Hidroklorik asit seyreltikken göz ve cildi tahriş edebilir; derişikken ciddi yanık yapar. Sodyum karbonat gözü tahriş eder. Köpüklenme olabileceği için kap yarıdan fazla doldurulmaz.',
     name: 'Sodyum karbonat + Hidroklorik asit',
@@ -79,7 +79,7 @@
       p: [{ c: 2, f: 'NaCl', s: 'suda', sp: ['Na+', 'Cl-'], m: 'solution' }, { c: 1, f: 'H₂O', s: 's', sp: ['H2O'], m: 'solution' }, { c: 1, f: 'CO₂', s: 'g', sp: ['CO2'], m: 'gas' }]
     },
     track: [{ el: 'C', from: 'CO3 2-', name: 'karbon' }, { el: 'Na', from: 'Na+', name: 'sodyum', spectator: true }],
-    quiz: { q: 'Kapta gördüğün kabarcıkları hangi tanecikler oluşturur?', ans: 'CO2' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin kabarcıklar hangi gazın oluşumuyla uyumludur?', ans: 'CO2' }
   });
 
   def({
@@ -108,7 +108,7 @@
       p: [{ c: 2, f: 'H₂O', s: 's', sp: ['H2O'], m: 'solution' }, { c: 1, f: 'O₂', s: 'g', sp: ['O2'], m: 'gas' }]
     },
     track: [{ el: 'H', from: 'H2O2', name: 'hidrojen' }, { el: 'K', from: 'K+', name: 'potasyum', spectator: true }],
-    quiz: { q: 'Kabarcıklardaki gazı hangi tanecikler oluşturur?', ans: 'O2' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin kabarcıklar hangi gazın oluşumuyla uyumludur?', ans: 'O2' }
   });
 
   /* ---------------- ISI DEĞİŞİMİ / DUMAN ---------------- */
@@ -132,7 +132,7 @@
       p: [{ c: 1, f: 'NaCl', s: 'suda', sp: ['Na+', 'Cl-'], m: 'solution' }, { c: 1, f: 'H₂O', s: 's', sp: ['H2O'], m: 'heat' }]
     },
     track: [{ el: 'O', from: 'OH-', name: 'oksijen' }, { el: 'Na', from: 'Na+', name: 'sodyum', spectator: true }],
-    quiz: { q: 'Sıcaklık artışına yol açan değişimde hangi tanecik oluşur?', ans: 'H2O' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin sıcaklık artışı hangi taneciğin oluşumuyla uyumludur?', ans: 'H2O' }
   });
 
   def({
@@ -166,13 +166,13 @@
       p: [{ c: 1, f: 'NH₄Cl', s: 'k', sp: ['NH4Cl(k)'], m: 'smoke' }]
     },
     track: [{ el: 'H', from: 'HCl', name: 'hidrojen (HCl molekülündeki)' }, { el: 'N', from: 'NH3', name: 'azot' }],
-    quiz: { q: 'Kabın ağzındaki beyaz dumanı hangi tanecik oluşturur?', ans: 'NH4Cl(k)' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin beyaz duman hangi maddenin oluşumuyla uyumludur?', ans: 'NH4Cl(k)' }
   });
 
   /* ---------------- ÇÖKELEK ---------------- */
   def({
     id: 'pbno32_ki',
-    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek kabul edilir.',
     virtual: true, // öğrenci gerçek ortamda kendisi yapmaz
     safety: 'Kurşun bileşikleri seyreltik çözeltide de zehirlidir ve kurşun vücutta birikir. Bu deneyi gerçek ortamda kendin yapma. Ağır metal içeren atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Kurşun(II) nitrat + Potasyum iyodür',
@@ -190,12 +190,12 @@
       p: [{ c: 1, f: 'PbI₂', s: 'k', sp: ['PbI2(k)'], m: 'solid' }, { c: 2, f: 'KNO₃', s: 'suda', sp: ['K+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'Pb', from: 'Pb2+', name: 'kurşun' }, { el: 'K', from: 'K+', name: 'potasyum', spectator: true }],
-    quiz: { q: 'Kabın dibinde biriken sarı katıyı hangi tanecik oluşturur?', ans: 'PbI2(k)' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin sarı çökelek hangi maddenin oluşumuyla uyumludur?', ans: 'PbI2(k)' }
   });
 
   def({
     id: 'agno3_hcl',
-    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek kabul edilir.',
     conc: 'Seyreltik çözelti',
     safety: 'Gümüş nitrat seyreltikken de ciltte koyu leke bırakır ve gözü tahriş eder; derişikken yakıcıdır. Hidroklorik asit seyreltikken göz ve cildi tahriş edebilir; derişikken ciddi yanık yapar. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Gümüş nitrat + Hidroklorik asit',
@@ -213,12 +213,12 @@
       p: [{ c: 1, f: 'AgCl', s: 'k', sp: ['AgCl(k)'], m: 'solid' }, { c: 1, f: 'HNO₃', s: 'suda', sp: ['H+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'Ag', from: 'Ag+', name: 'gümüş' }, { el: 'N', from: 'NO3-', name: 'azot', spectator: true }],
-    quiz: { q: 'Beyaz katıyı (çökeleği) hangi tanecik oluşturur?', ans: 'AgCl(k)' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin beyaz çökelek hangi maddenin oluşumuyla uyumludur?', ans: 'AgCl(k)' }
   });
 
   def({
     id: 'cuno32_naoh',
-    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek kabul edilir.',
     conc: 'Seyreltik çözelti',
     safety: 'Bakır(II) nitrat yutulursa zararlıdır ve gözü tahriş eder; derişimi arttıkça risk büyür. Sodyum hidroksit seyreltikken tahriş eder; derişimi arttıkça ağır yanık ve kalıcı göz hasarı yapar. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Bakır(II) nitrat + Sodyum hidroksit',
@@ -236,12 +236,12 @@
       p: [{ c: 1, f: 'Cu(OH)₂', s: 'k', sp: ['Cu(OH)2(k)'], m: 'solid' }, { c: 2, f: 'NaNO₃', s: 'suda', sp: ['Na+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'Cu', from: 'Cu2+', name: 'bakır' }, { el: 'Na', from: 'Na+', name: 'sodyum', spectator: true }],
-    quiz: { q: 'Dipte biriken açık mavi katıyı hangi tanecik oluşturur?', ans: 'Cu(OH)2(k)' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin açık mavi çökelek hangi maddenin oluşumuyla uyumludur?', ans: 'Cu(OH)2(k)' }
   });
 
   def({
     id: 'cacl2_na2co3',
-    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek kabul edilir.',
     conc: 'Seyreltik çözelti',
     safety: 'Kalsiyum klorür ve sodyum karbonat çözeltileri gözü tahriş eder; derişim arttıkça tahriş artar. Deneyden sonra eller yıkanır.',
     name: 'Kalsiyum klorür + Sodyum karbonat',
@@ -259,12 +259,12 @@
       p: [{ c: 1, f: 'CaCO₃', s: 'k', sp: ['CaCO3(k)'], m: 'solid' }, { c: 2, f: 'NaCl', s: 'suda', sp: ['Na+', 'Cl-'], m: 'solution' }]
     },
     track: [{ el: 'Ca', from: 'Ca2+', name: 'kalsiyum' }, { el: 'Cl', from: 'Cl-', name: 'klor', spectator: true }],
-    quiz: { q: 'Beyaz katıyı (çökeleği) hangi tanecik oluşturur?', ans: 'CaCO3(k)' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin beyaz çökelek hangi maddenin oluşumuyla uyumludur?', ans: 'CaCO3(k)' }
   });
 
   def({
     id: 'agno3_ki',
-    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek kabul edilir.',
     conc: 'Seyreltik çözelti',
     safety: 'Gümüş nitrat seyreltikken de ciltte koyu leke bırakır ve gözü tahriş eder; derişikken yakıcıdır. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Gümüş nitrat + Potasyum iyodür',
@@ -282,12 +282,12 @@
       p: [{ c: 1, f: 'AgI', s: 'k', sp: ['AgI(k)'], m: 'solid' }, { c: 1, f: 'KNO₃', s: 'suda', sp: ['K+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'I', from: 'I-', name: 'iyot' }, { el: 'K', from: 'K+', name: 'potasyum', spectator: true }],
-    quiz: { q: 'Açık sarı katıyı (çökeleği) hangi tanecik oluşturur?', ans: 'AgI(k)' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin açık sarı çökelek hangi maddenin oluşumuyla uyumludur?', ans: 'AgI(k)' }
   });
 
   def({
     id: 'cuno32_na2co3',
-    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek varsayılır.',
+    assume: 'Çözeltilerin derişimi çökelek oluşacak kadar yüksek kabul edilir.',
     conc: 'Seyreltik çözelti',
     safety: 'Bakır(II) nitrat yutulursa zararlıdır ve gözü tahriş eder; derişimi arttıkça risk büyür. Sodyum karbonat gözü tahriş eder. Atıklar lavaboya dökülmez, ayrı atık kabında toplanır.',
     name: 'Bakır(II) nitrat + Sodyum karbonat',
@@ -310,7 +310,7 @@
       p: [{ c: 1, f: 'CuCO₃', s: 'k', sp: ['CuCO3(k)'], m: 'solid' }, { c: 2, f: 'NaNO₃', s: 'suda', sp: ['Na+', 'NO3-'], m: 'solution' }]
     },
     track: [{ el: 'Cu', from: 'Cu2+', name: 'bakır' }, { el: 'Na', from: 'Na+', name: 'sodyum', spectator: true }],
-    quiz: { q: 'Turkuaz katı bu modelde hangi tanecikle gösterilir?', ans: 'CuCO3(k)' }
+    quiz: { q: 'Verilen denklem ve tanecik modeliyle ilişkilendirdiğinde gözlediğin turkuaz çökelek bu modelde hangi maddeyle gösterilir?', ans: 'CuCO3(k)' }
   });
 
   /* Tür → tepkimedeki madde adı eşleşmesi (2. düzey ipucu için) */
@@ -327,7 +327,7 @@
   /* Aşama 7: bozuk modeller. sample: örnek yanıtın modele özgü bölümü · ask: yanıtta değinilmemişse sorulan modele özgü sorular [soru, değinildiğini gösteren sözler] */
   T.BROKEN = {
     caco3_hcl: {
-      reaction: 'caco3_hcl',
+      reaction: 'caco3_hcl', goz: 'gaz kabarcıkları', // açık uçlu sorudaki gözlem
       rub: ['HCl molekülü veya CaCl₂(k) gibi somut kusurlar doğru belirlenmiş.', 'H 1 → 2 veya Cl 1 → 2 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', 'Toplam yükün ilk modelde de 0 → 0 olduğu, hatanın başka ölçütlerde bulunduğu açıklanmış.', 'Sulu H⁺, Cl⁻ ve Ca²⁺ iyonları, CaCO₃ örgüsü ve seyirci Cl⁻ bağlama uygun açıklanmış.', 'Kabarcık gözlemi ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'CaCO3(k)': 1, 'HCl': 1 },
       after: { 'CaCl2(k)': 1, 'H2O': 1, 'CO2': 1 },
@@ -337,17 +337,17 @@
       ask: [['HCl ve CaCl₂’yi niçin ayrı iyonlarla gösterdin?', /iyon|çözün|elektrolit/], ['Gördüğün kabarcıklar modeldeki hangi ürünle ilişkili?', /kabarc|co2|karbon ?dioksit|gaz/]]
     },
     cacl2_na2co3: {
-      reaction: 'cacl2_na2co3',
+      reaction: 'cacl2_na2co3', goz: 'beyaz çökelek', // açık uçlu sorudaki gözlem
       rub: ['CaCl₂(k), eksik iyonlar veya NaCl(k) gibi somut kusurlar doğru belirlenmiş.', 'Cl 2 → 1 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', '−1 → 0 hatası ve düzeltilmiş modelin 0 → 0 sonucu açıklanmış.', 'Sulu iyonlar, CaCO₃ örgüsü ve seyirci iyonlar bağlama uygun açıklanmış.', 'Beyaz çökelek ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'CaCl2(k)': 1, 'Na+': 1, 'CO3 2-': 1 },
       after: { 'CaCO3(k)': 1, 'NaCl(k)': 1 },
       story: 'Bir öğrenci <b>kalsiyum klorür + sodyum karbonat</b> tepkimesi için bu modeli oluşturmuş. Deneyde iki çözelti karışınca beyaz bir çökelek oluşmuştu.',
       // yanılgı: seyirci iyonlar da çöker, çözünmüş tuz kristaldir
       sample: 'İlk modelde Cl sayısı 2’den 1’e düşüyor, toplam yük −1’den 0’a değişiyordu. İki sulu tuzu tepkime oranına uygun olarak Ca²⁺, 2Cl⁻, 2Na⁺ ve CO₃²⁻ ile gösterdim. Beyaz çökelek gözlemi CaCO₃(k) oluşumuyla uyumludur. Na⁺ ve Cl⁻ çözeltide kaldı.',
-      ask: [['CaCl₂ ve NaCl’yi niçin ayrı iyonlarla gösterdin?', /(cacl2|nacl|tuz|klorür)[^.!?]*(iyon|çözün|elektrolit|sulu|ca2\+)|(iyon|çözün|elektrolit|sulu|ca2\+)[^.!?]*(cacl2|nacl|tuz|klorür)/], ['Beyaz çökelek hangi taneciği/örgüyü destekliyor?', /çökel|caco3|kalsiyum karbonat/]]
+      ask: [['CaCl₂ ve NaCl’yi niçin ayrı iyonlarla gösterdin?', /(cacl2|nacl|tuz|klorür)[^.!?]*(iyon|çözün|elektrolit|sulu|ca2\+)|(iyon|çözün|elektrolit|sulu|ca2\+)[^.!?]*(cacl2|nacl|tuz|klorür)/], ['Beyaz çökelek hangi iyon örgüsünü destekliyor?', /çökel|caco3|kalsiyum karbonat/]]
     },
     h2o2_ki: {
-      reaction: 'h2o2_ki',
+      reaction: 'h2o2_ki', goz: 'köpük', // açık uçlu sorudaki gözlem
       rub: ['Eksik H₂O₂ veya kaybolan K⁺ ve I⁻ gibi somut kusurlar doğru belirlenmiş.', 'O 2 → 4 veya I 1 → 0 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', 'Toplam yükün ilk modelde de 0 → 0 olduğu, hatanın başka ölçütlerde bulunduğu açıklanmış.', 'H₂O₂ molekülü, katalizör I⁻ ve seyirci K⁺ bağlama uygun açıklanmış.', 'Köpük gözlemi ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'H2O2': 1, 'K+': 1, 'I-': 1 },
       after: { 'H2O': 2, 'O2': 1 },
@@ -357,7 +357,7 @@
       ask: [['K⁺ ve I⁻ tepkimeden sonra niçin modelde olmalı?', /katalizör|harcanma|seyirci|ki |potasyum|iyodür|iyot/], ['Gördüğün köpük modeldeki hangi ürünle ilişkili?', /köpü|kabarc|o2(?! ?2)|oksijen gaz|gaz/]]
     },
     pbno32_ki: {
-      reaction: 'pbno32_ki',
+      reaction: 'pbno32_ki', goz: 'sarı çökelek', // açık uçlu sorudaki gözlem
       rub: ['Eksik I⁻ gibi somut kusur doğru belirlenmiş.', 'I 1 → 2 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', '0 → −1 hatası ve düzeltilmiş modelin 0 → 0 sonucu açıklanmış.', 'Sulu iyonlar, PbI₂ örgüsü ve seyirci iyonlar bağlama uygun açıklanmış.', 'Sarı çökelek ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'Pb2+': 1, 'NO3-': 2, 'K+': 1, 'I-': 1 },
       after: { 'PbI2(k)': 1, 'K+': 1, 'NO3-': 2 },
@@ -367,7 +367,7 @@
       ask: [['K⁺ ve I⁻ sayısını niçin değiştirdin?', /(iki|2) ?[iı]|1:2|oran|formül birim|iyodür sayı|iyot sayı/], ['Sarı çökelek hangi örgüyü destekliyor?', /çökel|pbi2|kurşun(\(ii\))? iyodür/]]
     },
     nh3_hcl: {
-      reaction: 'nh3_hcl',
+      reaction: 'nh3_hcl', goz: 'beyaz duman', konu: 'oluşan yeni madde', // açık uçlu sorudaki gözlem
       rub: ['Yeni madde oluşmaması gibi somut kusur doğru belirlenmiş.', 'Atom sayılarının ilk modelde de eşit olduğu, bunun tek başına yetmediği açıklanmış.', 'Toplam yükün ilk modelde de 0 → 0 olduğu, hatanın başka ölçütlerde bulunduğu açıklanmış.', 'NH₃ ve HCl molekülleri ile NH₄Cl örgüsü bağlama uygun açıklanmış.', 'Beyaz duman ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'NH3': 1, 'HCl': 1 },
       after: { 'NH3': 1, 'HCl': 1 },
@@ -377,7 +377,7 @@
       ask: [['Atom sayıları eşitken model niçin yine yanlıştı?', /değişme|aynı kal|tepkime (olma|gerçekleşme)|yeni (madde|tanecik)|nh4cl|amonyum/], ['Beyaz duman hangi yeni maddeyi destekliyor?', /duman|nh4cl|amonyum/]]
     },
     hcl_naoh: {
-      reaction: 'hcl_naoh',
+      reaction: 'hcl_naoh', goz: 'sıcaklık artışı', // açık uçlu sorudaki gözlem
       rub: ['Ürünlerde eksik H₂O gibi somut kusur doğru belirlenmiş.', 'H 2 → 0 veya O 1 → 0 gibi somut örnekle ve düzeltme sonrası eşitlikle gerekçelendirilmiş.', 'Toplam yükün ilk modelde de 0 → 0 olduğu, hatanın başka ölçütlerde bulunduğu açıklanmış.', 'Sulu H⁺ ve OH⁻ iyonları, H₂O molekülü ve seyirci iyonlar bağlama uygun açıklanmış.', 'Sıcaklık artışı ve model ölçütleriyle hangi değişikliğin niçin yapıldığı gerekçelendirilmiş.'],
       before: { 'H+': 1, 'Cl-': 1, 'Na+': 1, 'OH-': 1 },
       after: { 'Na+': 1, 'Cl-': 1 },

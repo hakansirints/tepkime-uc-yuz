@@ -232,7 +232,7 @@
       c.mount();
       // verilen kartın etrafında mavi vurgu çerçevesi yok (kullanıcı isteği)
       this.taskBar(null, `${i + 1}. verilen · ${NM[k]}: ${focus(t, k)}`,
-        k === 'mac' ? '<b>Önce / Sonra</b> düğmeleriyle kabın iki hâline bak. Bitince alttaki düğmeye bas.' : 'İnceleyince alttaki düğmeye bas.');
+        k === 'mac' ? '<b>Tepkime öncesi / sonrası</b> düğmeleriyle kabın iki hâline bak. Bitince alttaki düğmeye bas.' : 'İnceleyince alttaki düğmeye bas.');
       const oth = g.find((x) => x !== k && x !== t.miss && !this.seen[x]);
       const btn = h('button.btn.primary.pulse', { type: 'button', text: oth ? `İnceledim · sıradaki: ${NM[oth]}\u00a0→` : done ? 'Ürettiğine dön\u00a0→' : 'İnceledim · “?” kutusuna geç\u00a0→' });
       btn.addEventListener('click', () => { this.solo = null; this.markSeen(k); });
@@ -252,7 +252,7 @@
       const all = g.every((k) => this.seen[k]);
       const btn = h('button.btn.primary.pulse', { type: 'button', text: done ? 'Ürettiğine dön\u00a0→' : all ? '“?” kutusuna geç\u00a0→' : 'İkisini inceledim · “?” kutusuna geç\u00a0→' });
       btn.addEventListener('click', () => { g.forEach((k) => { this.seen[k] = true; }); this.solo = null; this.nav(t.miss); });
-      M.appendChild(h('div.s6-foot', null, h('div.s6-msg', { html: g.includes('mac') ? '<b>Önce / Sonra</b> düğmeleriyle kabın iki hâline bak.' : '' }), btn));
+      M.appendChild(h('div.s6-foot', null, h('div.s6-msg', { html: g.includes('mac') ? '<b>Tepkime öncesi / sonrası</b> düğmeleriyle kabın iki hâline bak.' : '' }), btn));
     },
     /** Görev bitmişse "?" kutusunda öğrencinin ürettiği gösterim */
     viewMade(t, r) {
@@ -347,6 +347,11 @@
       this.renderStrip();
       return rec;
     },
+    /** Gerekçe kaydı (tahmin / model denemelerinden ayrı): ger = { ilk seçim, n deneme, ok } */
+    gerYaz(key, text, ok) {
+      const rec = S.data.tasks6[key], g = rec.ger && !rec.ger.ok ? rec.ger : { ilk: text, n: 0, ok: false };
+      g.n++; g.ok = ok; rec.ger = g; S.save();
+    },
     /** Görev cümlesi (içeriğin üstünde) ve çalışılacak alanın çerçevesi */
     taskBar(target, text, hint) {
       this._tb = { target, text, hint };
@@ -406,8 +411,8 @@
       let tg = null;
       if (withToggle) {
         tg = h('div.target-switch.s5-ms', null,
-          h('button.btn.sm.ghost', { 'data-s': 'before', text: 'Önce' }),
-          h('button.btn.sm.ghost.on', { 'data-s': 'after', text: 'Sonra' }));
+          h('button.btn.sm.ghost', { 'data-s': 'before', text: 'Tepkime öncesi' }),
+          h('button.btn.sm.ghost.on', { 'data-s': 'after', text: 'Tepkime sonrası' }));
         col.appendChild(tg);
       }
       col.appendChild(el);
@@ -595,6 +600,7 @@
           const b = h('button.opt', { type: 'button', text: o[0] });
           b.addEventListener('click', () => {
             opts.querySelectorAll('.opt').forEach((x) => x.classList.remove('wrong'));
+            this.gerYaz('micro', o[0], !o[1]);
             if (o[1]) { void b.offsetWidth; b.classList.add('wrong'); T.Audio.error(); setMsg('warn', '<b>✗ Tekrar düşün.</b> ' + o[1]); return; }
             T.Audio.success(); box.remove(); finish();
           });
@@ -771,7 +777,8 @@
        Renk denklemden ve modelden çıkarılamaz: istenmez, yanlış yazılırsa da yanıt geçer; gerçek renk sonuçta gösterilir.
        İki farklı yanlış yanıttan sonra "Seçeneklerden seç" açılır; kimse takılı kalmaz.
        Kayıt: yz yazarak, sc seçenekle deneme sayısı; yol = 'kendi' (ilk cümlesi doğru) · 'ipucu' (ipucundan sonra kendi
-       cümlesiyle) · 'secenek' (seçenekleri açtıktan sonra). Özet ve rapor bunu T.predictNote ile yazar. */
+       cümlesiyle) · 'secenek' (seçenekleri açtıktan sonra). Özet ve rapor bunu T.predictNote ile yazar.
+       Doğru tahminden (td) sonra gerekçe ayrı sorulur ve ayrı saklanır (ger); görev gerekçeyle tamamlanır. */
     predictCheck(text, r) {
       const ev = r.evidence || { need: [], wrong: [] }, type = r.obs.type;
       const pos = (spec) => spec.split('|').some((g) => T.Eval.mention(text, g) === 'pos');
@@ -829,10 +836,49 @@
         T.Audio.success();
         const qf = A.querySelector('.s6-qfoot'); if (qf) qf.remove();
         fb.innerHTML = '';
-        fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Doğru tahmin</b>' + msg }));
+        fb.appendChild(h('div.feedback.ok', { html: '<b>✓ Tahmin ve gerekçe doğru</b>' + msg }));
         showResult();
         ilerle();
       };
+      const sonuc = () => { const m = S.data.tasks6.macro, x = m.yol !== 'secenek' && this.predictCheck(m.text || '', r).color === 'x'; return solid ? this.colorNote(r, x) : 'Modelde ve denklemde gördüğünü kapta gözlenecek değişime çevirdin.'; };
+      /** Doğru tahminden sonra gerekçe ayrı sorulur. Renk burada söylenmez; sonuçta gözlem olarak verilir. */
+      const askReason = () => {
+        const k = T.eqTerms(r).find((t) => t.side === 'p' && t.s === 'k'), m = S.data.tasks6.macro;
+        const bitti = () => { m.ok = true; S.save(); this.renderTabs(); success(sonuc()); };
+        if (!k) { bitti(); return; }
+        const qf = A.querySelector('.s6-qfoot'); if (qf) qf.remove();
+        this.taskBar(q.box, 'Tahminin doğru! Son adım: nedenini seç', '');
+        this.askEl.classList.add('ok');
+        const soz = m.yol !== 'secenek' ? (m.text || '').trim() : '';
+        const opts = h('div.opt-list.s6-opts', { role: 'group', 'aria-label': 'Gerekçe seçenekleri' });
+        q.box.innerHTML = ''; fb.innerHTML = '';
+        q.box.classList.add('s6-pred');
+        q.box.append(
+          h('div.rep-h.macro.s6q', null, h('b', { text: 'Makroskobik' })),
+          h('div.s6-tah', null, h('b', { text: '✓ Doğru tahmin' }), soz ? h('span', { text: '“' + (soz.length > 90 ? soz.slice(0, 88) + '…' : soz) + '”' }) : null),
+          h('div.s6-qt', { text: 'Denklemdeki (k) hâl simgesi tahminini nasıl destekler?' }), opts, fb);
+        T.shuffleSeed([
+          [`${k.f} ürününün katı hâlde oluştuğunu gösterir.`],
+          [`${k.f} ürününün çözünmüş hâlde kaldığını gösterir.`, 'Çözünmüş maddeler denklemde <b>(suda)</b> ile yazılır.'],
+          [`${k.f} ürününün hangi renkte olduğunu gösterir.`, 'Hâl simgesi renk bilgisi vermez. Renk gözlemle öğrenilir.']
+        ], r.no + 5).forEach((o) => {
+          const b = h('button.opt', { type: 'button', text: o[0] });
+          b.addEventListener('click', () => {
+            opts.querySelectorAll('.opt').forEach((x) => x.classList.remove('wrong'));
+            this.gerYaz('macro', o[0], !o[1]);
+            if (!o[1]) { bitti(); return; }
+            void b.offsetWidth; b.classList.add('wrong'); T.Audio.error();
+            fb.innerHTML = '';
+            fb.appendChild(h('div.feedback.warn', { html: '<b>Tekrar düşün</b>' + o[1] }));
+            this.reveal(fb);
+          });
+          opts.appendChild(b);
+        });
+        // kart kısaysa (yatay telefon): soru görünür kalsın, seçenekler altında kaydırılır
+        if (q.box.scrollHeight > q.box.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(q.box).overflowY)) setTimeout(() => { const s = q.box.querySelector('.s6-qt'); if (s) q.box.scrollTop += s.getBoundingClientRect().top - q.box.getBoundingClientRect().top - 8; }, 80);
+        else this.reveal(opts);
+      };
+      if (rec0 && rec0.td && !rec0.ok && rec0.id === r.id) { askReason(); return; }
       // daha önce doğru yapıldıysa sonucu göster
       if (rec0 && rec0.ok && rec0.id === r.id) {
         this.taskBar(q.box, 'Gözlem tahmini tamam', `Tahminin doğruydu.`);
@@ -845,7 +891,7 @@
         `Tanecik modeli ve denklem verildi. Bu iki çözelti karışınca kapta ne görürsün? Yaz ve <b>Tahminimi kontrol et</b>.`);
       q.box.innerHTML = '';
       q.box.classList.add('s6-pred');
-      const ta = h('textarea.s6-ta', { rows: 3, placeholder: 'Kapta ne görürsün? Bunu modelin ya da denklemin neresinden anladın?', 'aria-label': 'Gözlem tahminin' });
+      const ta = h('textarea.s6-ta', { rows: 3, placeholder: 'Karışınca kapta ne oluşur? Bir cümleyle yaz.', 'aria-label': 'Gözlem tahminin' });
       if (rec0 && rec0.id === r.id && rec0.text) ta.value = rec0.text;
       ta.addEventListener('input', () => {
         const rc = S.data.tasks6.macro && S.data.tasks6.macro.id === r.id ? S.data.tasks6.macro : { id: r.id, tries: 0, ok: false };
@@ -883,7 +929,8 @@
       };
       // yol kaydı; eski kayıtta (yz yoksa) önceki denemeler yazarak yapılmış sayılır
       const say = (ok, sec) => {
-        const rec = this.record(ok);
+        const rec = this.record(false); // görev, gerekçe de doğru seçilince tamamlanır
+        if (ok) rec.td = true;
         if (rec.yz == null) rec.yz = rec.tries - 1;
         if (sec) rec.sc = (rec.sc || 0) + 1; else rec.yz++;
         if (ok) rec.yol = sec || rec.gor ? 'secenek' : rec.yz > 1 ? 'ipucu' : 'kendi';
@@ -910,7 +957,7 @@
         renderCrit(res);
         const rec = say(res.pass);
         rec.text = ta.value; rec.last = nt; S.save();
-        if (res.pass) { success(solid ? this.colorNote(r, res.color === 'x') : 'Modelde ve denklemde gördüğünü kapta gözlenecek değişime çevirdin.'); return; }
+        if (res.pass) { T.Audio.success(); askReason(); return; }
         T.Audio.error();
         const msg = KIND_HINT[type] || 'Modelde tepkime öncesi ve sonrası aynı mı? Yeni bir tür oluşuyor mu?';
         fb.appendChild(h('div.feedback.warn', { html: '<b>Tekrar düşün</b>' + msg }));
@@ -927,7 +974,7 @@
           optWrap.querySelectorAll('.opt').forEach((x) => x.classList.remove('wrong'));
           const ok = txt === right;
           say(ok, true);
-          if (ok) { success(this.colorNote(r) || 'Modelde ve denklemde gördüğünü kapta gözlenecek değişime çevirdin.'); return; }
+          if (ok) { T.Audio.success(); askReason(); return; }
           b.classList.add('wrong'); T.Audio.error();
         });
         optWrap.appendChild(b);
@@ -973,7 +1020,7 @@
       ps.forEach((t, i) => fill.appendChild(i ? glue('span.eq-op', '+', t) : glue('span.eq-arrow', '→', t)));
       q.box.appendChild(fill);
       q.box.appendChild(h('div.legend', { html: '(k) katı · (s) sıvı · (g) gaz · (suda) sulu çözelti' }));
-      if (r.assume) q.box.appendChild(h('p.s6-cn', { html: '<b>Varsayım:</b> ' + r.assume.split(/(?<=\.)\s+/)[0] }));
+      if (r.assume) q.box.appendChild(h('p.s6-cn', { text: r.assume.split(/(?<=\.)\s+/)[0] }));
       const chk = h('button.btn.primary.block', { text: '✓ Denklemi kontrol et' });
       const fb = h('div');
       q.box.appendChild(chk);
@@ -1053,6 +1100,8 @@
     if (rec.yol === 'ipucu') return `<strong>ipucuyla</strong> (${rec.yz}. cümlesinde)`;
     return rec.sc ? `<strong>seçeneklerle</strong> (yazarak ${rec.yz}, seçenekle ${rec.sc} deneme)` : `<strong>seçenekleri gördükten sonra</strong> (${rec.yz}. cümlesinde)`;
   };
+  /** Gerekçenin nasıl bulunduğu (özet ve rapor); eski kayıtta yok → '' */
+  T.gerNote = (rec) => (rec && rec.ger && rec.ger.ok ? (rec.ger.n > 1 ? `<strong>${rec.ger.n}. denemede</strong> doğru` : '<strong>ilk denemede</strong> doğru') : '');
   T.Stage6 = Stage6;
 })(window.TUY);
 

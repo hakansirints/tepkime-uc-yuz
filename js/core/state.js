@@ -7,7 +7,7 @@
   const STAGES = [
     { n: 1, key: 'gozlem', short: 'Gözlem' },
     { n: 2, key: 'modelle', short: 'Modelini oluştur' },
-    { n: 3, key: 'atom', short: 'Atom takibi' },
+    { n: 3, key: 'atom', short: 'Atom ve iyon takibi' },
     { n: 4, key: 'test', short: 'Modeli sına' },
     { n: 5, key: 'uc', short: 'Üç gösterim' },
     { n: 6, key: 'temsil', short: 'Gösterimler arasında geçiş yap' },

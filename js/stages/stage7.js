@@ -54,9 +54,10 @@
     ['Atom sayısını toplam olarak karşılaştırıyordum.', '7. aşamada Cl 2 → 1, yük −1 → 0.', 'Her atom türünü ve toplam yükü ayrı kontrol ettim.']
   ];
   const V = () => T.Viewer;
-  /* Öğretmen şablonundaki açık uçlu soru (sözcüğü sözcüğüne) */
-  const IDEAS_ORDER = (ev) => ev.hits.concat(ev.missing).sort((a, b) => ['tür', 'sayı', 'korun', 'iyon'].indexOf(a.key) - ['tür', 'sayı', 'korun', 'iyon'].indexOf(b.key));
-  const QUESTION = 'Modelde yaptığınız düzeltmelerin, kimyasal tepkimelerde atom türlerinin ve atom sayılarının korunması açısından neden gerekli olduğunu açıklayınız.';
+  /* Öğretmenin açık uçlu sorusu (29.12.2026 raporu, CaCl₂ + Na₂CO₃ modeli için sözcüğü sözcüğüne); gözlem, hatalı modelin tepkimesine göre değişir */
+  const IDEA_KEYS = ['tür', 'sayı', 'korun', 'yük', 'iyon', 'gözlem'];
+  const IDEAS_ORDER = (ev) => ev.hits.concat(ev.missing).sort((a, b) => IDEA_KEYS.indexOf(a.key) - IDEA_KEYS.indexOf(b.key));
+  const question = (B) => `Modelde yaptığın düzeltmeleri atom türü ve sayısının korunması, toplam yük, ${B.konu || 'çözeltideki iyonlar'} ve ${B.goz} gözlemiyle ilişkilendirerek açıkla.`;
   const SIDES = ['before', 'after'];
   const clone = (m) => ({ before: Object.assign({}, m.before), after: Object.assign({}, m.after) });
   const rep = (o) => Object.keys(o).filter((s) => o[s] > 0).flatMap((sid) => Array(o[sid]).fill(sid));
@@ -142,8 +143,8 @@
       const r = this.r;
       const el = h('div.mpanel.s7-mp', null, h('div.pempty', { text: '' }));
       const tg = h('div.target-switch.s7-ms', null,
-        h('button.btn.sm.ghost', { type: 'button', 'data-s': 'before', text: 'Önce' }),
-        h('button.btn.sm.ghost.on', { type: 'button', 'data-s': 'after', text: 'Sonra' }));
+        h('button.btn.sm.ghost', { type: 'button', 'data-s': 'before', text: 'Tepkime öncesi' }),
+        h('button.btn.sm.ghost.on', { type: 'button', 'data-s': 'after', text: 'Tepkime sonrası' }));
       const close = h('button.btn.sm', { type: 'button', text: 'Kapat' });
       const ttl = h('b');
       ttl.innerHTML = '<span class="ic">' + EYE + '</span><span>Makroskobik görünüm</span>';
@@ -261,7 +262,7 @@
         if (!mid.isConnected) { midRo.disconnect(); return; }
         midT.textContent = 'Tanecikler etkileşirken';
         if (midT.scrollWidth > midT.clientWidth + 1) midT.textContent = 'Etkileşim';
-        [[cardB, 'Tepkime öncesi', 'Önce'], [cardA, 'Tepkime sonrası', 'Sonra']].forEach(([c, uzun, kisa]) => {
+        [[cardB, 'Tepkime öncesi', 'Öncesi'], [cardA, 'Tepkime sonrası', 'Sonrası']].forEach(([c, uzun, kisa]) => {
           const s = c.querySelector('h4 span'); s.textContent = uzun;
           if (s.scrollWidth > s.clientWidth + 1) s.textContent = kisa;
         });
@@ -464,7 +465,7 @@
       const backB = h('button.btn.ghost', { type: 'button', text: '← Modele dön' });
       backB.addEventListener('click', () => { st.fixed = false; st.phase = 'fix'; S.save(); this.showFix(); });
       const actions = h('div.s7-row', null, h('span.s7-skill', { text: 'Ölçülen beceri: model eleştirme + gerekçelendirme' }), backB, send);
-      const panel = h('div.s7-panel.q', null, h('div.s7-q', { text: QUESTION }), ta, U.chemInput(ta), ideas, fb, actions);
+      const panel = h('div.s7-panel.q', null, h('div.s7-q', { text: question(B) }), ta, U.chemInput(ta), ideas, fb, actions);
       const ex = h('div.s7.ex', null, left, panel);
       body.appendChild(ex);
       // yatay telefonda yönlendirici sorular, öğrencinin kendi modelinin yerinde görünür
@@ -505,7 +506,7 @@
           return;
         }
         T.Audio.success();
-        st.justified = true; S.save();
+        st.justified = true; st.soru = question(B); S.save();
         ex.classList.remove('ask'); place(); window.removeEventListener('resize', place);
         ta.readOnly = true; backB.remove(); send.remove(); panel.classList.add('done');
         setMsg('ok', '<b>✓ Yanıtın kaydedildi.</b> Doğruluğunu öğretmenin değerlendirecek. Yanıtını örnekle karşılaştır.');
@@ -594,12 +595,13 @@
 
       /* --- yolculuk: puan değil, nasıl öğrendiğin --- */
       const tagT = (n, txt, grow) => ({ n, txt, grow });
+      const s5 = T.s5Ozet(d, r);
       const steps = [
         tagT(1, d.obsTeacher ? 'öğretmen bakacak' : d.obsTries > 1 ? d.obsTries + '. deneme' : 'ilk deneme', d.obsTries > 1),
         tagT(2, hints ? hints + ' ipucu' : 'ipucusuz', !!hints),
         tagT(3, d.trackLog.length ? T.trackKinds(r, d.trackLog.length) : 'izlendi', false),
         tagT(4, (d.testRuns || 1) + ' kez', (d.testRuns || 1) > 1),
-        tagT(5, 'eşleşti', false),
+        tagT(5, s5 ? s5.etiket : 'tamamlandı', !!s5 && !s5.tam),
         tagT(6, (tries('micro') + tries('macro') + tries('sym')) > 3 ? 'denedin' : 'hızlı', (tries('micro') + tries('macro') + tries('sym')) > 3),
         tagT(7, 'öğretmende', false)
       ];
@@ -714,10 +716,10 @@
       det.appendChild(h('div.summary-grid', null,
         h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br>' + (T.Stage1.tempNote() ? T.Stage1.tempNote() + '<br>' : '') + '<span class="muted">' + (d.obsTeacher ? 'Öğretmen değerlendirmesi bekliyor' : d.obsTries + ' denemede tamamlandı') + '</span>' }),
         h('div.sum-card', { html: '<b>2 · Modelini oluştur</b>Kullanılan en yüksek destek düzeyi: ' + (hints ? hints + '. düzey' : 'destek kullanılmadı') }),
-        h('div.sum-card', { html: '<b>3 · Atom takibi</b>' + (d.trackLog.length ? d.trackLog.length + ' izleme görevi (' + T.trackKinds(r, d.trackLog.length) + ')' : 'Tamamlandı') }),
+        h('div.sum-card', { html: '<b>3 · Atom ve iyon takibi</b>' + (d.trackLog.length ? d.trackLog.length + ' izleme görevi (' + T.trackKinds(r, d.trackLog.length) + ')' : 'Tamamlandı') }),
         h('div.sum-card', { html: '<b>4 · Modeli sına</b>Model ' + (d.testRuns || 1) + ' kez çalıştırıldı' + (S.modelState() === 'ok' ? '' : '<br>' + MODEL_CHANGED) }),
-        h('div.sum-card', { html: '<b>5 · Üç gösterim</b>Makroskobik, tanecik ve sembolik gösterimler ilişkilendirildi' }),
-        h('div.sum-card', { html: `<b>6 · Gösterimler arasında geçiş yap</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme${T.predictNote(t6.macro) ? '<br>Gözlem tahmini: ' + T.predictNote(t6.macro) : ''}` }),
+        h('div.sum-card', { html: '<b>5 · Üç gösterim</b>' + (s5 ? s5.satir.map((x) => x[0] + ': ' + x[1]).join('<br>') : 'Makroskobik, tanecik ve sembolik gösterimler ilişkilendirildi') }),
+        h('div.sum-card', { html: `<b>6 · Gösterimler arasında geçiş yap</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme${T.gerNote(t6.micro) ? '<br>Model gerekçesi: ' + T.gerNote(t6.micro) : ''}${T.predictNote(t6.macro) ? '<br>Gözlem tahmini: ' + T.predictNote(t6.macro) : ''}${T.gerNote(t6.macro) ? '<br>Tahmin gerekçesi: ' + T.gerNote(t6.macro) : ''}` }),
         h('div.sum-card', { html: '<b>7 · Hatalı modeli geliştir</b>' + esc((d.justification || '').slice(0, 220)) + ((d.justification || '').length > 220 ? '…' : '') })));
       det.appendChild(h('ul.rules', null,
         h('li.pass', { text: 'Göstergeleri gözlemleyip bir tepkime gerçekleşip gerçekleşmediğini diğer verilerle birlikte yorumlarım.' }),
@@ -759,6 +761,7 @@
       const eq = r.eq ? r.eq.r.map(term).join(' + ') + (r.eq.cat ? ' —' + r.eq.cat.f + '→ ' : ' → ') + r.eq.p.map(term).join(' + ') : '';
       const t6 = d.tasks6 || {}, tries = (k) => (t6[k] ? t6[k].tries : 0);
       const broken = this.broken || T.BROKEN[T.BROKEN_FOR[r.id]], oth = otherTests();
+      const s5 = T.s5Ozet(d, r);
       const log = (rec.log || []).filter((x) => x.some((c) => (c || '').trim()));
       const hints = Math.max(d.hintsUsed.before || 0, d.hintsUsed.after || 0);
       const m = d.model || {};
@@ -771,11 +774,11 @@
         <table class="pr-id">${row('Ad Soyad', esc(who) || '&nbsp;')}${row('Sınıf', esc(cls) || '&nbsp;')}${row('Tarih', new Date().toLocaleDateString('tr-TR'))}${row('Tepkime', esc(r.name))}</table>
         <h2>1 · Gözlem</h2><p>“${esc(d.observation || '')}”</p>${T.Stage1.tempNote() ? `<p>${T.Stage1.tempNote()}</p>` : ''}<p class="pr-m">${d.obsTeacher ? '<b>Öğretmen değerlendirmesi bekliyor.</b> Sistem bu gözlemi değerlendiremedi.' : (d.obsTries || 1) + '. denemede kabul edildi.'}</p>
         <h2>2 · Modelini oluştur</h2><p><b>Tepkime öncesi:</b> ${side(m.before)}<br><b>Tepkime sonrası:</b> ${side(m.after)}</p><p class="pr-m">${hints ? 'Kullanılan en yüksek ipucu düzeyi: ' + hints : 'İpucu kullanılmadı'}.</p>
-        <h2>3 · Atom takibi</h2><p>${microTxt}</p>
+        <h2>3 · Atom ve iyon takibi</h2><p>${microTxt}</p>
         <h2>4 · Modeli sına</h2><p>${S.modelState() === 'ok' ? 'Beş ölçüt sağlandı: ' + T.Eval.CRITERIA.map((c) => c.short.toLocaleLowerCase('tr-TR')).join(', ') + '.' : MODEL_CHANGED}</p><p class="pr-m">Model ${d.testRuns || 1} kez çalıştırıldı.</p>${modelHistory() ? `<p class="pr-h">${modelHistory()}</p>` : ''}
-        <h2>5 · Üç gösterim</h2><p class="pr-eq">${eq}</p>${r.simple ? `<p class="pr-m">${r.eq.tag}. ${r.simple}</p>` : ''}
-        <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>${T.predictNote(t6.macro) ? `<p class="pr-m">Gözlem tahmini: ${T.predictNote(t6.macro)}.</p>` : ''}${this.predictRubric(t6.macro)}
-        <h2>7 · Hatalı modeli geliştir: gerekçem</h2><p>${esc(d.justification || '')}</p>
+        <h2>5 · Üç gösterim</h2><p class="pr-eq">${eq}</p>${s5 ? `<p>${s5.satir.map((x) => `<b>${x[0]}:</b> ${x[1]}`).join(' · ')}</p>${s5.gerIlk ? `<p class="pr-m">İlk seçtiği gerekçe: “${s5.gerIlk}”</p>` : ''}` : ''}${r.simple ? `<p class="pr-m">${r.eq.tag}. ${r.simple}</p>` : ''}
+        <h2>6 · Gösterimler arasında geçiş yap</h2><p>Tanecik modeli: ${tries('micro')} · Gözlem tahmini: ${tries('macro')} · Denklem: ${tries('sym')} deneme</p>${T.predictNote(t6.macro) ? `<p class="pr-m">Gözlem tahmini: ${T.predictNote(t6.macro)}.</p>` : ''}${this.predictRubric(t6.macro)}${[['micro', 'Model'], ['macro', 'Tahmin']].map(([k, n]) => (T.gerNote(t6[k]) ? `<p class="pr-m">${n} gerekçesi: ${T.gerNote(t6[k])}.${t6[k].ger.n > 1 ? ` İlk seçtiği: “${esc(t6[k].ger.ilk)}”` : ''}</p>` : '')).join('')}
+        <h2>7 · Hatalı modeli geliştir: gerekçem</h2>${d.s7 && d.s7.soru ? `<p class="pr-m"><b>Soru:</b> ${esc(d.s7.soru)}</p>` : ''}<p>${esc(d.justification || '')}</p>
         <p class="pr-m">Otomatik sözcük eşleşmesi yalnızca ipucudur; yanıtın doğruluğunu öğretmen değerlendirir.</p>
         <table class="pr-rub pr-ana"><tr><th>Ölçüt</th><th>0 — Yetersiz</th><th>1 — Kısmen yeterli</th><th>2 — Yeterli</th></tr>${T.Eval.RUBRIC.map((c, i) => `<tr><td><b>${c[0]}</b></td>${[c[1], c[2], broken.rub[i]].map((x) => `<td>☐ ${x}</td>`).join('')}</tr>`).join('')}<tr><td><b>Toplam</b></td><td colspan="3">…… / 10</td></tr></table>
         <p class="pr-m">Yalnız uzunluğa ya da biçime göre puan vermeyin; aynı anlamı taşıyan farklı ifadeleri kabul edin, her ölçütün kanıtını ayrı arayın.</p>
@@ -792,7 +795,7 @@
       const row = (t) => `<tr><td>${t}</td><td class="c">☐ 0 &nbsp; ☐ 1</td></tr>`;
       return `<p>Öğrencinin cümlesi: “${T.escapeHtml(m.text)}”</p>` + (m.yol === 'secenek'
         ? '<p class="pr-m"><b>Seçenek yardımıyla bulundu; bağımsız açık uçlu yanıt sayılmaz, puanlanmaz.</b></p>'
-        : `<table class="pr-rub pr-ana"><tr><th>Tahmin ölçeği</th><th>Öğretmen</th></tr>${row(solid ? 'Çökelek oluşumunu belirtme' : 'Gözlenecek değişimi belirtme')}${row('Tahmini model/denklemle ilişkilendirme')}${solid ? '<tr><td colspan="2">Renk verisi verilmediği için renk puanlanmaz.</td></tr>' : ''}</table>`);
+        : `<table class="pr-rub pr-ana"><tr><th>Tahmin ölçeği</th><th>Öğretmen</th></tr>${row(solid ? 'Çökelek oluşumunu belirtme' : 'Gözlenecek değişimi belirtme')}${m.ger ? '' : row('Tahmini model/denklemle ilişkilendirme')}${solid ? '<tr><td colspan="2">Renk verisi verilmediği için renk puanlanmaz.</td></tr>' : ''}</table>`);
     },
     cleanup() {
       this.closeMacro();

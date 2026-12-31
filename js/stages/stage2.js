@@ -39,7 +39,7 @@
       this.note = modelNote(r, 2);
       // önceden kurulmuş model için balon çıkmasın: var olan tanecikler görülmüş sayılır
       this._tipSeen = new Set(); this.noteTips(true);
-      this.nextBtn = h('button.btn.primary', { text: 'Modeli kaydet, atom takibine geç\u00a0→' });
+      this.nextBtn = h('button.btn.primary', { text: 'Modeli kaydet, takibe geç\u00a0→' });
       this.nextBtn.addEventListener('click', () => {
         T.App.complete(2);
         T.App.go(3);
@@ -100,6 +100,7 @@
     hplus: '<b>H⁺:</b> Sulu çözeltide H⁺, su molekülleriyle etkileşen hidrojen iyonunu temsil eden kısaltılmış gösterimdir; serbest hidrojen atomu değildir.',
     water: (made) => '<b>Su:</b> Çözücü su tanecikleri sadeleştirme amacıyla gösterilmemiştir.' + (made ? ' Gösterilen su, tepkimede oluşan suyu temsil eder.' : ''),
     scale: '<b>Ölçek:</b> Simge boyutları ölçekli değildir; sayılar denklemdeki en küçük tam sayı oranını temsil eder. Bu oranın tam katı da doğrudur.',
+    color: '<b>Renk:</b> Simge renkleri tanecik türünü ayırt etmek içindir; maddenin gerçek rengini göstermez.',
     anim: '<b>Canlandırma:</b> Bu canlandırma, atomların korunmasını açıklayan olası bir modeldir; tepkimenin gerçek basamaklarını birebir göstermez.'
   };
   function crystalShort(id) {
@@ -146,6 +147,7 @@
     if (has('H+')) li.push(NOTE.hplus);
     li.push(NOTE.water(h2oMade));
     li.push(NOTE.scale);
+    li.push(NOTE.color);
     li.push(NOTE.anim);
     const cr = Object.keys(r.after || {}).concat(Object.keys(r.before || {}), r.pool || []).filter((id) => T.SPECIES[id] && T.SPECIES[id].kind === 'crystal');
     if (cr.length) li.push(crystalShort(cr.find((x) => T.SPECIES[x].precip) || cr[0]));
@@ -154,7 +156,7 @@
     if (gases.length) li.push(gasShort(gases[0]).replace(/^<b>[^<]*<\/b>/, '<b>' + gases.map((g) => T.SPECIES[g].f).join(', ') + ':</b>'));
     if (n > 2) {
       // 6–7. aşamada başka tepkimeler çalışılır: su oluşup oluşmadığını söylemeyen cümle
-      li = [n > 5 ? NOTE.water(false) + ' Modelde su gösteriliyorsa bu, tepkimede oluşan suyu temsil eder.' : NOTE.water(h2oMade), NOTE.scale];
+      li = [n > 5 ? NOTE.water(false) + ' Modelde su gösteriliyorsa bu, tepkimede oluşan suyu temsil eder.' : NOTE.water(h2oMade), NOTE.scale, NOTE.color];
       if (n !== 5) li.push(NOTE.anim); // 5. aşamada canlandırma yok
       if (n < 5 && gases.includes('CO2')) li.push(gasShort('CO2')); // 5. aşamada gösterilmez: ilk soruda gazı ele verir
       if (n < 6 && r.modelNotes) li.push(r.modelNotes[0]); // tepkimenin kendi notu (yan olay, iki olay, çökelek)
@@ -162,7 +164,7 @@
     // kompakt liste: solda etiket, sağda tek açıklama (tanecikle ilgili etiketler mavi, model varsayımları gri)
     const rows = li.map((x) => {
       const m = x.match(/^<b>(.*?):?<\/b>\s*([\s\S]*)$/), k = m ? m[1].replace(/:$/, '') : '', tx = m ? m[2] : x;
-      const gen = /^(Ölçek|Canlandırma|Varsayım|Su)$/.test(k);
+      const gen = /^(Ölçek|Renk|Canlandırma|Varsayım|Su)$/.test(k);
       return `<div class="mn-r"><dt class="${gen ? 'g' : 'p'}"><span>${k || 'ⓘ'}</span></dt><dd>${tx}</dd></div>`;
     }).join('');
     const pop = h('div.mn-pop.mn-v2', { role: 'note', 'aria-label': 'Model hakkında', hidden: true,

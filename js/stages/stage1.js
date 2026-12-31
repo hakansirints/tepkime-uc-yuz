@@ -363,6 +363,9 @@
       const fill = U.$('.ot-fill', el), time = U.$('.ot-time', el), lbl = U.$('.ot-lbl', el);
       const fmt = (s) => { s = Math.round(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
       clearInterval(this._tm);
+      let late = U.$('.ot-son', el);
+      if (!late) { late = U.h('button.ot-son', { type: 'button', text: 'Sonucu göster' }); late.addEventListener('click', () => T.Lab.finishNow()); U.$('.ot-row', el).appendChild(late); }
+      late.hidden = true;
       if (cmd === 'hide') { el.classList.remove('show', 'done'); return; }
       if (cmd === 'done') {
         const dur = T.Lab.obsDuration();
@@ -377,8 +380,10 @@
       el.classList.remove('done');
       el.classList.add('show');
       lbl.textContent = 'Model zamanı';
-      const dur = T.Lab.obsDuration();
+      const dur = T.Lab.obsDuration(), t0 = performance.now();
       const tick = () => {
+        // yavaş cihazda gözlem gecikirse sonuç beklenmeden açılabilir
+        if (late.hidden && T.Lab.state === 'reacting' && !T.Lab.pourAnim && performance.now() - t0 > (dur * 1.3 + 3) * 1000) late.hidden = false;
         const t = (T.Lab.sim && T.Lab.sim.t) || 0;
         fill.style.transform = `scaleX(${Math.min(0.985, t / dur)})`;
         time.textContent = fmt(t * SPEED);
