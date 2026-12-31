@@ -154,6 +154,9 @@
       this.hlRing.scale.setScalar(a.r);
       const lbl = Mol.label(KEY_TEXT[key] || key, { h: 0.016, bg: '#0a84ff', color: '#ffffff' });
       lbl.position.copy(a.pos).add(new THREE.Vector3(0, a.r + 0.016, 0.02));
+      // sıcaklık etiketiyle üst üste gelecekse sola kayar
+      const tl = this.items.tempLabel;
+      if (tl && Math.abs(tl.position.y - lbl.position.y) < (tl.scale.y + lbl.scale.y) / 2) lbl.position.x = Math.min(lbl.position.x, tl.position.x - (tl.scale.x + lbl.scale.x) / 2 - 0.004);
       lbl.userData.noFit = true;
       this.hlLabel = lbl;
       this.root.add(lbl);

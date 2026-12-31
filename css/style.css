@@ -3911,3 +3911,18 @@ html.phone-l.m-typing #iki-oner { display: none; }
 html.phone-l.m-lab #iki-oner { top: calc(var(--tb, 46px) + 8px); bottom: auto; }
 /* yatay telefonda soldaki sekmelerle sağdaki aktarma düğmesinin arasında */
 html.phone-l.m-lab:not(.phone-p) #iki-oner { left: calc(96px + var(--sl)); right: calc(170px + var(--sr)); width: auto; transform: none; }
+/* 7. aşama, kısa dik telefon: tanecik kartları ezilmez; sol alan kayar, "Yeniden çalıştır" hep görünür (stage7.js fitWatch) */
+html.phone-p .s7.dar:not(.ex) > .s7-left { overflow-x: hidden; overflow-y: auto; box-sizing: border-box; padding-right: 26px; } /* sağda kaydırma şeridinin yeri */
+html.phone-p .s7.dar:not(.ex) > .s7-left:has(> .s7-mov), html.phone-p .s7.dar:not(.ex) > .s7-left:has(.s7-card.mid.open) { overflow: hidden; }
+html.phone-p .s7.dar:not(.ex) .s7-trio { flex: 1 0 auto; grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr); }
+html.phone-p .s7.dar:not(.ex) .s7-card.bf, html.phone-p .s7.dar:not(.ex) .s7-card.af { min-height: min-content; }
+html.phone-p .s7.dar:not(.ex) .s7-ions { flex: 1 0 auto; }
+html.phone-p .s7.dar:not(.ex) .s7i { padding: 2px 4px; }
+html.phone-p .s7.dar:not(.ex) .s7i .tg { font-size: 10.5px; padding: 0 5px; }
+html.phone-p .s7.dar:not(.ex) > .s7-panel.fx { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; max-height: 46%; }
+html.phone-p .s7.dar:not(.ex) > .s7-panel.fx > * { grid-column: 1 / -1; }
+html.phone-p .s7.dar:not(.ex) > .s7-panel.fx > .s7-mac { grid-column: 1; width: auto; }
+html.phone-p .s7.dar:not(.ex) > .s7-panel.fx > .s7-csum { grid-column: 2; }
+html.phone-p .s7.dar:not(.ex) .s7-mac .tx small { display: none; }
+html.phone-p .s7.dar:not(.ex) .s7-csum > em { font-size: 0; } html.phone-p .s7.dar:not(.ex) .s7-csum .ar { font-size: 14px; }
+html.phone-p .s7.dar:not(.ex) .s7-link { justify-self: center; }

@@ -21,7 +21,7 @@
       this.side = h('div.side-card.t4-side');
       body.appendChild(h('div.grid-track', null, this.panelEl, this.side));
       V().buyut(this.panelEl, { dikey: false });
-      this.panel = V().addPanel(this.panelEl, { fitPad: 1.08 });
+      this.panel = V().addPanel(this.panelEl, { fitPad: 1.08, altPay: 26 });
       this.panel.onUpdate((dt) => { if (this.rearr) this.rearr.update(dt); });
 
       // A modeli: başlık · tek satır sonuç · kontrol listesi · (kısa açıklama) · tek ana düğme + küçük bağlantı

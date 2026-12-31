@@ -55,7 +55,7 @@
       if (body) {
         const list = [body, ...body.querySelectorAll('*')];
         for (const el of list) {
-          if (el.clientHeight < minH || !scrolls(el)) continue;
+          if (el.clientHeight < (el.classList.contains('s7-left') ? 120 : minH) || !scrolls(el)) continue; // 7. aşama: kısa ekranda da ekleme şeridi aşağıda kalır
           if (!best || el.clientHeight > best.clientHeight) best = el;
         }
       }

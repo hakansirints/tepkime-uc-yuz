@@ -132,6 +132,8 @@
       p.el.querySelectorAll(':scope > .pnote, :scope > .pbtns').forEach((b) => {
         if (b.offsetParent && (b.textContent.trim() || b.classList.contains('cap-band'))) hBot = Math.max(hBot, rect.bottom - b.getBoundingClientRect().top - padB);
       });
+      // kısa dik telefon: en alttaki etiket (ör. NH₄Cl(k)) kartın altında kesilmesin
+      if (p.opts.altPay && rect.height < 300 && de.classList.contains('phone-p')) hBot = Math.max(hBot, p.opts.altPay);
       if (p.el.classList.contains('big')) hBot = Math.max(hBot, 26); // büyütülmüş kartta alt etiket kenara değmesin
       const maxCut = rect.height * (dar ? 0.6 : 0.4);
       hTop = Math.min(hTop, maxCut); hBot = Math.min(hBot, maxCut);

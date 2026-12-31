@@ -117,8 +117,11 @@
       const over = () => [...wrap.querySelectorAll('.s7-ions')].some((g) => g.scrollHeight > g.clientHeight + 1 || g.scrollWidth > g.clientWidth + 1);
       const fit = () => {
         if (!wrap.isConnected) { ro.disconnect(); return; }
-        wrap.classList.remove('sm', 'xs');
+        const L = wrap.querySelector('.s7-left'), y = L ? L.scrollTop : 0;
+        wrap.classList.remove('sm', 'xs', 'dar');
         if (over()) { wrap.classList.add('sm'); if (over()) { wrap.classList.remove('sm'); wrap.classList.add('xs'); } }
+        // kısa dik telefon: en küçük boyda da sığmıyorsa kartlar ezilmez, sol alan kayar (style.css, .s7.dar)
+        if (wrap.classList.contains('xs') && over()) { wrap.classList.add('dar'); if (L) L.scrollTop = y; }
       };
       const ro = new ResizeObserver(fit);
       ro.observe(wrap);
@@ -150,6 +153,7 @@
       ttl.innerHTML = '<span class="ic">' + EYE + '</span><span>Makroskobik görünüm</span>';
       const ov = h('div.s7-mov', { role: 'dialog', 'aria-label': 'Deneyin makroskobik görünümü' },
         h('div.s7-mh', null, ttl, tg, close), el, h('div.s7-mcap', { text: macroSentence(r) }));
+      host.scrollTop = 0;
       host.appendChild(ov);
       const p = V().addPanel(el, { near: 0.005, minDist: 0.1, labelRoom: 0, fitPad: 1.05 });
       const mv = new T.MacroView(p, r, 'after');
@@ -234,6 +238,7 @@
       const setMid = (open) => {
         clearTimeout(this._midTmr);
         mid.classList.toggle('open', open);
+        if (open) left.scrollTop = 0;
         midBtn.textContent = open ? '✕ Kapat' : '▶ İzle';
         midBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (this.refit) this.refit(); // pencere açılıp kapanınca kartların yüksekliği değişir
@@ -415,7 +420,7 @@
         if (st.phase !== 'inspect' || !st.checked) return;
         st.phase = 'fix'; S.save();
         setMsg('', 'Kırmızı ölçütleri yeşile çevir: yanlış taneciğe dokun, doğrusunu alttan ekle.');
-        paint(); task();
+        paint(); task(); left.scrollTop = 0;
       };
       this.setModel = (m) => {
         SIDES.forEach((sd) => { Object.keys(model[sd]).forEach((k) => delete model[sd][k]); Object.assign(model[sd], m[sd]); });
