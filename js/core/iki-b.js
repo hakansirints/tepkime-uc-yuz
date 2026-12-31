@@ -62,7 +62,7 @@
   };
   function oner() {
     if (mesgul()) { setTimeout(oner, 1000); return; }
-    const h = T.U.h, kapat = () => k.remove();
+    const h = T.U.h, kok = document.documentElement, kapat = () => { k.remove(); ro.disconnect(); window.removeEventListener('resize', olcu); kok.classList.remove('iki-soru'); };
     const k = h('div', { id: 'iki-oner', role: 'dialog', 'aria-labelledby': 'iki-oner-b' },
       h('p', { id: 'iki-oner-b', text: '3B görünüm bu cihazda yavaş çalışıyor. 2B’ye geçmek ister misin?' }),
       h('small', { text: 'Kaldığın yerden devam edersin.' }),
@@ -70,6 +70,10 @@
         h('button.btn.ghost', { type: 'button', text: '3B’de kal', onclick: () => { sorma = true; yaz(yer, SORMA, '1'); kapat(); } }),
         h('button.btn.primary', { type: 'button', text: '2B’ye geç', onclick: () => { if (mesgul()) { kapat(); oner(); return; } Iki.sec(true); } })));
     document.body.appendChild(k);
+    // telefonda kutu düğmeleri örtmesin: çalışma alanı kutunun boyu kadar kısalır (style.css, .iki-soru)
+    const olcu = () => { const b = k.offsetHeight; if (b) kok.style.setProperty('--iki-h', (b + 14) + 'px'); };
+    const ro = new ResizeObserver(olcu); ro.observe(k); window.addEventListener('resize', olcu);
+    kok.classList.add('iki-soru'); olcu();
   }
   if (!Iki.on || typeof THREE === 'undefined') return;
   document.documentElement.classList.add('iki-b');

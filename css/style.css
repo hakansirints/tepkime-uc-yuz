@@ -3904,3 +3904,10 @@ html:not(.phone-l):not(.phone-p) .fin-cta .btn.ghost { background: var(--glass-s
 @media (max-width: 699px) { html.phone-p .grid-three.s5 > .rep-col:nth-child(3) { order: -1; } }
 /* telefon: "Model hakkında" penceresinde Tamam düğmesi hep görünür */
 html.phone-l .mn-v2 .mn-ft { position: sticky; bottom: 0; z-index: 1; margin-top: 0; background: inherit; }
+/* telefon: "2B’ye geçmek ister misin?" kutusu düğmeleri örtmez; çalışma alanı kutunun üstünde biter, laboratuvarda kutu yukarıda durur */
+html.phone-l.iki-soru:not(.m-typing) #workspace { padding-bottom: var(--iki-h, 0px); }
+html.phone-l.iki-soru .mn-pop { z-index: 170; }
+html.phone-l.m-typing #iki-oner { display: none; }
+html.phone-l.m-lab #iki-oner { top: calc(var(--tb, 46px) + 8px); bottom: auto; }
+/* yatay telefonda soldaki sekmelerle sağdaki aktarma düğmesinin arasında */
+html.phone-l.m-lab:not(.phone-p) #iki-oner { left: calc(96px + var(--sl)); right: calc(170px + var(--sr)); width: auto; transform: none; }

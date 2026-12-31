@@ -387,7 +387,8 @@
     // (gözlük ve eldiven masadayken önce onlar görünsün)
     if (Lab.readThermo && !gearOn && document.documentElement.classList.contains('phone-l')) return [thermoX, F.x + 0.012, by, by + 0.1, F.z];
     if (state === 'reacting') return [thermoX, F.x + fx.R + 0.01, by, by + fx.H + 0.02, F.z];
-    if (state === 'pouring') return [F.x - fx.R - 0.02, A.x + ad.R + 0.01, by, by + fx.H + 0.09, (F.z + A.z) / 2];
+    // dik telefonda aktarım sürerken termometre de kadrajda kalır: değişen sıcaklık okunur
+    if (state === 'pouring') return [document.documentElement.classList.contains('phone-p') ? thermoX : F.x - fx.R - 0.02, A.x + ad.R + 0.01, by, by + fx.H + 0.09, (F.z + A.z) / 2];
     // gözlük ve eldiven masadayken kadraja girer: her ekranda tamamı görünür
     let xMin = thermoX;
     const g = Lab.safetyGear;

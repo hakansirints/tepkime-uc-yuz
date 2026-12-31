@@ -430,6 +430,22 @@
     tip.style.top = Math.round(r.bottom + 6) + 'px';
     tip.style.left = Math.round(Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8))) + 'px';
   }
+  /* Kendiliğinden açılan balon düğmelerin ve sekmelerin üstüne gelmesin: şeridin altındaki ilk boş yere iner */
+  function tipYeri() {
+    if (!tip) return;
+    const q = tip.getBoundingClientRect(), son = window.innerHeight - q.height - 8;
+    const D = Array.from(document.querySelectorAll('button, a, input, select, textarea, .eq-term')).map((e) => [e, e.getBoundingClientRect()]).filter(([e, r]) => {
+      if (!r.width || !r.height || tip.contains(e)) return false;
+      const x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!x && (e.contains(x) || tip.contains(x));
+    }).map((d) => d[1]);
+    let en = Infinity, yer = [q.left, q.top];
+    for (const x of [q.left, (window.innerWidth - q.width) / 2, 8]) for (let y = q.top; y <= son && en; y += 4) {
+      const n = D.filter((r) => r.right > x && r.left < x + q.width && r.bottom > y && r.top < y + q.height).length;
+      if (n < en) { en = n; yer = [x, y]; }
+    }
+    tip.style.left = Math.round(yer[0]) + 'px'; tip.style.top = Math.round(yer[1]) + 'px';
+  }
   window.addEventListener('resize', closeTip);
   /* H3 (2026-12-17): yazı kesiliyorsa sonunda "⌄" işareti (dokunulabilir olduğu belli olsun);
      görev değişince tam metin bir kez 4 sn kendiliğinden açılır */
@@ -451,6 +467,7 @@
       if (!t || t === shownTxt || tip || html.classList.contains('m-typing') || document.querySelector('#modal:not(.hidden), .modal:not(.hidden)')) return;
       shownTxt = t;
       openTip(wt);
+      tipYeri();
       clearTimeout(autoT);
       const mine = tip;
       autoT = setTimeout(() => { if (tip === mine) closeTip(); }, 4000);
