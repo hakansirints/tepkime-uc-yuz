@@ -652,7 +652,8 @@
       const speed = rate > 18 * VOL_K ? 0.02 : rate > 10 * VOL_K ? 0.12 : 0.42;
       if (b.volume > 0.5) a.tilt = Math.min(2.1, a.tilt + speed * dt);
       setPose(b, a.rimTip, a.tilt + tremor(0.006));
-      if (b.volume <= 0.5 || a.t > 12) { a.phase = 'stop'; a.t = 0; a.stopFrom = a.tilt; }
+      if (b.volume <= 0.5) { Lab.fixed.volume += b.volume; b.volume = 0; } // son damla da geçer: küçük beher tam boşalır
+      if (!b.volume || a.t > 12) { a.phase = 'stop'; a.t = 0; a.stopFrom = a.tilt; }
     } else if (a.phase === 'stop') {
       // son damlaları kesmek için hafifçe geri çevir, ağız hâlâ kenarda
       const k = U.easeInOut(a.t / DUR.stop);

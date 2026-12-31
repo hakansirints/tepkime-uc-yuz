@@ -5,7 +5,7 @@
 
   const META = {
     2: { sub: 'Ürünleri hazır vermek yerine sen oluşturuyorsun: tepkime öncesindeki ve sonrasındaki tanecikleri havuzdan seçip yerleştir.' },
-    3: { sub: 'Seçtiğin atomun tepkime öncesinden sonrasına nasıl taşındığını izle ve sonunda hangi tanecikte olduğunu bul.' },
+    3: { sub: 'Seçtiğin atomun veya iyonun tepkime sonrasındaki yerini bul.' },
     4: { sub: 'Modelin çalıştırılır. Sistem doğru cevabı söylemez; hatanın hangi atom ya da tanecikte olduğunu görünür kılar.' },
     5: { sub: 'Bir öğeye dokun: aynı öğe diğer iki gösterimde de aynı anda vurgulanır.' },
     6: { sub: 'Her görevde bir gösterim eksik. Eksik olanı sen üreteceksin.' },

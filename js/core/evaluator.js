@@ -13,6 +13,8 @@
   const F = (re) => new RegExp(fold(re.source), re.flags);
   /* tek harflik yazım hatası ("sıcaklı", "sıcalık", "kabarck") yalnızca uzun anahtar sözcüklerde düzeltilir */
   const STEMS = ['sicaklik', 'sicaklig', 'termometre', 'kabarcik', 'baloncuk', 'cokelek', 'cokelti', 'bulanik', 'derece'];
+  /* sıcaklık eylemlerinin sık yazım hataları: yalnız bu yazılışlar düzeltilir ("attı", "kustu" gibi başka sözcükler etkilenmez) */
+  const EYLEM = { arrti: 'artti', atrti: 'artti', artit: 'artti', azladi: 'azaldi', azldi: 'azaldi', azaldii: 'azaldi', azadli: 'azaldi', dutsu: 'dustu', duustu: 'dustu', yukseldii: 'yukseldi', yuskeldi: 'yukseldi', yukesldi: 'yukseldi', yuseldi: 'yukseldi' };
   function osa(a, b) {
     const d = [];
     for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
@@ -35,7 +37,7 @@
     return t;
   }
   /** karşılaştırmaya hazır metin: küçük harf, Türkçe harfsiz, uzun sözcüklerde tek harflik hata düzeltilmiş */
-  const norm = (text) => fold(U.normTR(text)).split(' ').map(fixTok).join(' ');
+  const norm = (text) => fold(U.normTR(text)).replace(/[a-z]+/g, (w) => (Object.prototype.hasOwnProperty.call(EYLEM, w) ? EYLEM[w] : w)).split(' ').map(fixTok).join(' ');
 
   const KW = {
     GAS: ['kabarcık', 'kabarcik', 'baloncuk', 'balon', 'gaz', 'köpük', 'köpür', 'fokur', 'fıkır', 'fışırda', 'fışır', 'hava kabarc'],
@@ -54,8 +56,11 @@
   const NEG_RE = F(/(m[ıi]yor|mad[ıi]|med[ıi]|mam[ıi]ş|memiş|maz|mez|mıyordu|miyordu)$/);
   const NEG_WORDS = ['yok', 'değil', 'hiç', 'olmadı', 'görmedim', 'görülmedi', 'gözlenmedi', 'gözlemlenmedi'].map(fold);
 
+  /* "çökelek ve kabarcık oluşmadı": aynı eyleme bağlı iki ad bölünmez, olumsuzluk ikisine de geçer */
+  const AD = '(?:kabarci[kg]|baloncu[kg]|gaz|kopu[kg]|cokele[kg]|cokelti|tortu|kati|duman|sis)', IKI_AD = new RegExp('(^|[\\s.,;])(' + AD + '[a-z]*(?: (?:olusumu|cikisi))?) ve (?=(?:[a-z]+ )?' + AD + ')', 'g');
   function clauses(text) {
     return norm(text)
+      .replace(IKI_AD, '$1$2 veya ')
       .replace(/(\d)[.,](\d)/g, '$1·$2') // ondalık virgül cümleciği bölmesin
       .replace(/ (?=sicakli[kg]|termometre)/g, ' ; ') // noktalamasız yazımda "…oluştu sıcaklık değişmedi": sıcaklık ayrı cümlecik
       .split(/[.,;!?\n]+|\s(?:ama|fakat|ancak|ve|ile|sonra|daha sonra)\s/)
@@ -123,7 +128,8 @@
      Üç ölçüt ayrı izlenir: kapta görülen · sıcaklığın yönü · sayısal veri (kaydedilen iki sıcaklık). */
   const T0 = 22;
   const NEG_IN = F(/(ma|me)(d[ıi]|m[ıi]ş|z|yacak|yecek)|m[ıiuü]yor/);
-  const isNeg = (toks) => toks.some((t) => NEG_WORDS.includes(t) || (t.length > 4 && NEG_IN.test(t)));
+  const YOK = /^yok(tu|tur|mus)|^(kabarcik|baloncuk|gaz|kopuk|cokelek|cokelti|duman)siz/; // "kabarcık yoktu", "kabarcıksızdı"
+  const isNeg = (toks) => toks.some((t) => NEG_WORDS.includes(t) || YOK.test(t) || (t.length > 4 && NEG_IN.test(t)));
   const TEMP_NOUN = F(/^(sıcaklı[kğ]|derece|termometre|santigrat|ısı$|ısısı|ısıs|ısıy|°)/);
   // "artık" (zaman) ve "düşün" (akıl) yön sözcüğü değildir
   const V_UP = F(/^(art(?!ık)|yüksel|çık|çıkı|fazlala|açığa|ver[di])/), V_DOWN = F(/^(düş(?!ün)|azal|in(di|iyor|miş|er|iş)|geril|alçal|eksil)/);
@@ -143,16 +149,20 @@
       const at = toks.findIndex((t) => TEMP_NOUN.test(t) || /°/.test(t));
       // araya kabarcık, duman gibi başka bir şeyin adı girerse eylem ona aittir
       const isOther = (t) => OTHER.some((w) => has(t, w));
+      const yon = (t) => (V_SAME.test(t) ? 'same' : V_CHG.test(t) ? 'changed' : V_UP.test(t) ? 'up' : V_DOWN.test(t) ? 'down' : null);
       const find = (from, to) => {
+        let hit = false;
         for (let n = from; n < to; n++) {
-          if (isOther(toks[n])) return false;
-          const t = toks[n], rest = toks.slice(n, n + 3);
-          const v = V_SAME.test(t) ? 'same' : V_CHG.test(t) ? 'changed' : V_UP.test(t) ? 'up' : V_DOWN.test(t) ? 'down' : null;
+          if (isOther(toks[n])) return hit;
+          const t = toks[n], v = yon(t);
           if (!v) continue;
-          if (isNeg(rest)) { if (v === 'changed') out.add('same'); else if (v !== 'same') neg.add(v); } else out.add(v);
-          return true;
+          // "azalmadı arttı": çekimli eylemin olumsuzluğu kendi içindedir, sonraki eyleme bakılmaz
+          const rest = /([dt][iu]|yor|mis|mus)$/.test(t) && toks[n + 1] && yon(toks[n + 1]) ? [t] : toks.slice(n, n + 3);
+          if (!isNeg(rest)) { out.add(v); return true; }
+          if (v === 'changed') out.add('same'); else if (v !== 'same') neg.add(v);
+          hit = true;
         }
-        return false;
+        return hit;
       };
       toks.forEach((t, n) => { const v = SELF_UP.test(t) ? 'up' : SELF_DOWN.test(t) ? 'down' : null; if (v) (isNeg(toks.slice(n, n + 2)) ? neg : out).add(v); });
       if ((at >= 0 || carry) && /(^|\s)ne \S+ ne /.test(cl)) { out.add('same'); carry = 'sonra'; continue; }

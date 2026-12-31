@@ -202,7 +202,7 @@
       this._phase();
       this.pbtns.hidden = true;
       this.playBtn.textContent = '▶ Oynat';
-      this.arrow.set('wait', 'atomu seç');
+      this.arrow.set('wait', this.ion ? 'iyonu seç' : 'atomu seç');
       this.pAfter.classList.remove('trk-done');
       this.clearMarks();
       this.renderSide();
@@ -570,5 +570,10 @@
   const _kp = new THREE.Vector3(), _kq = new THREE.Vector3();
   const _q3 = new THREE.Quaternion(), _cam3 = new THREE.Quaternion();
   function cap(s) { return s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1); }
+  /** Özet için: tamamlanan n izleme görevinin kaçı atom, kaçı iyon ("1 atom, 1 iyon") */
+  T.trackKinds = (r, n) => {
+    const L = r.track.slice(0, n), ion = L.filter((t) => ionOf(t, [t.from])).length;
+    return [[L.length - ion, 'atom'], [ion, 'iyon']].filter((x) => x[0]).map((x) => x.join(' ')).join(', ');
+  };
   T.Stage3 = Stage3;
 })(window.TUY);

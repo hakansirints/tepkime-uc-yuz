@@ -148,13 +148,13 @@
     okText: 'Kabın ağzında beyaz bir duman oluştu ve karışım ısındı. Bu beyaz duman bir aerosoldür: havada çok küçük katı tanecikler (amonyum klorür) içerir.',
     // Model gözlenen BEYAZ DUMANI anlatır: derişik çözeltilerden buharlaşan NH₃ ve HCl gazları kabın ağzında
     // birleşip katı NH₄Cl oluşturur. Gaz hâlinde HCl iyonlaşmaz, molekül olarak kalır (sulu HCl tepkimelerinin tersine).
-    why: { q: 'Duman neden kabın ağzında oluşuyor?', a: 'Derişik amonyak ve hidroklorik asit çözeltilerinden sürekli <b>gaz</b> buharlaşır. NH₃ ve HCl gazları kabın ağzında, havada buluşur ve katı amonyum klorür oluşturur. Bu yüzden modelde tanecikler gaz hâlinde (g) gösterilir.<br><b>Kabın içinde</b> ise ayrı bir olay olur: NH₃(suda) + H⁺(suda) → NH₄⁺(suda). Karışım bu nötralleşme yüzünden ısınır. Duman bir gaz ürünü değil, katı bir aerosoldür.' },
+    why: { q: 'Duman neden kabın ağzında oluşuyor?', a: 'Derişik amonyak ve hidroklorik asit çözeltilerinden sürekli <b>gaz</b> buharlaşır. NH₃ ve HCl gazları kabın ağzında, havada buluşur ve katı amonyum klorür oluşturur. Bu yüzden modelde tanecikler gaz hâlinde (g) gösterilir.<br><b>Kabın içinde</b> ise ayrı bir olay olur: NH₃(suda) + H⁺(suda) → NH₄⁺(suda). Cl⁻ bu olayda değişmez, seyirci iyondur. Karışım bu nötralleşme yüzünden ısınır. Duman bir gaz ürünü değil, katı bir aerosoldür.' },
     notes: {
       'NH3': 'Derişik amonyak çözeltisinden NH₃ gazı buharlaşır. Duman kabın ağzında, gazlar havada buluşunca oluştuğu için NH₃ burada gaz (g) olarak yazılır.',
       'HCl': 'Derişik hidroklorik asitten HCl gazı buharlaşır. Gaz hâlinde HCl iyonlarına ayrılmaz, molekül olarak kalır; bu yüzden burada HCl(g) yazılır.',
       'NH4Cl(k)': 'Beyaz duman, havada asılı çok küçük katı NH₄Cl taneciklerinden oluşan bir <b>aerosoldür</b>; gaz ürünü değildir. Kabın içinde ise NH₃ hidrojen iyonlarıyla tepkimeye girip NH₄⁺ oluşturur ve karışım ısınır.'
     },
-    modelNotes: ['<b>İki olay:</b> Kabın içinde NH₃(suda) + H⁺(suda) → NH₄⁺(suda) olur, karışım ısınır. Bu model kabın ağzındaki beyaz dumanı gösterir: NH₃(g) + HCl(g) → NH₄Cl(k); duman katı bir aerosoldür, gaz ürünü değildir.', '<b>Güvenlik:</b> Derişik amonyak ve hidroklorik asit buharlarıyla gerçek uygulama yapılmaz.'],
+    modelNotes: ['<b>İki olay:</b> Kabın içinde NH₃(suda) + H⁺(suda) → NH₄⁺(suda) olur, karışım ısınır; Cl⁻ seyirci iyondur. Bu model kabın ağzındaki beyaz dumanı gösterir: NH₃(g) + HCl(g) → NH₄Cl(k); duman katı bir aerosoldür, gaz ürünü değildir.', '<b>Güvenlik:</b> Derişik amonyak ve hidroklorik asit buharlarıyla gerçek uygulama yapılmaz.'],
     before: { 'NH3': 1, 'HCl': 1 },
     after: { 'NH4Cl(k)': 1 },
     distractors: ['NH4+', 'Cl-', 'H+', 'H2O'],

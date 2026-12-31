@@ -597,7 +597,7 @@
       const steps = [
         tagT(1, d.obsTeacher ? 'öğretmen bakacak' : d.obsTries > 1 ? d.obsTries + '. deneme' : 'ilk deneme', d.obsTries > 1),
         tagT(2, hints ? hints + ' ipucu' : 'ipucusuz', !!hints),
-        tagT(3, d.trackLog.length ? d.trackLog.length + ' atom' : 'izlendi', false),
+        tagT(3, d.trackLog.length ? T.trackKinds(r, d.trackLog.length) : 'izlendi', false),
         tagT(4, (d.testRuns || 1) + ' kez', (d.testRuns || 1) > 1),
         tagT(5, 'eşleşti', false),
         tagT(6, (tries('micro') + tries('macro') + tries('sym')) > 3 ? 'denedin' : 'hızlı', (tries('micro') + tries('macro') + tries('sym')) > 3),
@@ -714,7 +714,7 @@
       det.appendChild(h('div.summary-grid', null,
         h('div.sum-card', { html: '<b>1 · Gözlem</b>“' + esc(d.observation || '') + '”<br>' + (T.Stage1.tempNote() ? T.Stage1.tempNote() + '<br>' : '') + '<span class="muted">' + (d.obsTeacher ? 'Öğretmen değerlendirmesi bekliyor' : d.obsTries + ' denemede tamamlandı') + '</span>' }),
         h('div.sum-card', { html: '<b>2 · Modelini oluştur</b>Kullanılan en yüksek destek düzeyi: ' + (hints ? hints + '. düzey' : 'destek kullanılmadı') }),
-        h('div.sum-card', { html: '<b>3 · Atom takibi</b>' + (d.trackLog.length ? d.trackLog.length + ' atom izlendi' : 'Tamamlandı') }),
+        h('div.sum-card', { html: '<b>3 · Atom takibi</b>' + (d.trackLog.length ? d.trackLog.length + ' izleme görevi (' + T.trackKinds(r, d.trackLog.length) + ')' : 'Tamamlandı') }),
         h('div.sum-card', { html: '<b>4 · Modeli sına</b>Model ' + (d.testRuns || 1) + ' kez çalıştırıldı' + (S.modelState() === 'ok' ? '' : '<br>' + MODEL_CHANGED) }),
         h('div.sum-card', { html: '<b>5 · Üç gösterim</b>Makroskobik, tanecik ve sembolik gösterimler ilişkilendirildi' }),
         h('div.sum-card', { html: `<b>6 · Gösterimler arasında geçiş yap</b>Model: ${tries('micro')} · Gözlem: ${tries('macro')} · Denklem: ${tries('sym')} deneme${T.predictNote(t6.macro) ? '<br>Gözlem tahmini: ' + T.predictNote(t6.macro) : ''}` }),

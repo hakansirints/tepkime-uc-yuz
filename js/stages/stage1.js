@@ -570,6 +570,7 @@
       const rules = [
         `${r.fixed.name}: ${solid ? 'katı' : r.fixed.vol + ' mL'}, 22,0\u00a0°C`,
         `${r.added.name}: ${r.added.vol} mL, 22,0\u00a0°C`,
+        'Küçük beherdeki çözeltinin tamamı büyük behere aktarılır.',
         `Derişim: ${/^Derişik/.test(r.conc || '') ? 'derişik' : 'seyreltik'} kabul edilir; sayısal değer tanımlı değildir.`,
         'Sıcaklıklar model değeridir; derişimden hesaplanmaz.',
         'Ortamla ısı alışverişi hesaba katılmaz.',

@@ -108,7 +108,7 @@
     return `<b>${s.f} kartı:</b> Parlak iyonlar bir ${s.f} birimidir (${Object.keys(cnt).map((sid) => cnt[sid] + ' ' + T.SPECIES[sid].f).join(', ')}); soluk iyonlar sayılmaz.`;
   }
   function mnSeen() { try { return localStorage.getItem('tuy-mn-acildi') === '1'; } catch (e) { return true; } }
-  function gasShort(id) { return `<b>${T.SPECIES[id].f}:</b> Kabın üstüne çıkar; bu yüzden sulu çözeltiden ayrı gösterilir.`; }
+  function gasShort(id) { return `<b>${T.SPECIES[id].f}:</b> Kabın üstüne çıkar; bu yüzden sulu çözeltiden ayrı gösterilir.${id === 'CO2' ? ' Gerçekte bir kısmı çözeltide çözünmüş kalabilir.' : ''}`; }
 
   /** Balon: notu ilgili bölümün üstünde bir kez gösterir */
   let tipEl = null, tipTimer = 0;
@@ -156,6 +156,7 @@
       // 6–7. aşamada başka tepkimeler çalışılır: su oluşup oluşmadığını söylemeyen cümle
       li = [n > 5 ? NOTE.water(false) + ' Modelde su gösteriliyorsa bu, tepkimede oluşan suyu temsil eder.' : NOTE.water(h2oMade), NOTE.scale];
       if (n !== 5) li.push(NOTE.anim); // 5. aşamada canlandırma yok
+      if (n < 5 && gases.includes('CO2')) li.push(gasShort('CO2')); // 5. aşamada gösterilmez: ilk soruda gazı ele verir
       if (n < 6 && r.modelNotes) li.push(r.modelNotes[0]); // tepkimenin kendi notu (yan olay, iki olay, çökelek)
     }
     // kompakt liste: solda etiket, sağda tek açıklama (tanecikle ilgili etiketler mavi, model varsayımları gri)

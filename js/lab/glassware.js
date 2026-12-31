@@ -58,10 +58,7 @@
       const rim = new THREE.Mesh(tg, P.glass({ env: 2.2, opacity: 0.22, color: 0x1a2328 }));
       rim.renderOrder = 11;
       this.group.add(rim);
-      // kalın cam taban
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.0025, R - 0.004, 0.003, 48), P.glass({ env: 1.8, opacity: 0.18, color: 0x15201f }));
-      base.position.y = 0.0016; base.renderOrder = 9;
-      this.group.add(base);
+      // taban ayrı bir disk değildir: parlayan disk, boş kapta sıvı kalmış izlenimi veriyordu
       // yumuşak temas gölgesi (cam keskin gölge yapmaz)
       if (!Beaker._shadowTex) {
         const c = Tex.canvas(128, 128), x = c.getContext('2d');

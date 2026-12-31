@@ -190,8 +190,9 @@
   class R2 {
     constructor(o) { this.domElement = (o && o.canvas) || document.createElement('canvas'); this.x = this.domElement.getContext('2d'); this.pr = 1; this.vp = null; this.sc = null; this.st = false; this.shadowMap = {}; this.capabilities = { getMaxAnisotropy: () => 1, isWebGL2: false }; this.info = { render: {}, memory: {}, programs: [] }; this.autoClear = true;
       return new Proxy(this, { get: (t, k) => (k in t ? t[k] : (typeof k === 'string' ? () => null : undefined)), set: (t, k, v) => { t[k] = v; return true; } }); }
-    setPixelRatio(p) { this.pr = p; } getPixelRatio() { return this.pr; }
-    setSize(w, h) { this.domElement.width = Math.round(w * this.pr); this.domElement.height = Math.round(h * this.pr); }
+    // netlik değişince tuval de yeniden boyutlanır (three.js gibi); yoksa çizilen termometre ekranı cihazdan kayar
+    setPixelRatio(p) { this.pr = p; if (this.w) this.setSize(this.w, this.h); } getPixelRatio() { return this.pr; }
+    setSize(w, h) { this.w = w; this.h = h; this.domElement.width = Math.round(w * this.pr); this.domElement.height = Math.round(h * this.pr); }
     setViewport(x, y, w, h) { this.vp = [x, y, w, h]; } setScissor(x, y, w, h) { this.sc = [x, y, w, h]; } setScissorTest(b) { this.st = b; }
     clear() { this.x.setTransform(1, 0, 0, 1, 0, 0); this.x.clearRect(0, 0, this.domElement.width, this.domElement.height); }
     render(scene, cam) {
