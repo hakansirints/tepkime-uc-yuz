@@ -538,6 +538,8 @@
       U.$('#ws-title').textContent = 'Tepkime tamamlandı';
       U.$('#ws-sub').textContent = 'Üç yüzü yan yana gör, kendini değerlendir ve sıradaki keşfini seç.';
       U.$('#ws-head').classList.add('show-title');
+      U.$('#ws-kicker').textContent = '7 aşamanın hepsi bitti';
+      const ek = U.$('#wt-stage'); if (ek) ek.textContent = 'Tepkime tamamlandı';
       const SP = T.SPECIES, esc = T.escapeHtml;
       const t6 = d.tasks6 || {};
       const tries = (k) => (t6[k] ? t6[k].tries : 0);
@@ -605,10 +607,6 @@
         tagT(6, (tries('micro') + tries('macro') + tries('sym')) > 3 ? 'denedin' : 'hızlı', (tries('micro') + tries('macro') + tries('sym')) > 3),
         tagT(7, 'öğretmende', false)
       ];
-      main.appendChild(sec('Etkinlik aşamaları', 'Puan değil, nasıl öğrendiğin'));
-      main.appendChild(h('ol.fin-path', null, steps.map((s) => h('li', null,
-        h('span.dot', { text: '✓' }), h('b', { text: S.STAGES[s.n - 1].short }), h('em' + (s.grow ? '.grow' : ''), { text: s.txt })))));
-
       /* --- öz değerlendirme (üstbiliş) --- */
       const CAN = [
         'Göstergeleri gözlemleyip bir tepkime gerçekleşip gerçekleşmediğini diğer verilerle birlikte yorumlarım.',
@@ -630,6 +628,10 @@
         return h('li', null, h('span', { html: txt }), h('span.fin-rate', { role: 'group', 'aria-label': 'Kendi değerlendirmen' }, btns));
       })));
 
+      main.appendChild(sec('Etkinlik aşamaları', 'Puan değil, nasıl öğrendiğin'));
+      main.appendChild(h('ol.fin-path', null, steps.map((s) => h('li', null,
+        h('span.dot', { text: '✓' }), h('b', { text: S.STAGES[s.n - 1].short }), h('em' + (s.grow ? '.grow' : ''), { text: s.txt })))));
+
       /* --- öğrenci kayıt tablosu: isteğe bağlı, kapalı başlar; yazılanlar rapora tablo olarak girer --- */
       const log = h('details.fin-log', null, h('summary', { html: '📓 Düşüncem nasıl değişti? <small>kendi cümlelerinle yaz</small>' }));
       const rows = h('div.fl-rows'), LOG = rec.log && rec.log.length ? rec.log : [['', '', '']];
@@ -649,7 +651,6 @@
       if (hist) log.appendChild(h('p.fl-h', { html: hist }));
       if (oth.length) log.appendChild(h('p.fl-d', { html: '<b>Diğer tepkimelerim:</b> ' + (oth.length < 4 ? oth.map((x) => x[1]).join(' · ') : 'ilk sınamada geçen ' + nOk + ' / ' + oth.length + ' ' + T.more('Liste', oth.map((x) => x[1]).join('<br>'))) }));
       log.addEventListener('toggle', () => { if (log.open) { rows.querySelectorAll('textarea').forEach(grow); log.scrollIntoView({ block: 'nearest' }); } });
-      main.appendChild(log);
 
       /* --- yan sütun: kendine sor, koleksiyon, öneri --- */
       const tn = tr ? tr.name.match(/^(\S+)(?: \((.+)\))?$/) : null; // "hidrojen (HCl molekülündeki)": hangi molekülden geldiği belirtilir
@@ -663,6 +664,8 @@
         h('b', { text: '🤔 Kendine sor' }),
         h('p', { html: ask + ' Bir arkadaşına <b>tek cümleyle</b> anlatır gibi yaz.' }),
         ta, U.chemInput(ta)));
+      ta.addEventListener('focus', () => ta.parentNode.classList.add('yaz')); // simge tuşları yazmaya başlayınca açılır, sonra kapanmaz (düğmeler dokunurken kaymasın)
+      side.appendChild(log);
 
       const doneIds = Object.keys(d.completedReactions).filter((id) => T.REACTIONS[id]);
       const got = new Set();
